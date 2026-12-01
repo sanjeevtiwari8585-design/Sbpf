@@ -103,8 +103,9 @@ async function refreshData(){
  if(permissions.has("admin.users.view")){
   const r=await sb.rpc("sbpf_admin_list_users");
   if(r.error){$("users").innerHTML='<tr><td colspan="5">'+esc(r.error.message)+'</td></tr>';}
-  else{const rows=unwrap(r.data);$("users").innerHTML=rows.map(u=>'<tr><td>'+esc(u.full_name||u.name||"—")+'<br>'+esc(u.email||"")+'</td><td>'+esc(u.user_id||u.id||"")+'</td><td>'+esc(roleNames(u.roles||u.role_names).join(", ")||u.role||"—")+'</td><td>'+esc(u.scope_type||u.scope||"global")+(u.scope_value?": "+esc(u.scope_value):"")+'</td><td>'+((u.is_active??u.active)===false?"Inactive":"Active")+'</td></tr>').join("")||'<tr><td colspan="5">कोई Admin User नहीं मिला।</td></tr>';}
+  else{const rows=unwrap(r.data);$("users").innerHTML=rows.map(u=>{const roleItems=Array.isArray(u.roles)?u.roles:[];const pills=roleItems.map(x=>'<div class="pill">'+esc(x.role_name||x.role_key||"Role")+' · '+esc(x.scope_key||"global")+(x.scope_value?": "+esc(x.scope_value):"")+(x.is_active===false?" · Inactive":"")+(x.assignment_id&&permissions.has("admin.users.manage")?' <button class="revokeBtn secondary" data-assignment="'+esc(x.assignment_id)+'">Revoke</button>':"")+'</div>').join("");return '<tr><td>'+esc(u.full_name||u.name||"—")+'<br>'+esc(u.email||"")+'</td><td>'+esc(u.user_id||u.id||"")+'</td><td>'+(pills||esc(roleNames(roleItems).join(", ")||u.role||"—"))+'</td><td>'+esc(roleItems.map(x=>x.scope_key||"global").join(", ")||"global")+'</td><td>'+((u.is_active??u.active)===false?"Inactive":"Active")+'</td></tr>';}).join("")||'<tr><td colspan="5">कोई Admin User नहीं मिला।</td></tr>';}
  }
+ $("users").querySelectorAll(".revokeBtn").forEach(b=>b.onclick=async()=>{if(!confirm("क्या इस भूमिका को हटाना चाहते हैं?"))return;b.disabled=true;const {error}=await sb.rpc("sbpf_admin_revoke_role",{p_assignment_id:b.dataset.assignment});if(error){say("status","Role revoke असफल: "+error.message,"bad");b.disabled=false;return;}say("status","भूमिका revoke हो गई।","good");await refreshData();});
 }
 $("loginBtn").onclick=async()=>{say("loginMsg","Login हो रहा है…");const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){say("loginMsg",error.message,"bad");return;}await boot();};
 $("logout").onclick=async()=>{await sb.auth.signOut();access=null;permissions.clear();await boot();};
@@ -114,7 +115,7 @@ $("assignBtn").onclick=async()=>{
  try{
   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test($("targetUser").value.trim()))throw Error("सही User UUID दर्ज करें।");
   if(!$("roleKey").value)throw Error("पहले भूमिका चुनें।");
-  const {data,error}=await sb.rpc("sbpf_admin_assign_role",{p_user_id:$("targetUser").value.trim(),p_role_key:$("roleKey").value,p_scope_type:$("scopeType").value,p_scope_value:$("scopeValue").value.trim()||null,p_expires_at:null});
+  const {data,error}=await sb.rpc("sbpf_admin_assign_role",{p_user_id:$("targetUser").value.trim(),p_role_key:$("roleKey").value,p_scope_key:$("scopeType").value,p_scope_value:$("scopeValue").value.trim()||null,p_expires_at:null});
   if(error)throw error;say("roleMsg","भूमिका सफलतापूर्वक assign हुई। RPC response: "+JSON.stringify(data),"good");await refreshData();
  }catch(e){say("roleMsg",e.message||"Role assignment असफल","bad");}finally{btn.disabled=false;}
 };
