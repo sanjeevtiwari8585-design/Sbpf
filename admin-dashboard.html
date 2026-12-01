@@ -85,7 +85,7 @@ function renderModules(){
  const allowed=MODULES.filter(([p])=>permissions.has(p));
  if(!allowed.length){$("modules").innerHTML='<p class="muted">इस खाते के लिए कोई मॉड्यूल अनुमति उपलब्ध नहीं है।</p>';return;}
  allowed.forEach(([p,n,d])=>{const el=document.createElement("article");el.className="tile";el.innerHTML="<h3>"+esc(n)+"</h3><p>"+esc(d)+"</p><span class='pill'>"+esc(p)+"</span>";$("modules").appendChild(el);});
- $("rolesPanel").classList.toggle("hidden",!permissions.has("admin.users.manage"));
+ $("rolesPanel").classList.toggle("hidden",!permissions.has("admin.roles.manage"));
  $("usersPanel").classList.toggle("hidden",!permissions.has("admin.users.view"));
  $("statsPanel").classList.toggle("hidden",!permissions.has("dashboard.view"));
 }
@@ -93,7 +93,7 @@ async function refreshData(){
  if(permissions.has("dashboard.view")){
   const r=await sb.rpc("sbpf_admin_dashboard_summary");
   if(r.error)say("status","Dashboard summary error: "+r.error.message,"bad");
-  else{const d=r.data||{};const labels={members:"सदस्य",legacy_members:"Legacy Members",campaigns:"अभियान",work_areas:"कार्य क्षेत्र",complaints:"शिकायतें",samvad_complaints:"Samvad शिकायतें",seva_requests:"Seva आवेदन",membership_payments:"सदस्यता भुगतान",reward_wallets:"Reward Wallets",redemptions:"Redemptions",volunteers:"Volunteers",audit_events:"Audit Events"};$("stats").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="stat"><strong>'+esc(d[k]??0)+'</strong><span>'+esc(v)+'</span></div>').join("");}
+  else{const d=r.data||{};const labels={members:"सदस्य",legacy_members:"Legacy Members",campaigns:"अभियान",work_areas:"कार्य क्षेत्र",complaints:"शिकायतें",samvad_complaints:"Samvad शिकायतें",seva_requests:"Seva आवेदन",membership_payments:"सदस्यता भुगतान",reward_wallets:"Reward Wallets",reward_redemptions:"Redemptions",volunteers:"Volunteers",audit_events:"Audit Events"};$("stats").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="stat"><strong>'+esc(d[k]??0)+'</strong><span>'+esc(v)+'</span></div>').join("");}
  }
  if(permissions.has("admin.roles.manage")){
   const r=await sb.rpc("sbpf_admin_list_roles");
