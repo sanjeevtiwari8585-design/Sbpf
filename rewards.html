@@ -385,17 +385,25 @@ footer {display:none!important}
 </main>
 <footer>SBPF Coin एक आंतरिक रिवॉर्ड पॉइंट है, बैंक जमा या निवेश उत्पाद नहीं। कॉइन केवल स्वीकृत कार्यों पर मिलेंगे। सदस्य जोड़ने मात्र पर नकद कमीशन नहीं दिया जाता।</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <script>
 (function(){
 'use strict';
 const SUPABASE_URL='https://dxowhzghrdghfzoggorx.supabase.co';
 const SUPABASE_KEY='sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo';
 let token=localStorage.getItem('sbpf_access_token')||'';
+let invitationAuthClient=null, invitationSession=false;
 let user=null, member=null, isAdmin=false, memberIsVerified=false, config={coin_per_inr:100,manual_payout:true,rewards_enabled:false}, teams=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,options){
  const opts=options||{};
+ if(invitationSession&&invitationAuthClient){
+  const {data,error}=await invitationAuthClient.auth.getSession();
+  if(error)throw error;
+  if(data?.session?.access_token)token=data.session.access_token;
+  else throw new Error('निमंत्रण सदस्य सत्र समाप्त हो गया है। Member Services से दोबारा प्रवेश करें।');
+ }
  const makeHeaders=()=>({apikey:SUPABASE_KEY,Authorization:token?'Bearer '+token:'Bearer '+SUPABASE_KEY,...(opts.headers||{})});
  let response=await fetch(SUPABASE_URL+path,{...opts,headers:makeHeaders()});
  if(response.status===401&&token&&localStorage.getItem('sbpf_refresh_token')){
@@ -964,7 +972,30 @@ $('enforcementForm').addEventListener('submit',async event=>{event.preventDefaul
 refreshSpinStatus().catch(()=>{});
 loadRewardCategories().catch(e=>{const message='Rewards कार्ड लोड नहीं हुए: '+(e&&e.message?e.message:'नेटवर्क या Supabase त्रुटि');['rewardCategoriesPublicGrid','rewardCategoriesTestGrid','rewardCategoriesMemberGrid'].forEach(id=>{const el=$(id);if(el)el.innerHTML='<div class="card" role="alert">'+esc(message)+'<p class="muted">कृपया पेज Refresh करें। समस्या बनी रहे तो SBPF तकनीकी टीम को यह संदेश भेजें।</p></div>';});say(message,'error');});
 initRewardEntryGate();
-load();
+(async function bootRewardSession(){
+ try{
+  if(window.supabase?.createClient){
+   invitationAuthClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sbpf_member_invitation_auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+   const {data:{session},error}=await invitationAuthClient.auth.getSession();
+   if(error)throw error;
+   if(session?.access_token){
+    const {data:{user:sessionUser},error:userError}=await invitationAuthClient.auth.getUser();
+    if(userError)throw userError;
+    if(sessionUser?.is_anonymous===true){
+     invitationSession=true;
+     token=session.access_token;
+    }
+   }
+  }
+  await load();
+ }catch(error){
+  console.error('Rewards invitation-session bootstrap failed',error);
+  $('entryGate').classList.remove('hidden');
+  $('loginPrompt').classList.add('hidden');
+  $('entryGateMessage').textContent='सदस्य सत्र सत्यापित नहीं हो सका: '+(error.message||'कृपया Member Services से दोबारा प्रवेश करें।');
+  say('सदस्य सत्र सत्यापित नहीं हो सका।','error');
+ }
+})();
 })();
 </script>
 </body>
