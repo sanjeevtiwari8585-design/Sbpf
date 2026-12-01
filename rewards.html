@@ -239,15 +239,11 @@ footer {display:none!important}
 <div id="entryGate" class="entry-gate" role="dialog" aria-modal="true" aria-labelledby="entryGateTitle">
  <div class="entry-gate-card">
   <div class="entry-gate-mark">🪙</div>
-  <h2 id="entryGateTitle">SBPF सदस्य सत्यापन</h2>
-  <p class="muted">टेस्ट प्रवेश के लिए अधिकृत सदस्य ID दर्ज करें।</p>
-  <form id="entryVerifyForm">
-   <label for="entryMemberId">SBPF Member ID</label>
-   <input id="entryMemberId" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="SBPF Member ID" required>
-   <button id="entryVerifyButton" type="submit">सदस्य सत्यापित करें</button>
-  </form>
+  <h2 id="entryGateTitle">SBPF सदस्य प्रवेश आवश्यक</h2>
+  <p class="muted">Rewards Zone खोलने के लिए पहले Member ID और Wallet PIN से सदस्य क्षेत्र में प्रवेश करें।</p>
   <p id="entryGateMessage" class="entry-error" role="status" aria-live="polite"></p>
-  <p class="entry-foot">टेस्ट मोड: केवल अधिकृत टेस्ट सदस्य ID। पासवर्ड, OTP या ईमेल कोड नहीं।</p>
+  <a class="btn" href="member-services.html">Member ID + PIN से प्रवेश करें</a>
+  <p class="entry-foot">Rewards सुविधाएँ सक्रिय सदस्यता, भुगतान, KYC, वार्षिक सत्यापन और Rewards Zone अनुमति के अधीन हैं।</p>
  </div>
 </div>
 
@@ -391,7 +387,7 @@ footer {display:none!important}
 'use strict';
 const SUPABASE_URL='https://dxowhzghrdghfzoggorx.supabase.co';
 const SUPABASE_KEY='sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo';
-let token=localStorage.getItem('sbpf_access_token')||'';
+let token='';
 let invitationAuthClient=null, invitationSession=false;
 let user=null, member=null, isAdmin=false, memberIsVerified=false, config={coin_per_inr:100,manual_payout:true,rewards_enabled:false}, teams=[];
 const $=id=>document.getElementById(id);
@@ -406,57 +402,15 @@ async function api(path,options){
  }
  const makeHeaders=()=>({apikey:SUPABASE_KEY,Authorization:token?'Bearer '+token:'Bearer '+SUPABASE_KEY,...(opts.headers||{})});
  let response=await fetch(SUPABASE_URL+path,{...opts,headers:makeHeaders()});
- if(response.status===401&&token&&localStorage.getItem('sbpf_refresh_token')){
-  try{
-   const refreshed=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:localStorage.getItem('sbpf_refresh_token')})});
-   const session=await refreshed.json();
-   if(refreshed.ok&&session.access_token){
-    token=session.access_token;localStorage.setItem('sbpf_access_token',token);
-    if(session.refresh_token)localStorage.setItem('sbpf_refresh_token',session.refresh_token);
-    response=await fetch(SUPABASE_URL+path,{...opts,headers:makeHeaders()});
-   }
-  }catch(refreshError){console.warn('Session refresh unavailable.',refreshError);}
- }
  let data=null;try{data=await response.json()}catch(_){}
  if(!response.ok){const error=new Error(data?.message||data?.msg||data?.error_description||data?.error||('HTTP '+response.status));error.status=response.status;throw error;}
  return data;
 }
 
-async function initRewardEntryGate(){
- const verifyForm=$('entryVerifyForm');
- if(!verifyForm)return;
- verifyForm.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=$('entryVerifyButton');
-  button.disabled=true;button.textContent='जाँच हो रही है…';
-  $('entryGateMessage').textContent='';
-  try{
-   const enteredId=$('entryMemberId').value.trim().toUpperCase();
-   // Correct the common transposition SPBF -> SBPF for this single test ID only.
-   const memberId=enteredId.replace(/^SPBF(?=2026)/,'SBPF');
-   $('entryMemberId').value=memberId;
-   if(memberId!=='SBPF2026000050')throw new Error('अभी केवल अधिकृत टेस्ट सदस्य ID स्वीकार है।');
-   const response=await fetch(SUPABASE_URL+'/functions/v1/member-id-test-access',{
-    method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},
-    body:JSON.stringify({member_id:memberId})
-   });
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok||!data.access_token||!data.user?.id)throw new Error(data.error||'सदस्य सत्यापन पूरा नहीं हुआ।');
-   // Apply the newly issued Supabase session in this page immediately.
-   // Avoid a reload racing with an older/expired token cached by the browser.
-   token=data.access_token;
-   localStorage.setItem('sbpf_access_token',data.access_token);
-   if(data.refresh_token)localStorage.setItem('sbpf_refresh_token',data.refresh_token);
-   localStorage.setItem('sbpf_test_mode','true');
-   await load();
-  }catch(error){$('entryGateMessage').textContent=error.message||'सत्यापन सेवा उपलब्ध नहीं है।';}
-  finally{button.disabled=false;button.textContent='सदस्य सत्यापित करें';}
- });
-}
-function say(text,kind){const el=$('message');el.className='notice'+(kind?' '+kind:'');el.textContent=text;}
+function initRewardEntryGate(){}\nfunction say(text,kind){const el=$('message');el.className='notice'+(kind?' '+kind:'');el.textContent=text;}
 function isVerified(m){return !!m&&m.status==='active'&&m.membership_status==='active'&&m.payment_status==='paid'&&m.kyc_status==='verified'&&m.membership_end_date&&m.membership_end_date>=new Date().toISOString().slice(0,10);}
 async function load(){
- if(!token){$('loginPrompt').classList.add('hidden');say('पहले सदस्य सत्यापन पूरा करें।');return;}
+ if(!token){$('loginPrompt').classList.remove('hidden');$('entryGate').classList.remove('hidden');$('entryGateMessage').textContent='पहले Member ID और Wallet PIN से सदस्य क्षेत्र में प्रवेश करें।';say('पहले सदस्य क्षेत्र में सुरक्षित प्रवेश करें।','error');return;}
  let currentStep='सत्र जाँच';
  try{
   currentStep='सत्र सत्यापन';
@@ -531,7 +485,7 @@ async function load(){
   $('entryGate').classList.remove('hidden');
   $('loginPrompt').classList.add('hidden');
   if(error?.status===401){
-   localStorage.removeItem('sbpf_access_token');localStorage.removeItem('sbpf_refresh_token');
+   if(invitationAuthClient){try{await invitationAuthClient.auth.signOut({scope:'local'})}catch(_){}}
    token='';
    $('entryGateMessage').textContent='सत्र समाप्त है। कृपया Member ID से दोबारा सत्यापन करें।';
   }
@@ -975,13 +929,13 @@ initRewardEntryGate();
 (async function bootRewardSession(){
  try{
   if(window.supabase?.createClient){
-   invitationAuthClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'sbpf_member_invitation_auth',autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+   invitationAuthClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
    const {data:{session},error}=await invitationAuthClient.auth.getSession();
    if(error)throw error;
    if(session?.access_token){
     const {data:{user:sessionUser},error:userError}=await invitationAuthClient.auth.getUser();
     if(userError)throw userError;
-    if(sessionUser?.is_anonymous===true){
+    if(sessionUser?.is_anonymous!==true){
      invitationSession=true;
      token=session.access_token;
     }
