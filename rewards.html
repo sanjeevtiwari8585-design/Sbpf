@@ -407,7 +407,8 @@ async function api(path,options){
  return data;
 }
 
-function initRewardEntryGate(){}\nfunction say(text,kind){const el=$('message');el.className='notice'+(kind?' '+kind:'');el.textContent=text;}
+function initRewardEntryGate(){}
+function say(text,kind){const el=$('message');el.className='notice'+(kind?' '+kind:'');el.textContent=text;}
 function isVerified(m){return !!m&&m.status==='active'&&m.membership_status==='active'&&m.payment_status==='paid'&&m.kyc_status==='verified'&&m.membership_end_date&&m.membership_end_date>=new Date().toISOString().slice(0,10);}
 async function load(){
  if(!token){$('loginPrompt').classList.remove('hidden');$('entryGate').classList.remove('hidden');$('entryGateMessage').textContent='पहले Member ID और Wallet PIN से सदस्य क्षेत्र में प्रवेश करें।';say('पहले सदस्य क्षेत्र में सुरक्षित प्रवेश करें।','error');return;}
