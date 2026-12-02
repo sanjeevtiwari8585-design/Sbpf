@@ -767,20 +767,23 @@ let spinRefreshTimer=null,spinCountdownTarget=null,spinCountToday=0;
 async function refreshSpinStatus(){
  if(!user?.id||!token)return;
  const since=new Date(Date.now()-24*60*60*1000).toISOString();
- const rows=await api('/rest/v1/sbpf_reward_spins?select=created_at,wheel_number&member_profile_id=eq.'+encodeURIComponent(user.id)+'&created_at=gte.'+encodeURIComponent(since)+'&order=created_at.desc&limit=8');
+ const rows=await api('/rest/v1/sbpf_reward_spins?select=created_at&member_profile_id=eq.'+encodeURIComponent(user.id)+'&created_at=gte.'+encodeURIComponent(since)+'&order=created_at.desc&limit=1');
  spinCountToday=Array.isArray(rows)?rows.length:0;
  const last=rows?.[0]?.created_at?new Date(rows[0].created_at).getTime():0;
- const earliest=rows?.length>=8?new Date(rows[rows.length-1].created_at).getTime()+24*60*60*1000:0;
- spinCountdownTarget=earliest|| (last?last+3*60*60*1000:0);
- $('memberSpinCountLeft').textContent='आज के बाकी मौके: '+Math.max(0,8-spinCountToday)+' / 8';
- spinButtons.forEach(b=>b.disabled=!config?.rewards_enabled||spinTimers.busy||spinCountToday>=8||(spinCountdownTarget>Date.now()));
- $('memberSpinStatus').textContent=spinCountToday>=8?'आज के सभी 8 मौके पूरे हो गए। सबसे पुराना Spin 24 घंटे पुराना होने for अगला मौका खुलेगा।':'एक ही Spin Wheel for 24 घंटे में अधिकतम 8 मौके। हर Spin के बीच 3 घंटे का अंतर।';
- if(!config?.rewards_enabled){$('memberSpinStatus').textContent='Spin Wheel तैयार है। वास्तविक Coin Spin अभी Rewards Zone लॉन्च होने तक बंद है।';$('memberSpinCountdown').textContent='Rewards लॉन्च की प्रतीक्षा';}
+ spinCountdownTarget=last?last+24*60*60*1000:0;
+ $('memberSpinCountLeft').textContent=spinCountToday?'Your free spin has been used in the last 24 hours':'1 free spin available';
+ spinButtons.forEach(b=>b.disabled=!config?.rewards_enabled||spinTimers.busy||spinCountToday>=1||(spinCountdownTarget>Date.now()));
+ $('memberSpinStatus').textContent=spinCountToday?'Your next free spin will be available after the 24-hour cooldown.':'Your free spin is available. No Coins or money will be deducted.';
+ if(!config?.rewards_enabled){$('memberSpinStatus').textContent='The Spin Wheel is ready. Real Coin spins are disabled until the Rewards Zone is launched by an administrator.';$('memberSpinCountdown').textContent='Waiting for Rewards Zone launch';}
  if(!spinRefreshTimer)spinRefreshTimer=window.setInterval(()=>{
   const left=spinCountdownTarget?spinCountdownTarget-Date.now():0;
   $('memberSpinCountdown').textContent=fmtSpinTime(left);
-  spinButtons.forEach(b=>b.disabled=!config?.rewards_enabled||spinTimers.busy||spinCountToday>=8||left>0);
-  if(left<=0){spinButtons.forEach(b=>b.disabled=!config?.rewards_enabled||spinTimers.busy);$('memberSpinCountLeft').textContent='आज के बाकी मौके: '+Math.max(0,8-spinCountToday)+' / 8';}
+  if(left<=0&&spinCountToday>0){
+   spinCountToday=0;spinCountdownTarget=0;
+   $('memberSpinCountLeft').textContent='1 free spin available';
+   $('memberSpinStatus').textContent='Your free spin is available. No Coins or money will be deducted.';
+  }
+  spinButtons.forEach(b=>b.disabled=!config?.rewards_enabled||spinTimers.busy||spinCountToday>=1||left>0);
  },1000);
 }
 spinButtons.forEach(button=>button.addEventListener('click',async()=>{
