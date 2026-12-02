@@ -82,6 +82,7 @@ create table public.sbpf_reward_product_orders(
 create table public.sbpf_admin_user_roles(
  user_id uuid not null,
  role_key text not null,
+ scope_key text not null default 'global',
  is_active boolean not null default true,
  expires_at timestamptz
 );
