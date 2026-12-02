@@ -80,3 +80,15 @@ The new RBAC role/permission system exists, but many existing operational `SECUR
 - No manual wallet balance edits; use ledger-aware approved RPCs only.
 - No payment status marked paid without verified payment evidence and explicit authorized action.
 - No wallet PIN reset unless an authorized request is reviewed under the configured Main Admin rule.
+
+
+## Reward Wallet, Ledger and Enforcement tranche (2026-12-02)
+- Added authenticated, legacy-Admin-only read RPCs: `sbpf_admin_reward_wallet_directory`, `sbpf_admin_reward_ledger_queue`, and `sbpf_admin_reward_enforcement_queue`.
+- Wallet directory deliberately omits `pin_hash`; it shows wallet status, calculated ledger balance, failed PIN attempts and lock-until timestamp.
+- Admin UI adds Reward Wallets, Coin Ledger, Reward Enforcement and Enforcement History.
+- Wallet credit/debit uses `sbpf_admin_adjust_reward_wallet_by_member_id` only; requires positive integer amount, reason (5+ chars), generated unique request UUID, and explicit confirmation. Debit balance/holds are validated by the existing ledger RPC.
+- Reward enforcement uses `sbpf_admin_enforce_rewards_member`; suspend/revoke requires detailed reason (10+ chars), with service-access and wallet status recorded by the existing DB function.
+- Coin Ledger and Enforcement History are read-only; no direct browser table writes.
+- These existing SECURITY DEFINER RPCs still use legacy `is_admin()`; only existing legacy Admin accounts can access the operational console. Department Officer/Staff access remains disabled pending permission+scope-aware server endpoints.
+- Wallet PIN Reset remains read-only/locked pending Main Admin-only enforcement at database level. Payment status and membership activation remain read-only.
+- Supabase migration applied; browser end-to-end tests and preview deployment validation remain outstanding. Production has not been changed.
