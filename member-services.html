@@ -82,6 +82,11 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
    <div id="memberWalletInr" class="walletInr">Estimated value: ₹—</div>
    <div class="walletActions"><a href="rewards.html">Open Rewards Zone</a><button class="light" type="button" onclick="refreshMemberWallet()">Wallet Refresh</button></div>
    <div class="walletHistory"><b style="font-size:13px;color:var(--maroon)">Recent Transactions</b><div id="memberWalletHistory" class="muted" style="font-size:12px;margin-top:7px">Loading wallet…</div></div>
+   <form id="memberWalletPdfForm" onsubmit="prepareMemberWalletPdf(event)" style="margin-top:12px;border-top:1px solid #eadfcf;padding-top:10px">
+    <label for="memberWalletPdfPin">Download full Coin Transaction History · 4-digit Wallet PIN</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="memberWalletPdfPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" required placeholder="Enter Wallet PIN" style="flex:1;min-width:150px"><button class="light" type="submit">Prepare PDF</button></div>
+    <small id="memberWalletPdfMessage" class="muted" role="status" aria-live="polite">Three incorrect PIN attempts lock PDF downloads only. The Wallet remains active.</small>
+   </form>
    <div id="memberWalletMessage" class="muted" style="margin-top:8px"></div>
   </section>
   <div class="quick">
@@ -211,6 +216,28 @@ async function loadMemberWallet(){
   panel.classList.remove('hidden');
   await refreshMemberWallet();
  }catch(e){panel.classList.remove('hidden');$('memberWalletBalance').textContent='Not loaded';$('memberWalletMessage').innerHTML='<span class="walletError">Could not retrieve wallet information: '+esc(e.message)+'</span>';}
+}
+async function prepareMemberWalletPdf(event){
+ event.preventDefault();
+ const pin=$('memberWalletPdfPin').value.trim(),message=$('memberWalletPdfMessage');
+ if(!/^[0-9]{4}$/.test(pin)){message.textContent='Enter your 4-digit Wallet PIN.';return;}
+ const reportWindow=window.open('','_blank');
+ if(!reportWindow){message.textContent='Allow pop-ups for this site, then try again.';return;}
+ message.textContent='Verifying PIN and preparing transaction history…';
+ try{
+  const report=await rpc('sbpf_reward_verify_pdf_pin',{p_pin:pin});
+  $('memberWalletPdfPin').value='';
+  if(!report?.success){
+   reportWindow.close();
+   message.textContent=report?.locked?'PDF Download is locked after 3 incorrect attempts. Contact the Main Admin for an unlock.':'Incorrect Wallet PIN. '+Number(report?.remaining_attempts??0)+' attempt(s) remaining.';
+   return;
+  }
+  const rows=Array.isArray(report.transactions)?report.transactions:[];
+  const body=rows.map(row=>'<tr><td>'+esc(new Date(row.transaction_date).toLocaleString('en-IN'))+'</td><td>'+esc(row.reference_id||'—')+'</td><td>'+esc(row.description||row.entry_type||'Coin transaction')+'</td><td class="'+(Number(row.coin_change)>=0?'credit':'debit')+'">'+(Number(row.coin_change)>0?'+':'')+Number(row.coin_change).toLocaleString('en-IN')+'</td><td>'+Number(row.ledger_running_balance).toLocaleString('en-IN')+'</td></tr>').join('');
+  const doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SBPF Coin Transaction History</title><style>body{font:12px Arial,sans-serif;color:#222;margin:24px}h1{color:#781626}table{width:100%;border-collapse:collapse;font-size:10px}th,td{border:1px solid #ddd;padding:7px;text-align:left}th{background:#f5ecda}.credit{color:#176b42}.debit{color:#a01828}.summary{padding:12px;background:#faf5e9;margin:14px 0}@media print{body{margin:12mm}tr{break-inside:avoid}}</style></head><body><h1>SBPF Coin Transaction History</h1><p>Swarnim Bharat Parivar Foundation</p><p>Member ID: '+esc(report.member_id||'')+' · Member: '+esc(report.member_name||'')+'</p><p>Generated: '+esc(new Date(report.generated_at||Date.now()).toLocaleString('en-IN'))+' · Transactions: '+rows.length+'</p><div class="summary">Ledger balance: '+Number(report.ledger_balance||0).toLocaleString('en-IN')+' Coin · Reserved: '+Number(report.reserved_coins||0).toLocaleString('en-IN')+' Coin · Available: '+Number(report.available_balance||0).toLocaleString('en-IN')+' Coin</div><table><thead><tr><th>Date</th><th>Reference ID</th><th>Description</th><th>Coin + / −</th><th>Ledger running balance</th></tr></thead><tbody>'+body+'</tbody></table><p>SBPF Coin is an internal reward point, not a bank deposit or investment product.</p><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),250));<\/script></body></html>';
+  reportWindow.document.open();reportWindow.document.write(doc);reportWindow.document.close();
+  message.textContent='History is ready. Choose “Save as PDF” in the print window.';
+ }catch(error){reportWindow.close();message.textContent='Could not prepare PDF: '+(error.message||'Please try again.');}
 }
 async function refreshMemberWallet(){
  if(!currentUserId)return;
