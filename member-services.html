@@ -64,9 +64,9 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
   <button id="verifyOtpBtn" class="primary" type="button">Verify OTP and Sign In</button>
   <div id="otpMsg" aria-live="polite" style="font-size:13px;margin-top:8px"></div></div>
   <label for="email">SBPF Member ID</label><input id="email" type="text" inputmode="text" autocomplete="username" placeholder="Enter your SBPF Member ID" autocapitalize="characters" spellcheck="false" maxlength="40">
-  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="अपना Password दर्ज करें">
+  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
   <button id="loginBtn" class="primary" type="button">Sign In Securely</button>
-  <div class="notice" style="margin-top:12px">सदस्य पैनल में प्रवेश के लिए Member ID और Password आवश्यक हैं। केवल सार्वजनिक सत्यापन से निजी खाते का प्रवेश नहीं मिलता।</div>
+  <div class="notice" style="margin-top:12px">A Member ID and password are required to access the member panel. Public verification alone does not provide access to a private account.</div>
  </div>
 </div>
 <div id="app" class="app hidden">
@@ -77,7 +77,7 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
  <section id="home">
   <div class="hero">
    <img id="photo" class="avatar" alt="Member">
-   <div><h2 id="name">सदस्य</h2><p>Member ID: <b id="memberId">—</b></p><p>Membership: <b id="status">—</b> &nbsp; <span id="validity"></span></p><p style="font-size:12px;color:#ffe9c0;margin-top:7px">One SBPF identity: the Member ID from swarnimbharat.club is the recognized verification identity across all SBPF work areas and swarnimbharatclub.in.</p></div>
+   <div><h2 id="name">Member</h2><p>Member ID: <b id="memberId">—</b></p><p>Membership: <b id="status">—</b> &nbsp; <span id="validity"></span></p><p style="font-size:12px;color:#ffe9c0;margin-top:7px">One SBPF identity: the Member ID from swarnimbharat.club is the recognized verification identity across all SBPF work areas and swarnimbharatclub.in.</p></div>
   </div>
   <section id="memberWallet" class="walletPanel hidden" aria-live="polite">
    <div class="walletTop"><div class="walletCoin">🪙</div><div><h3>My SBPF Coin Wallet</h3><small>Personal rewards account for verified members</small></div></div>
@@ -124,7 +124,7 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
 <div id="profileReminder" class="modalBackdrop hidden" role="dialog" aria-modal="true" aria-labelledby="profileReminderTitle">
  <div class="modalCard">
   <h2 id="profileReminderTitle">Complete Your Member Profile</h2>
-  <p>आपकी Member ID बन चुकी है। सरकारी योजनाओं की सही जानकारी, Family Register और SBPF सेवाओं के लिए पता, 6 अंकों का PIN Code और कार्यक्षेत्र भरें। आप “Later” चुनकर अभी क्षेत्र का उपयोग जारी रख सकते हैं।</p>
+  <p>Your Member ID has been created. Add your address, 6-digit PIN Code, and work area to receive accurate information about government schemes, the Family Register, and SBPF services. You can select “Later” and continue using the portal.</p>
   <div class="modalActions">
    <button type="button" onclick="completeProfileNow()">Complete Profile</button>
    <button type="button" class="back" onclick="dismissProfileReminder()">Later</button>
@@ -144,48 +144,48 @@ async function branding(){const src='/public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%
 function msg(t,c=''){ $('authMsg').innerHTML='<div class="notice '+c+'">'+esc(t)+'</div>'}
 let otpPhoneE164='';
 function otpMessage(text,isError=false){const el=$('otpMsg');if(el){el.textContent=text;el.style.color=isError?'#a01828':'#176b42'}}
-function normalizeIndianPhone(raw){let digits=String(raw||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;if(digits.length===12&&digits.startsWith('91'))return '+'+digits;throw Error('कृपया सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।')}
+function normalizeIndianPhone(raw){let digits=String(raw||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;if(digits.length===12&&digits.startsWith('91'))return '+'+digits;throw Error('Please enter a valid 10-digit Indian mobile number.')}
 async function sendPhoneOtp(){
- const b=$('sendOtpBtn');b.disabled=true;b.textContent='OTP भेजा जा रहा है…';
+ const b=$('sendOtpBtn');b.disabled=true;b.textContent='Sending OTP…';
  try{
-  if(!window.supabase?.createClient)throw Error('OTP सेवा लोड नहीं हुई। पेज रीफ्रेश करके पुनः प्रयास करें।');
+  if(!window.supabase?.createClient)throw Error('The OTP service did not load. Refresh the page and try again.');
   const client=window.supabase.createClient(URL,KEY);
   otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
   const {error}=await client.auth.signInWithOtp({phone:otpPhoneE164});
   if(error)throw error;
-  otpMessage('OTP भेजने का अनुरोध सफल रहा। SMS आने पर 6 अंकों का कोड दर्ज करें।');
- }catch(e){otpMessage(e.message||'OTP नहीं भेजा जा सका।',true)}
+  otpMessage('OTP request submitted successfully. Enter the 6-digit code when you receive the SMS.');
+ }catch(e){otpMessage(e.message||'Could not send OTP.',true)}
  finally{b.disabled=false;b.textContent='Send OTP'}
 }
 async function verifyPhoneOtp(){
- const b=$('verifyOtpBtn');b.disabled=true;b.textContent='OTP जाँचा जा रहा है…';
+ const b=$('verifyOtpBtn');b.disabled=true;b.textContent='Verifying OTP…';
  try{
   if(!otpPhoneE164)otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
   const code=$('otpCode').value.trim();
-  if(!/^\d{6}$/.test(code))throw Error('6-digit OTP दर्ज करें।');
+  if(!/^\d{6}$/.test(code))throw Error('Enter the 6-digit OTP.');
   const client=window.supabase.createClient(URL,KEY);
   const {data,error}=await client.auth.verifyOtp({phone:otpPhoneE164,token:code,type:'sms'});
   if(error)throw error;
-  if(!data.session?.access_token)throw Error('OTP सत्यापित हुआ, लेकिन लॉगिन सत्र नहीं मिला।');
+  if(!data.session?.access_token)throw Error('OTP was verified, but no login session was returned.');
   token=data.session.access_token;
   localStorage.setItem('sbpf_access_token',data.session.access_token);
   if(data.session.refresh_token)localStorage.setItem('sbpf_refresh_token',data.session.refresh_token);
-  otpMessage('मोबाइल सत्यापित। सदस्य रिकॉर्ड खोला जा रहा है…');
+  otpMessage('Mobile number verified. Loading your member record…');
   await load();
   if(profile)await openView('profile-edit');
- }catch(e){otpMessage(e.message||'OTP सत्यापन विफल।',true)}
+ }catch(e){otpMessage(e.message||'OTP verification failed.',true)}
  finally{b.disabled=false;b.textContent='Verify OTP and Sign In'}
 }
 $('sendOtpBtn')?.addEventListener('click',sendPhoneOtp);
 $('verifyOtpBtn')?.addEventListener('click',verifyPhoneOtp);
-async function login(){const b=$('loginBtn');b.disabled=true;b.textContent='प्रवेश जाँचा जा रहा है…';try{const member_id=$('email').value.trim().toUpperCase();const password=$('password').value;if(!member_id)throw Error('SBPF Member ID दर्ज करें।');if(!password)throw Error('Password दर्ज करें।');const response=await fetch(URL+'/functions/v1/member-id-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,password})});let j={};try{j=await response.json()}catch{}if(!response.ok||!j.access_token)throw Error(j.error||'प्रवेश नहीं हो सका।');token=j.access_token;localStorage.setItem('sbpf_access_token',j.access_token);if(j.refresh_token)localStorage.setItem('sbpf_refresh_token',j.refresh_token);await load();}catch(e){token='';localStorage.removeItem('sbpf_access_token');localStorage.removeItem('sbpf_refresh_token');msg(e.message,'error')}finally{b.disabled=false;b.textContent='Sign In Securely'}}
+async function login(){const b=$('loginBtn');b.disabled=true;b.textContent='Signing in…';try{const member_id=$('email').value.trim().toUpperCase();const password=$('password').value;if(!member_id)throw Error('Enter your SBPF Member ID.');if(!password)throw Error('Enter your password.');const response=await fetch(URL+'/functions/v1/member-id-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,password})});let j={};try{j=await response.json()}catch{}if(!response.ok||!j.access_token)throw Error(j.error||'Unable to sign in.');token=j.access_token;localStorage.setItem('sbpf_access_token',j.access_token);if(j.refresh_token)localStorage.setItem('sbpf_refresh_token',j.refresh_token);await load();}catch(e){token='';localStorage.removeItem('sbpf_access_token');localStorage.removeItem('sbpf_refresh_token');msg(e.message,'error')}finally{b.disabled=false;b.textContent='Sign In Securely'}}
 async function load(){try{
  const currentUser=await api('/auth/v1/user');
- if(!currentUser?.id)throw Error('लॉगिन सत्यापित नहीं हुआ। कृपया दोबारा प्रवेश करें।');
+ if(!currentUser?.id)throw Error('Login could not be verified. Please sign in again.');
  currentUserId=currentUser.id;
  // New member self-registration is disabled. Only an existing member record linked to this login may enter.
  const p=await rpc('get_my_member_profile');profile=Array.isArray(p)?p[0]:p;
- if(!profile)throw Error('इस लॉगिन से जुड़ा मौजूदा सदस्य रिकॉर्ड नहीं मिला। नया पंजीकरण बंद है; कृपया अपने अधिकृत SBPF एडमिन से मौजूदा सदस्य रिकॉर्ड लिंक कराने में सहायता लें।');
+ if(!profile)throw Error('No existing member record is linked to this login. New registration is closed. Please contact an authorized SBPF administrator to link your existing member record.');
  const v2=await rpc('get_my_member_profile_v2');const v2row=Array.isArray(v2)?v2[0]:v2;if(v2row)profile={...profile,...v2row};
  // Read only the signed-in member's own extra profile fields; members_select_own RLS policy applies.
  const extra=await api('/rest/v1/members?select=father_name,dob,gender,pincode,kyc_status,aadhaar_document_path,pan_document_path,profile_photo_path,profile_completed,profile_completed_at,user_id&user_id=eq.'+encodeURIComponent(currentUser.id)+'&limit=1');
@@ -209,18 +209,18 @@ async function loadMemberWallet(){
  const panel=$('memberWallet');
  if(!panel||!currentUserId)return;
  panel.classList.add('hidden');
- $('memberWalletMessage').textContent='Member Verification जाँचा जा रहा है…';
+ $('memberWalletMessage').textContent='Checking member verification…';
  try{
   const rows=await api('/rest/v1/members?select=user_id,status,membership_status,payment_status,kyc_status,membership_end_date&user_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
   const verified=Array.isArray(rows)&&rows.length===1&&rows[0].user_id===currentUserId&&isVerifiedForRewards(rows[0]);
-  if(!verified){$('memberWalletMessage').textContent='Wallet केवल सक्रिय सदस्यता, भुगतान, KYC और वैधता पूरी करने वाले सत्यापित सदस्यों के लिए उपलब्ध है।';return;}
+  if(!verified){$('memberWalletMessage').textContent='The wallet is available only to verified members with active membership, completed payment and KYC, and valid membership.';return;}
   panel.classList.remove('hidden');
   await refreshMemberWallet();
- }catch(e){panel.classList.remove('hidden');$('memberWalletBalance').textContent='लोड नहीं हुआ';$('memberWalletMessage').innerHTML='<span class="walletError">Wallet जानकारी नहीं मिल सकी: '+esc(e.message)+'</span>';}
+ }catch(e){panel.classList.remove('hidden');$('memberWalletBalance').textContent='Not loaded';$('memberWalletMessage').innerHTML='<span class="walletError">Could not retrieve wallet information: '+esc(e.message)+'</span>';}
 }
 async function refreshMemberWallet(){
  if(!currentUserId)return;
- $('memberWalletMessage').textContent='Wallet अपडेट हो रहा है…';
+ $('memberWalletMessage').textContent='Updating wallet…';
  try{
   const [entries,settings]=await Promise.all([
    api('/rest/v1/sbpf_reward_wallet_ledger?select=points_delta,entry_type,description,created_at&member_profile_id=eq.'+encodeURIComponent(currentUserId)+'&order=created_at.desc&limit=50'),
@@ -230,18 +230,18 @@ async function refreshMemberWallet(){
   const rate=Number(Array.isArray(settings)&&settings[0]?.coin_per_inr||100);
   const balance=ledger.reduce((sum,item)=>sum+Number(item.points_delta||0),0);
   $('memberWalletBalance').textContent=balance.toLocaleString('en-IN')+' Coin';
-  $('memberWalletInr').textContent='अनुमानित मूल्य: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1';
-  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('hi-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'अभी कोई Coin लेन-देन नहीं है।';
-  $('memberWalletMessage').textContent='आपका Wallet सुरक्षित SBPF रिकॉर्ड से अपडेट हुआ है।';
- }catch(e){$('memberWalletMessage').innerHTML='<span class="walletError">Wallet अपडेट नहीं हुआ: '+esc(e.message)+'</span>';}
+  $('memberWalletInr').textContent='Estimated value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1';
+  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('hi-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
+  $('memberWalletMessage').textContent='Your wallet has been updated from secure SBPF records.';
+ }catch(e){$('memberWalletMessage').innerHTML='<span class="walletError">Wallet update failed: '+esc(e.message)+'</span>';}
 }
-function render(){ $('name').textContent=profile.full_name||'सदस्य';$('memberId').textContent=profile.member_id||'—';$('status').textContent=profile.status||profile.membership_status||'Pending';$('validity').textContent=profile.membership_end_date?'वैधता: '+profile.membership_end_date:'';branding(); if(dashboard?.profile_photo_url)$('photo').src=dashboard.profile_photo_url;const reminder=$('profileReminder');if(reminder)reminder.classList.toggle('hidden',profile.profile_completed===true); }
+function render(){ $('name').textContent=profile.full_name||'Member';$('memberId').textContent=profile.member_id||'—';$('status').textContent=profile.status||profile.membership_status||'Pending';$('validity').textContent=profile.membership_end_date?'Valid until: '+profile.membership_end_date:'';branding(); if(dashboard?.profile_photo_url)$('photo').src=dashboard.profile_photo_url;const reminder=$('profileReminder');if(reminder)reminder.classList.toggle('hidden',profile.profile_completed===true); }
 function dismissProfileReminder(){$('profileReminder')?.classList.add('hidden')}
 function completeProfileNow(){dismissProfileReminder();openView('profile-edit')}
 function home(){$('home').classList.remove('hidden');$('view').classList.add('hidden')}
-const titles={profile:'My Information','profile-edit':'प्रोफ़ाइल संपादित करें',family:'Family Register',kyc:'Identity Documents',id:'Digital Member ID Card',certificate:'Certificate',education:'Education',services:'सेवा क्षेत्र',network:'My Network',updates:'Latest Updates','work-education':'Education','work-health':'स्वास्थ्य','work-employment':'रोजगार अवसर एवं कौशल','work-women':'महिला सशक्तिकरण','work-child':'बाल विकास','work-public':'जनसेवा','work-samvad':'शिकायत संवाद','work-civic':'नागरिक सहायता','work-environment':'पर्यावरण व समाज सेवा','work-activities':'My Work'};
-async function openView(k){$('home').classList.add('hidden');$('view').classList.remove('hidden');$('viewTitle').textContent=titles[k]||'अभियान कार्यक्षेत्र';$('viewBody').innerHTML='<div class="area">लोड हो रहा है...</div>';try{if(k.startsWith('campaign-'))await campaignDetailView(Number(k.slice(9)));else if(k==='profile')profileView();else if(k==='profile-edit')await profileEditView();else if(k==='family')await familyView();else if(k==='kyc')kycView();else if(k==='id')await idView();else if(k==='certificate')await certificateView();else if(k==='education')await educationView();else if(k==='services')await servicesView();else if(k==='network')await networkView();else if(k==='updates')await updatesView();else if(k.startsWith('area-'))await dynamicWorkAreaView(k);else if(k.startsWith('work-'))workAreaView(k)}catch(e){$('viewBody').innerHTML='<div class="area error">'+esc(e.message)+'</div>'}}
-function profileView(){$('viewBody').innerHTML='<div class="panel"><div class="notice">'+(profile.profile_completed?'प्रोफ़ाइल पूरी होने की स्थिति: Completed':'प्रोफ़ाइल अधूरी है। कृपया अपनी सही जानकारी पूरी करें।')+'</div><div class="row">'+kv('नाम',profile.full_name)+kv('Member ID',profile.member_id)+kv('मोबाइल',profile.mobile)+kv('ईमेल',profile.email)+kv('पिता/अभिभावक',profile.father_name)+kv('जन्म तिथि',profile.dob)+kv('लिंग',profile.gender)+kv('पता',profile.address)+kv('जिला',profile.district)+kv('राज्य',profile.state)+kv('पिन कोड',profile.pincode)+kv('देश',profile.country)+kv('पद',profile.designation)+kv('कार्यक्षेत्र',profile.work_area_name||profile.work_area_id)+kv('Information Status',profile.profile_completed?'Completed':'Incomplete')+'</div><button class="primary" onclick="openView(\'profile-edit\')">प्रोफ़ाइल संपादित / पूरी करें</button></div>'}
+const titles={profile:'My Information','profile-edit':'Edit Profile',family:'Family Register',kyc:'Identity Documents',id:'Digital Member ID Card',certificate:'Certificate',education:'Education',services:'Service Areas',network:'My Network',updates:'Latest Updates','work-education':'Education','work-health':'Healthcare','work-employment':'Employment and Skills','work-women':'Women’s Empowerment','work-child':'Child Development','work-public':'Public Service','work-samvad':'Grievance and Dialogue','work-civic':'Civic Assistance','work-environment':'Environment and Community Service','work-activities':'My Work'};
+async function openView(k){$('home').classList.add('hidden');$('view').classList.remove('hidden');$('viewTitle').textContent=titles[k]||'Campaign Work Area';$('viewBody').innerHTML='<div class="area">Loading...</div>';try{if(k.startsWith('campaign-'))await campaignDetailView(Number(k.slice(9)));else if(k==='profile')profileView();else if(k==='profile-edit')await profileEditView();else if(k==='family')await familyView();else if(k==='kyc')kycView();else if(k==='id')await idView();else if(k==='certificate')await certificateView();else if(k==='education')await educationView();else if(k==='services')await servicesView();else if(k==='network')await networkView();else if(k==='updates')await updatesView();else if(k.startsWith('area-'))await dynamicWorkAreaView(k);else if(k.startsWith('work-'))workAreaView(k)}catch(e){$('viewBody').innerHTML='<div class="area error">'+esc(e.message)+'</div>'}}
+function profileView(){$('viewBody').innerHTML='<div class="panel"><div class="notice">'+(profile.profile_completed?'Profile completion status: Completed':'Your profile is incomplete. Please complete your information.')+'</div><div class="row">'+kv('नाम',profile.full_name)+kv('Member ID',profile.member_id)+kv('मोबाइल',profile.mobile)+kv('ईमेल',profile.email)+kv('पिता/अभिभावक',profile.father_name)+kv('जन्म तिथि',profile.dob)+kv('लिंग',profile.gender)+kv('पता',profile.address)+kv('जिला',profile.district)+kv('राज्य',profile.state)+kv('पिन कोड',profile.pincode)+kv('देश',profile.country)+kv('पद',profile.designation)+kv('कार्यक्षेत्र',profile.work_area_name||profile.work_area_id)+kv('Information Status',profile.profile_completed?'Completed':'Incomplete')+'</div><button class="primary" onclick="openView(\'profile-edit\')">प्रोफ़ाइल संपादित / पूरी करें</button></div>'}
 
 
 async function profileEditView(){
@@ -367,7 +367,7 @@ async function familyView(){
    if(consentForm)consentForm.addEventListener('submit',e=>saveFamilySchemeConsent(e,family.id));
    return;
  }
- const needs=['Education सहायता','स्वास्थ्य सहायता','रोजगार / कौशल','महिला सशक्तिकरण','बाल विकास','दिव्यांग सहायता','आवास सहायता','राशन / खाद्य सहायता','सरकारी योजना मार्गदर्शन','स्वरोजगार सहायता'];
+ const needs=['Education सहायता','Healthcare सहायता','रोजगार / कौशल','Women’s Empowerment','Child Development','दिव्यांग सहायता','आवास सहायता','राशन / खाद्य सहायता','सरकारी योजना मार्गदर्शन','स्वरोजगार सहायता'];
  const chosen=Array.isArray(family?.family_needs)?family.family_needs:[];
  const fv=k=>esc(family?.[k]??'');
  const needHtml=needs.map(n=>'<label class="consent"><input type="checkbox" name="family_need" value="'+esc(n)+'" '+(chosen.includes(n)?'checked':'')+'> '+esc(n)+'</label>').join('');
@@ -395,7 +395,7 @@ async function familyView(){
  '<label class="consent"><input name="schemeConsent" type="checkbox" required> मैं सहमति देता/देती हूँ कि इस फ़ॉर्म में दी गई जानकारी और सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी योजनाओं की खोज/मार्गदर्शन के लिए किया जा सकता है।</label>'+
  '<label class="consent"><input name="incomeConsent" type="checkbox" required> मैं घोषित पारिवारिक वार्षिक आय को संभावित योजना-मिलान के लिए उपयोग करने की स्पष्ट सहमति देता/देती हूँ।</label>'+
  '<label class="consent"><input name="accuracyConfirmed" type="checkbox" required> मैंने जानकारी जाँच ली है और इसे सही मानता/मानती हूँ। गलत जानकारी होने पर मैं उसे संशोधित करूँगा/करूँगी।</label>'+
- '<p style="font-size:12px;color:var(--muted);margin-top:8px">इस फ़ॉर्म में आधार नंबर, बैंक Password या OTP दर्ज न करें। स्वास्थ्य/Education के विस्तृत संवेदनशील रिकॉर्ड अलग सहमति और सुरक्षित प्रक्रिया से ही लिए जाएँगे।</p></fieldset>'+
+ '<p style="font-size:12px;color:var(--muted);margin-top:8px">इस फ़ॉर्म में आधार नंबर, बैंक Password या OTP दर्ज न करें। Healthcare/Education के विस्तृत संवेदनशील रिकॉर्ड अलग सहमति और सुरक्षित प्रक्रिया से ही लिए जाएँगे।</p></fieldset>'+
  '<button id="saveFamilyBtn" class="primary" type="submit">'+(family?'परिवार की जानकारी अपडेट करें':'Family Register जमा करें')+'</button><div id="familySaveMsg" aria-live="polite"></div></form></div>';
  $('familyForm').addEventListener('submit',saveFamily);
 }
@@ -442,7 +442,7 @@ async function saveFamily(event){
    if(!currentUser?.id||!saved?.id)throw new Error('परिवार रिकॉर्ड बना, पर लॉगिन/रिकॉर्ड पुष्टि नहीं मिली।');
    const consentSaved=await api('/rest/v1/member_pariwar_register?id=eq.'+encodeURIComponent(saved.id)+'&created_by=eq.'+encodeURIComponent(currentUser.id),{
      method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},
-     body:JSON.stringify({scheme_assistance_consent:!!form.elements.schemeConsent.checked,consent_scheme_matching:!!form.elements.schemeConsent.checked,consent_income_data:!!form.elements.incomeConsent.checked,accuracy_confirmed:!!form.elements.accuracyConfirmed.checked,education_support_needed:family.family_needs.some(n=>/Education|Scholarships/i.test(n)),medical_support_needed:family.family_needs.some(n=>/स्वास्थ्य/i.test(n)),livelihood_support_needed:family.family_needs.some(n=>/रोजगार|कौशल|स्वरोजगार/i.test(n))})
+     body:JSON.stringify({scheme_assistance_consent:!!form.elements.schemeConsent.checked,consent_scheme_matching:!!form.elements.schemeConsent.checked,consent_income_data:!!form.elements.incomeConsent.checked,accuracy_confirmed:!!form.elements.accuracyConfirmed.checked,education_support_needed:family.family_needs.some(n=>/Education|Scholarships/i.test(n)),medical_support_needed:family.family_needs.some(n=>/Healthcare/i.test(n)),livelihood_support_needed:family.family_needs.some(n=>/रोजगार|कौशल|स्वरोजगार/i.test(n))})
    });
    if(!Array.isArray(consentSaved)||!consentSaved.length)throw new Error('परिवार रिकॉर्ड बना, लेकिन योजना-सहमति सहेजी नहीं जा सकी। Family Register दोबारा खोलकर सहमति दें।');
    status.innerHTML='<div class="notice success"><b>Family Register सुरक्षित रूप से जमा हो गया।</b><br>परिवार कोड: '+esc(saved?.family_code||'रिकॉर्ड बन गया')+'<br>स्थिति: '+esc(saved?.status||'जाँच के लिए लंबित')+'<br>सदस्य संख्या: '+esc(saved?.member_count??people.length)+'</div>';
@@ -542,7 +542,7 @@ async function openMemberDocument(endpoint,label){
   if(!response.ok)throw new Error(body||('सेवा ने अनुरोध स्वीकार नहीं किया ('+response.status+')'));
   popup.document.open();popup.document.write(body);popup.document.close();
  }catch(error){
-  popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>लोड नहीं हुआ</title><body style="font-family:Arial;padding:25px"><h2>दस्तावेज़ अभी नहीं खुला</h2><p id="err"></p></body></html>');popup.document.close();
+  popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not loaded</title><body style="font-family:Arial;padding:25px"><h2>दस्तावेज़ अभी नहीं खुला</h2><p id="err"></p></body></html>');popup.document.close();
   const target=popup.document.getElementById('err');if(target)target.textContent=error.message||'कृपया पुनः प्रयास करें।';
  }
 }
@@ -554,7 +554,7 @@ async function certificateView(){
  const button=$('openCertificateBtn');if(button)button.addEventListener('click',()=>openMemberDocument('member-certificate','प्रमाणपत्र'));
 }
 async function educationView(){const [cats,content,res]=await Promise.all([api('/rest/v1/education_categories?is_active=eq.true&select=id,name,sort_order&order=sort_order.asc'),api('/rest/v1/education_content?is_active=eq.true&select=title,subtitle,description,link_url,link_label&order=sort_order.asc'),api('/rest/v1/education_resources?status=eq.approved&select=title,description,resource_type,youtube_url,resource_url&order=published_at.desc&limit=20')]);let h='<div class="panel"><b>Education सुविधाएँ</b><div class="items">'+['Online Learning','E-Library','Contact a Teacher','Quiz','Lesson Videos','My Courses','My Progress','Employment Guidance','Scholarships'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(cats?.length)h+='<div class="panel"><b>विषय / परीक्षाएँ</b><div class="items">'+cats.slice(0,24).map(x=>'<button>'+esc(x.name)+'</button>').join('')+'</div></div>';if(res?.length)h+='<div class="panel"><b>उपलब्ध Learning Resources</b>'+res.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.resource_type)+' — '+esc(x.description)+'</small>'+(x.youtube_url?'<br><a href="'+esc(x.youtube_url)+'" target="_blank">वीडियो खोलें</a>':'')+'</div>').join('')+'</div>';$('viewBody').innerHTML=h}
-async function servicesView(){const [schemes,employment,areas]=await Promise.all([api('/rest/v1/government_schemes?published=eq.true&select=name,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/employment_opportunities?select=title,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/focus_areas?is_active=eq.true&select=name,description&order=id.asc')]);let h='<div class="panel"><div class="items">'+['Education','स्वास्थ्य','महिला सशक्तिकरण','बाल विकास','रोजगार अवसर','कौशल विकास','सरकारी योजनाएँ','सामाजिक सेवा'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(schemes?.length)h+='<div class="panel"><b>सरकारी योजनाएँ</b>'+schemes.map(x=>'<div class="notice"><b>'+esc(x.name)+'</b><br><small>'+esc(x.description)+'</small>'+(x.official_url?'<br><a target="_blank" href="'+esc(x.official_url)+'">Official जानकारी</a>':'')+'</div>').join('')+'</div>';if(employment?.length)h+='<div class="panel"><b>रोजगार अवसर अवसर</b>'+employment.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.description)+'</small></div>').join('')+'</div>';$('viewBody').innerHTML=h}
+async function servicesView(){const [schemes,employment,areas]=await Promise.all([api('/rest/v1/government_schemes?published=eq.true&select=name,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/employment_opportunities?select=title,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/focus_areas?is_active=eq.true&select=name,description&order=id.asc')]);let h='<div class="panel"><div class="items">'+['Education','Healthcare','Women’s Empowerment','Child Development','रोजगार अवसर','कौशल विकास','सरकारी योजनाएँ','सामाजिक सेवा'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(schemes?.length)h+='<div class="panel"><b>सरकारी योजनाएँ</b>'+schemes.map(x=>'<div class="notice"><b>'+esc(x.name)+'</b><br><small>'+esc(x.description)+'</small>'+(x.official_url?'<br><a target="_blank" href="'+esc(x.official_url)+'">Official जानकारी</a>':'')+'</div>').join('')+'</div>';if(employment?.length)h+='<div class="panel"><b>रोजगार अवसर अवसर</b>'+employment.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.description)+'</small></div>').join('')+'</div>';$('viewBody').innerHTML=h}
 
 const focusAreaIcons={1:'🎓',2:'🏥',3:'💼',4:'👩',5:'🧒',6:'🏪',7:'🌱',8:'🤝',9:'♿',10:'🏛️',11:'🆘',12:'👵'};
 const campaignIcons={
@@ -608,7 +608,7 @@ async function campaignDetailView(campaignId){
   api('/rest/v1/campaign_content?campaign_id=eq.'+Number(campaign.id)+'&is_active=eq.true&select=id,title,summary,content,image_url,source_url,video_url,category_id,sort_order&order=sort_order.asc')
  ]);
  const cats=Array.isArray(categoryRows)?categoryRows:[],items=Array.isArray(contentRows)?contentRows:[];
- let html='<section class="area"><div class="cardHead"><div class="icon">'+(campaignWorkflowIcons[campaign.slug]||'📢')+'</div><div><h3>'+esc(campaign.name)+'</h3><small>सदस्य अभियान कार्यक्षेत्र • Supabase से जुड़ा</small></div></div><p style="line-height:1.7;margin:12px 0">'+esc(campaign.description||'अभियान की जानकारी, गतिविधियाँ और सदस्य अनुरोध।')+'</p><div class="notice">कार्यप्रवाह: जानकारी देखें → अनुरोध/गतिविधि दर्ज करें → स्थिति और टीम की कार्रवाई देखें।</div></section>';
+ let html='<section class="area"><div class="cardHead"><div class="icon">'+(campaignWorkflowIcons[campaign.slug]||'📢')+'</div><div><h3>'+esc(campaign.name)+'</h3><small>सदस्य Campaign Work Area • Supabase से जुड़ा</small></div></div><p style="line-height:1.7;margin:12px 0">'+esc(campaign.description||'अभियान की जानकारी, गतिविधियाँ और सदस्य अनुरोध।')+'</p><div class="notice">कार्यप्रवाह: जानकारी देखें → अनुरोध/गतिविधि दर्ज करें → स्थिति और टीम की कार्रवाई देखें।</div></section>';
  if(cats.length){
   html+='<section class="area"><h3 style="color:var(--maroon);margin:0 0 10px">अभियान की श्रेणियाँ</h3><div class="items">'+cats.map(c=>'<div class="notice" style="margin:0"><b>'+esc(c.name)+'</b>'+(c.description?'<div style="font-size:12px;margin-top:4px">'+esc(c.description)+'</div>':'')+'</div>').join('')+'</div></section>';
  }
@@ -649,7 +649,7 @@ async function samvadWorkflowMarkup(){
  '<div><label>ईमेल</label><input name="citizen_email" type="email" maxlength="160" value="'+esc(profile?.email||'')+'"></div>'+
  '<div><label>पिन कोड *</label><input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="'+esc(profile?.pincode||'')+'"></div>'+
  '<div><label>क्षेत्र / जिला *</label><select name="region_id" required><option value="">क्षेत्र चुनें</option>'+regionOptions+'</select></div>'+
- '<div><label>शिकायत श्रेणी</label><select name="category"><option>नागरिक सुविधा</option><option>सरकारी योजना</option><option>स्थानीय समस्या</option><option>Education</option><option>स्वास्थ्य</option><option>पर्यावरण</option><option>अन्य</option></select></div>'+
+ '<div><label>शिकायत श्रेणी</label><select name="category"><option>नागरिक सुविधा</option><option>सरकारी योजना</option><option>स्थानीय समस्या</option><option>Education</option><option>Healthcare</option><option>पर्यावरण</option><option>अन्य</option></select></div>'+
  '<div><label>प्राथमिकता</label><select name="urgency"><option value="normal">सामान्य</option><option value="low">कम</option><option value="high">उच्च</option><option value="urgent">अति आवश्यक</option></select></div>'+
  '<div><label>पता</label><input name="citizen_address" maxlength="250" value="'+esc(profile?.address||'')+'"></div>'+
  '<div style="grid-column:1/-1"><label>विषय *</label><input name="subject" required minlength="3" maxlength="180"></div>'+
@@ -783,7 +783,7 @@ async function dynamicWorkAreaView(key){
  '<div class="notice">आवेदन Supabase में सुरक्षित रिकॉर्ड होगा। आगे की कार्रवाई/स्वीकृति संबंधित SBPF टीम की समीक्षा पर निर्भर है।</div></div>'+requestHtml;
  $('areaRequestForm').addEventListener('submit',e=>submitDynamicWorkAreaRequest(e,area));
 }
-function workAreaView(k){const map={'work-education':'Education','work-health':'स्वास्थ्य','work-employment':'रोजगार अवसर एवं कौशल','work-women':'महिला सशक्तिकरण','work-child':'बाल विकास','work-public':'जनसेवा','work-samvad':'शिकायत संवाद','work-civic':'कानूनी / नागरिक सहायता','work-environment':'पर्यावरण एवं सामाजिक सेवा','work-activities':'Work and Service Activities'};const area=map[k];$('viewBody').innerHTML='<div class="panel"><div class="notice"><b>'+esc(area)+'</b><br><small>इस कार्य-क्षेत्र की Member Servicesएँ और आवेदन यहाँ अलग tab में उपलब्ध होंगे।</small></div><div class="items"><button onclick="workRequest('+JSON.stringify(area)+')">➕ नया आवेदन भेजें</button><button onclick="showActivitiesNotice()">📋 मेरी गतिविधियाँ</button></div></div>'}
+function workAreaView(k){const map={'work-education':'Education','work-health':'Healthcare','work-employment':'Employment and Skills','work-women':'Women’s Empowerment','work-child':'Child Development','work-public':'Public Service','work-samvad':'Grievance and Dialogue','work-civic':'कानूनी / Civic Assistance','work-environment':'पर्यावरण एवं सामाजिक सेवा','work-activities':'Work and Service Activities'};const area=map[k];$('viewBody').innerHTML='<div class="panel"><div class="notice"><b>'+esc(area)+'</b><br><small>इस कार्य-क्षेत्र की Member Servicesएँ और आवेदन यहाँ अलग tab में उपलब्ध होंगे।</small></div><div class="items"><button onclick="workRequest('+JSON.stringify(area)+')">➕ नया आवेदन भेजें</button><button onclick="showActivitiesNotice()">📋 मेरी गतिविधियाँ</button></div></div>'}
 function showActivitiesNotice(){alert('इस कार्य-क्षेत्र की गतिविधि/इतिहास स्क्रीन अगले चरण में जोड़ी जाएगी।')}
 async function workRequest(area){const subject=prompt(area+' — विषय लिखें:');if(!subject)return;const description=prompt('अपनी आवश्यकता / विवरण लिखें:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('आवेदन सफलतापूर्वक भेज दिया गया।');}catch(e){alert('आवेदन नहीं भेजा जा सका: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('My Referred Members',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>My Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>My Network</b><div class="empty">Network tree data सुरक्षित backend से उपलब्ध है। कुल records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
 async function updatesView(){const [news,videos]=await Promise.all([api('/rest/v1/news?published=eq.true&select=title,content,created_at&order=created_at.desc&limit=10'),api('/rest/v1/videos?published=eq.true&select=title,video_url,description,created_at&order=created_at.desc&limit=10')]);let h='';(news||[]).forEach(x=>h+='<div class="panel"><b>'+esc(x.title)+'</b><p style="font-size:13px">'+esc(x.content)+'</p></div>');(videos||[]).forEach(x=>h+='<div class="panel"><b>🎥 '+esc(x.title)+'</b><p style="font-size:12px">'+esc(x.description)+'</p><a target="_blank" href="'+esc(x.video_url)+'">वीडियो देखें</a></div>');$('viewBody').innerHTML=h||'<div class="panel empty">अभी कोई update उपलब्ध नहीं है।</div>'}
