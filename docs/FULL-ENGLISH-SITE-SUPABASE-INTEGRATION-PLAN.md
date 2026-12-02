@@ -140,3 +140,12 @@ No production data, policies, schema, payment records, or reward-wallet records 
 - Draft PR #35: https://github.com/sanjeevtiwari8585-design/Sbpf/pull/35
 - Netlify deploy preview was triggered and was still pending at the latest status check; do not treat the preview as tested or production-ready.
 - The root homepage and larger member/rewards pages remain Hindi and require separate, careful localization. The whole-site English requirement is not yet complete.
+
+## Rewards Zone spin-rule correction tranche (2026-12-02)
+- Audited the live `public.sbpf_spin_wheel(smallint)` definition read-only and confirmed it still enforces the legacy eight-spins-per-24-hours / three-hour cooldown and legacy prize set.
+- Confirmed the existing `sbpf_reward_spins.prize_coins` check constraint only allows the legacy prize values. The proposed migration expands the constraint while preserving historical spin rows and their ledger entries.
+- Added a feature-branch migration for one free spin per rolling 24 hours and four equally likely outcomes: 10, 40, 50, and 100 Coins (25% each).
+- Updated the Rewards Zone page to display the four prizes and the one-spin/24-hour rule, and updated its client-side cooldown display to match.
+- Added `supabase/tests/reward_zone_spin_rules_contract.sql` for static contract and function-permission checks after the migration is applied to a local or development database.
+- **Not applied to production:** no live Supabase schema, wallet, spin, ledger, or payment data was changed. No deployment was triggered.
+- **Release gate:** apply and test the migration on the local Docker database or an approved development branch; confirm the SQL contract test passes; then review the preview before any production release.
