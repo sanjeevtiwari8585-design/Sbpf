@@ -358,6 +358,11 @@ footer {display:none!important}
 <section id="adminPanel" class="panel hidden">
  <div class="section-title"><h2>Admin Rewards Control</h2><span class="tag">Authorized Administrators Only</span></div>
  <p id="adminLaunchState" class="notice">Checking Rewards launch status…</p>
+ <section id="pdfUnlockAdminPanel" class="panel hidden" aria-live="polite">
+  <h3>Main Admin · Locked PDF Downloads</h3>
+  <p class="muted">Only an active super_admin role can view and unlock these PDF download locks. This does not change Wallet PIN or Wallet access.</p>
+  <div id="pdfUnlockQueue" class="list"></div>
+ </section>
  <div class="admin-actions"><button id="toggleRewards" type="button" class="alt">Enable / Disable Rewards</button></div>
  <div class="section-title"><h2>Manage Rewards Cards</h2></div>
  <p class="muted">Enable or disable cards and update the displayed reward rules here. No Coins are awarded for Google Reviews or social follows.</p>
@@ -522,7 +527,7 @@ async function load(){
   await Promise.all([
    memberIsVerified?loadWallet():Promise.resolve(),
    loadTasks(),loadTeams(),loadRedemptions(),
-   isAdmin?loadAdmin():Promise.resolve(),
+   isAdmin?loadAdmin().then(refreshPdfUnlockQueue):Promise.resolve(),
    isAdmin||!memberIsVerified?Promise.resolve():loadReferralLevels(),
    isAdmin||!memberIsVerified?Promise.resolve():loadProducts(),
    isAdmin||!memberIsVerified?Promise.resolve():loadProductOrders(),
@@ -568,6 +573,26 @@ async function prepareRewardTransactionPdf(event){
   reportWindow.close();
   message.textContent=error.message==='ACTIVE_MEMBER_SESSION_REQUIRED'?'Your secure session has expired. Sign in again.':'Could not prepare PDF: '+(error.message||'Please try again.');
  }finally{button.disabled=false;}
+}
+async function refreshPdfUnlockQueue(){
+ const panel=$('pdfUnlockAdminPanel'),list=$('pdfUnlockQueue');
+ if(!panel||!list)return;
+ try{
+  const rows=await api('/rest/v1/rpc/sbpf_admin_reward_pdf_download_lock_queue',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+  panel.classList.remove('hidden');
+  const locks=Array.isArray(rows)?rows:[];
+  list.innerHTML=locks.length?locks.map(row=>'<div class="row"><div><b>'+esc(row.member_id||'Member')+' · '+esc(row.member_name||'')+'</b><small>Failed attempts: '+Number(row.failed_attempts||0)+' · Locked: '+esc(new Date(row.locked_at).toLocaleString('en-IN'))+'</small></div><button type="button" data-pdf-unlock="'+esc(row.member_profile_id)+'">Unlock PDF</button></div>').join(''):'<p class="muted">No locked PDF downloads.</p>';
+  list.querySelectorAll('[data-pdf-unlock]').forEach(button=>button.addEventListener('click',async()=>{
+   const note=window.prompt('Enter an audit note for this PDF unlock (optional):');
+   if(note===null)return;
+   button.disabled=true;
+   try{
+    await api('/rest/v1/rpc/sbpf_admin_unlock_reward_pdf_download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_member_profile_id:button.dataset.pdfUnlock,p_note:note.trim()||null})});
+    say('Member PDF download unlocked. Wallet PIN and Wallet access were not changed.','ok');
+    await refreshPdfUnlockQueue();
+   }catch(error){say('PDF unlock failed: '+error.message,'error');button.disabled=false;}
+  }));
+ }catch(error){panel.classList.add('hidden');}
 }
 async function loadWallet(){
  if(!memberIsVerified){
