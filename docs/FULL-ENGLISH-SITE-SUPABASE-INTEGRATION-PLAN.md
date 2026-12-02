@@ -72,3 +72,54 @@ For each feature, map the user journey to the existing authenticated RPCs, RLS-p
 `feat/full-english-site-supabase-workflow`
 
 This document records the verified starting point and release safeguards. It is not a claim that all workflows or English localization are complete.
+
+## Additional baseline findings (2026-12-02)
+- The live migration-history table has 313 rows and all 313 rows contain one recorded SQL statement entry each.
+- The recorded SQL statement payloads total approximately 1.17 MB. The `rollback` field is empty for all 313 rows.
+- This means the database retains exact statement text for migration-history recovery; it is not necessary to guess old SQL from migration names. Recovery must still be done as a reviewed, non-replayable archive/baseline artifact unless the exact original migration source and execution semantics are independently verified.
+- The repository tree currently contains 56 HTML pages and 11 SQL migration files.
+- The live Supabase project currently exposes 38 active Edge Functions.
+- The GitHub Pages workflow deploys only when changes reach `main` (or by manual workflow dispatch); feature-branch commits are not production deployments.
+
+### Active Edge Function inventory
+- `verify-certificate` (version 2, JWT verification disabled)
+- `member-profile` (version 4, JWT verification disabled)
+- `public-member-verification` (version 1, JWT verification disabled)
+- `swarnim-ai-voiceover` (version 3, JWT verification enabled)
+- `media-download-request` (version 2, JWT verification enabled)
+- `admin-panel` (version 16, JWT verification disabled)
+- `media-video-auto-review` (version 2, JWT verification enabled)
+- `sbpf-ai-chat` (version 3, JWT verification disabled)
+- `swarnim-samachar-sync` (version 8, JWT verification disabled)
+- `sbpf-scheme-sync` (version 6, JWT verification disabled)
+- `admin-education` (version 4, JWT verification disabled)
+- `member-onboarding-complete` (version 1, JWT verification disabled)
+- `payu-verify-payment` (version 2, JWT verification enabled)
+- `sbpf-portal` (version 4, JWT verification disabled)
+- `member-id-login` (version 8, JWT verification disabled)
+- `swarnim-ai-create-story` (version 5, JWT verification enabled)
+- `payu-create-checkout` (version 4, JWT verification enabled)
+- `verify-member` (version 7, JWT verification disabled)
+- `payu-response` (version 3, JWT verification disabled)
+- `swarnim-member-password-login` (version 2, JWT verification disabled)
+- `swarnim-samvad` (version 3, JWT verification enabled)
+- `admin-members-v5` (version 6, JWT verification disabled)
+- `member-registration` (version 9, JWT verification disabled)
+- `admin-kyc-panel` (version 3, JWT verification disabled)
+- `member-certificate` (version 4, JWT verification disabled)
+- `member-id-test-access` (version 2, JWT verification disabled)
+- `admin-login` (version 5, JWT verification disabled)
+- `member-dashboard` (version 27, JWT verification disabled)
+- `member-id-pin-login` (version 3, JWT verification disabled)
+- `media-download-gallery` (version 1, JWT verification enabled)
+- `member-id-card` (version 5, JWT verification enabled)
+- `teacher-dashboard` (version 8, JWT verification disabled)
+- `swarnim-ai-storyboard` (version 5, JWT verification disabled)
+- `admin-member-detail` (version 2, JWT verification disabled)
+- `member-id-verify` (version 2, JWT verification disabled)
+- `admin-logo-upload` (version 3, JWT verification disabled)
+- `kyc-upload` (version 2, JWT verification enabled)
+- `media-auto-review` (version 2, JWT verification enabled)
+
+### Migration recovery constraint
+Do not copy the live migration statement archive into ordinary timestamped migration files and then run `supabase db push`: every corresponding version is already applied in production. Any recovered files must be clearly marked as historical source recovery and excluded from automatic reapplication, or a separately reviewed baseline strategy must be used.
