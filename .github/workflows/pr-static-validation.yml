@@ -59,7 +59,7 @@ jobs:
           import pathlib, re
           for name in ('index.html',):
               source = pathlib.Path(name).read_text(encoding='utf-8')
-              visible = re.sub(r'<script\\b[^>]*>.*?</script\\s*>|<style\\b[^>]*>.*?</style\\s*>|<!--[\\s\\S]*?-->', '', source, flags=re.I | re.S)
+              visible = re.sub(r'<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<!--[\s\S]*?-->', '', source, flags=re.I | re.S)
               visible = re.sub(r'<[^>]+>', ' ', visible)
               if re.search(r'[\u0900-\u097F]', visible):
                   raise SystemExit(f'De hindi visible text remains in {name}; inspect before merging.')
