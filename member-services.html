@@ -216,15 +216,19 @@ async function refreshMemberWallet(){
  if(!currentUserId)return;
  $('memberWalletMessage').textContent='Updating wallet…';
  try{
-  const [entries,settings]=await Promise.all([
+  const [entries,settings,walletSummaryRaw]=await Promise.all([
    api('/rest/v1/sbpf_reward_wallet_ledger?select=points_delta,entry_type,description,created_at&member_profile_id=eq.'+encodeURIComponent(currentUserId)+'&order=created_at.desc&limit=50'),
-   api('/rest/v1/sbpf_rewards_config?select=coin_per_inr&id=eq.1')
+   api('/rest/v1/sbpf_rewards_config?select=coin_per_inr&id=eq.1'),
+   rpc('sbpf_wallet_balance')
   ]);
   const ledger=Array.isArray(entries)?entries:[];
+  const summary=Array.isArray(walletSummaryRaw)?walletSummaryRaw[0]:walletSummaryRaw;
+  if(!summary||summary.wallet_created!==true)throw Error('Secure wallet balance is not available for this member session.');
   const rate=Number(Array.isArray(settings)&&settings[0]?.coin_per_inr||100);
-  const balance=ledger.reduce((sum,item)=>sum+Number(item.points_delta||0),0);
+  const balance=Number(summary.balance||0);
+  const reserved=Number(summary.reserved_balance||0);
   $('memberWalletBalance').textContent=balance.toLocaleString('en-IN')+' Coin';
-  $('memberWalletInr').textContent='Estimated value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1';
+  $('memberWalletInr').textContent='Available value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1'+(reserved>0?' · '+reserved.toLocaleString('en-IN')+' Coin reserved':'');
   $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('en-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
   $('memberWalletMessage').textContent='Your wallet has been updated from secure SBPF records.';
  }catch(e){$('memberWalletMessage').innerHTML='<span class="walletError">Wallet update failed: '+esc(e.message)+'</span>';}
