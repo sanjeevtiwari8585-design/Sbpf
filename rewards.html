@@ -593,7 +593,7 @@ document.getElementById('walletPinForm')?.addEventListener('submit',async event=
  if(pin!==confirmPin){say('दोनों PIN एक जैसे नहीं हैं।','error');return;}
  const button=$('walletPinButton');button.disabled=true;
  try{
-  const result=await api('/rest/v1/rpc/sbpf_wallet_setup_pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin})});
+  const result=await api('/rest/v1/rpc/sbpf_wallet_setup_pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_pin:pin,p_confirm_pin:confirmPin})});
   if(!result?.success||!result?.pin_set)throw new Error('Supabase ने PIN सेव होने की पुष्टि नहीं की।');
   $('walletPin').value='';$('walletPinConfirm').value='';
   say('Wallet PIN सुरक्षित Hash के रूप में Supabase में सेव हो गया।','ok');

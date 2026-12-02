@@ -55,18 +55,15 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
 <div id="auth" class="auth">
  <div class="authBox">
   <img id="authLogo" class="authLogo" alt="SBPF">
-  <h1>Member Verification</h1>
+  <h1>Secure Member Sign In</h1>
   <p style="text-align:center;color:#6b7280;font-size:13px">Swarnim Bharat Parivar Foundation</p>
   <div id="authMsg" aria-live="polite"></div>
-  <div class="notice" style="margin:12px 0"><b>Sign in with Mobile OTP</b><br><label for="otpPhone">Registered Mobile Number</label><input id="otpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile number">
-  <button id="sendOtpBtn" class="primary" type="button">Send OTP</button>
-  <label for="otpCode">OTP Code</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit OTP">
-  <button id="verifyOtpBtn" class="primary" type="button">Verify OTP and Sign In</button>
-  <div id="otpMsg" aria-live="polite" style="font-size:13px;margin-top:8px"></div></div>
-  <label for="email">SBPF Member ID</label><input id="email" type="text" inputmode="text" autocomplete="username" placeholder="Enter your SBPF Member ID" autocapitalize="characters" spellcheck="false" maxlength="40">
-  <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+  <label for="email">SBPF Member ID</label>
+  <input id="email" type="text" inputmode="text" autocomplete="username" placeholder="Enter your SBPF Member ID" autocapitalize="characters" spellcheck="false" maxlength="40">
+  <label for="password">4-digit Wallet PIN</label>
+  <input id="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter your 4-digit Wallet PIN" maxlength="4">
   <button id="loginBtn" class="primary" type="button">Sign In Securely</button>
-  <div class="notice" style="margin-top:12px">A Member ID and password are required to access the member panel. Public verification alone does not provide access to a private account.</div>
+  <div class="notice" style="margin-top:12px">New member accounts are created only through an Admin invitation. If you forget your PIN, contact an authorized SBPF Admin. Signing in on a new device closes the previous member session.</div>
  </div>
 </div>
 <div id="app" class="app hidden">
@@ -135,62 +132,49 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
 <script>
 const URL='https://dxowhzghrdghfzoggorx.supabase.co';
 const KEY='sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo';
-let token=localStorage.getItem('sbpf_access_token')||'', profile=null, dashboard=null, currentUserId=null;
+let token='', profile=null, dashboard=null, currentUserId=null;
+let invitationAuthClient=null, invitationSession=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'—').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-async function api(path,opts={}){const h={apikey:KEY,...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(URL+path,{...opts,headers:h});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||j?.msg||j?.message||j?.error_description||'Request failed');return j}
+async function api(path,opts={}){if(invitationSession&&invitationAuthClient){const {data}=await invitationAuthClient.auth.getSession();if(data?.session?.access_token)token=data.session.access_token;}const h={apikey:KEY,...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(URL+path,{...opts,headers:h});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||j?.msg||j?.message||j?.error_description||'Request failed');return j}
 async function rpc(name,body={}){return api('/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 async function branding(){const src='/public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%AE%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A5%80%E0%A4%95.png';$('logo').src=src;$('authLogo').src=src;}
 function msg(t,c=''){ $('authMsg').innerHTML='<div class="notice '+c+'">'+esc(t)+'</div>'}
-let otpPhoneE164='';
-function otpMessage(text,isError=false){const el=$('otpMsg');if(el){el.textContent=text;el.style.color=isError?'#a01828':'#176b42'}}
-function normalizeIndianPhone(raw){let digits=String(raw||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;if(digits.length===12&&digits.startsWith('91'))return '+'+digits;throw Error('Please enter a valid 10-digit Indian mobile number.')}
-async function sendPhoneOtp(){
- const b=$('sendOtpBtn');b.disabled=true;b.textContent='Sending OTP…';
+async function login(){
+ const b=$('loginBtn');b.disabled=true;b.textContent='Signing in…';
  try{
-  if(!window.supabase?.createClient)throw Error('The OTP service did not load. Refresh the page and try again.');
-  const client=window.supabase.createClient(URL,KEY);
-  otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
-  const {error}=await client.auth.signInWithOtp({phone:otpPhoneE164});
-  if(error)throw error;
-  otpMessage('OTP request submitted successfully. Enter the 6-digit code when you receive the SMS.');
- }catch(e){otpMessage(e.message||'Could not send OTP.',true)}
- finally{b.disabled=false;b.textContent='Send OTP'}
-}
-async function verifyPhoneOtp(){
- const b=$('verifyOtpBtn');b.disabled=true;b.textContent='Verifying OTP…';
- try{
-  if(!otpPhoneE164)otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
-  const code=$('otpCode').value.trim();
-  if(!/^\d{6}$/.test(code))throw Error('Enter the 6-digit OTP.');
-  const client=window.supabase.createClient(URL,KEY);
-  const {data,error}=await client.auth.verifyOtp({phone:otpPhoneE164,token:code,type:'sms'});
-  if(error)throw error;
-  if(!data.session?.access_token)throw Error('OTP was verified, but no login session was returned.');
-  token=data.session.access_token;
-  localStorage.setItem('sbpf_access_token',data.session.access_token);
-  if(data.session.refresh_token)localStorage.setItem('sbpf_refresh_token',data.session.refresh_token);
-  otpMessage('Mobile number verified. Loading your member record…');
+  const member_id=$('email').value.trim().toUpperCase(),pin=$('password').value;
+  if(!/^[A-Z0-9-]{6,40}$/.test(member_id))throw Error('Enter a valid SBPF Member ID.');
+  if(!/^[0-9]{4}$/.test(pin))throw Error('Enter your 4-digit Wallet PIN.');
+  if(!invitationAuthClient)invitationAuthClient=window.supabase.createClient(URL,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+  const response=await fetch(URL+'/functions/v1/member-id-pin-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,pin})});
+  let j={};try{j=await response.json()}catch{}
+  if(!response.ok||!j.token_hash)throw Error(j.error||'Unable to sign in.');
+  const verified=await invitationAuthClient.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});
+  if(verified.error)throw verified.error;
+  if(!verified.data.session?.access_token)throw Error('A secure sign-in session was not returned.');
+  token=verified.data.session.access_token;invitationSession=true;
   await load();
-  if(profile)await openView('profile-edit');
- }catch(e){otpMessage(e.message||'OTP verification failed.',true)}
- finally{b.disabled=false;b.textContent='Verify OTP and Sign In'}
+ }catch(e){token='';invitationSession=false;msg(e.message||'Sign-in failed.','error')}
+ finally{b.disabled=false;b.textContent='Sign In Securely'}
 }
-$('sendOtpBtn')?.addEventListener('click',sendPhoneOtp);
-$('verifyOtpBtn')?.addEventListener('click',verifyPhoneOtp);
-async function login(){const b=$('loginBtn');b.disabled=true;b.textContent='Signing in…';try{const member_id=$('email').value.trim().toUpperCase();const password=$('password').value;if(!member_id)throw Error('Enter your SBPF Member ID.');if(!password)throw Error('Enter your password.');const response=await fetch(URL+'/functions/v1/member-id-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,password})});let j={};try{j=await response.json()}catch{}if(!response.ok||!j.access_token)throw Error(j.error||'Unable to sign in.');token=j.access_token;localStorage.setItem('sbpf_access_token',j.access_token);if(j.refresh_token)localStorage.setItem('sbpf_refresh_token',j.refresh_token);await load();}catch(e){token='';localStorage.removeItem('sbpf_access_token');localStorage.removeItem('sbpf_refresh_token');msg(e.message,'error')}finally{b.disabled=false;b.textContent='Sign In Securely'}}
 async function load(){try{
  const currentUser=await api('/auth/v1/user');
  if(!currentUser?.id)throw Error('Login could not be verified. Please sign in again.');
  currentUserId=currentUser.id;
  // New member self-registration is disabled. Only an existing member record linked to this login may enter.
- const p=await rpc('get_my_member_profile');profile=Array.isArray(p)?p[0]:p;
- if(!profile)throw Error('No existing member record is linked to this login. New registration is closed. Please contact an authorized SBPF administrator to link your existing member record.');
- const v2=await rpc('get_my_member_profile_v2');const v2row=Array.isArray(v2)?v2[0]:v2;if(v2row)profile={...profile,...v2row};
+ // The v2 RPC verifies the current Auth session against auth.sessions.
+ // Do not use the legacy profile RPC here: it does not enforce active-session validation.
+ const v2=await rpc('get_my_member_profile_v2');
+ profile=Array.isArray(v2)?v2[0]:v2;
+ if(!profile)throw Error('Your member session is not active or no existing member record is linked to this login. Please sign in again or contact an authorized SBPF administrator.');
+
  // Read only the signed-in member's own extra profile fields; members_select_own RLS policy applies.
  const extra=await api('/rest/v1/members?select=father_name,dob,gender,pincode,kyc_status,aadhaar_document_path,pan_document_path,profile_photo_path,profile_completed,profile_completed_at,user_id&user_id=eq.'+encodeURIComponent(currentUser.id)+'&limit=1');
  if(Array.isArray(extra)&&extra[0]&&extra[0].user_id===currentUser.id)profile={...profile,...extra[0]};
- const d=await rpc('get_my_member_dashboard');dashboard=Array.isArray(d)?d[0]:d;
+ // The profile RPC above is the session-gated source for member identity.
+ // Avoid the legacy dashboard RPC, which does not apply the active-session guard.
+ dashboard=null;
  $('auth').classList.add('hidden');$('app').classList.remove('hidden');render();
  await Promise.all([loadMemberWallet(),loadFocusAreas(),loadCampaigns()]);
  const requestedCampaign=new URLSearchParams(location.search).get('campaign');
@@ -199,7 +183,13 @@ async function load(){try{
   if(target)await openView('campaign-'+Number(target.id));
  }
  const returnTo=new URLSearchParams(location.search).get('return_to');if(['swarnim-ai-studio.html','swarnim-creator.html','swarnim-video-editor.html'].includes(returnTo)){location.replace(returnTo);return;}
- }catch(e){token='';localStorage.removeItem('sbpf_access_token');msg(e.message,'error')}}
+ }catch(e){
+ token='';invitationSession=false;currentUserId=null;profile=null;dashboard=null;
+ localStorage.removeItem('sbpf_access_token');
+ if(invitationAuthClient){try{await invitationAuthClient.auth.signOut({scope:'local'})}catch(signOutError){console.warn('Could not clear the local member Auth session',signOutError)}}
+ $('app').classList.add('hidden');$('auth').classList.remove('hidden');
+ msg(e.message||'Unable to verify your member session. Please sign in again.','error');
+}}
 function isVerifiedForRewards(row){
  if(!row)return false;
  const validUntil=String(row.membership_end_date||'');
@@ -209,11 +199,15 @@ async function loadMemberWallet(){
  const panel=$('memberWallet');
  if(!panel||!currentUserId)return;
  panel.classList.add('hidden');
- $('memberWalletMessage').textContent='Checking member verification…';
+ $('memberWalletMessage').textContent='Checking member and wallet status…';
  try{
-  const rows=await api('/rest/v1/members?select=user_id,status,membership_status,payment_status,kyc_status,membership_end_date&user_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
-  const verified=Array.isArray(rows)&&rows.length===1&&rows[0].user_id===currentUserId&&isVerifiedForRewards(rows[0]);
-  if(!verified){$('memberWalletMessage').textContent='The wallet is available only to verified members with active membership, completed payment and KYC, and valid membership.';return;}
+  const rows=await api('/rest/v1/members?select=user_id,status,membership_status,payment_status,kyc_status,membership_end_date,onboarding_status&user_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
+  const memberRow=Array.isArray(rows)&&rows.length===1&&rows[0].user_id===currentUserId?rows[0]:null;
+  const verified=memberRow&&isVerifiedForRewards(memberRow);
+  const onboarded=memberRow?.onboarding_status==='completed';
+  if(!verified&&!onboarded){$('memberWalletMessage').textContent='Complete member verification or invitation-based wallet setup to access your wallet.';return;}
+  const wallets=await api('/rest/v1/sbpf_reward_wallets?select=wallet_status,pin_set_at&member_profile_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
+  if(!Array.isArray(wallets)||!wallets[0]||wallets[0].wallet_status!=='active'){$('memberWalletMessage').textContent='Your active SBPF wallet is not available yet.';return;}
   panel.classList.remove('hidden');
   await refreshMemberWallet();
  }catch(e){panel.classList.remove('hidden');$('memberWalletBalance').textContent='Not loaded';$('memberWalletMessage').innerHTML='<span class="walletError">Could not retrieve wallet information: '+esc(e.message)+'</span>';}
@@ -222,16 +216,20 @@ async function refreshMemberWallet(){
  if(!currentUserId)return;
  $('memberWalletMessage').textContent='Updating wallet…';
  try{
-  const [entries,settings]=await Promise.all([
+  const [entries,settings,walletSummaryRaw]=await Promise.all([
    api('/rest/v1/sbpf_reward_wallet_ledger?select=points_delta,entry_type,description,created_at&member_profile_id=eq.'+encodeURIComponent(currentUserId)+'&order=created_at.desc&limit=50'),
-   api('/rest/v1/sbpf_rewards_config?select=coin_per_inr&id=eq.1')
+   api('/rest/v1/sbpf_rewards_config?select=coin_per_inr&id=eq.1'),
+   rpc('sbpf_wallet_balance')
   ]);
   const ledger=Array.isArray(entries)?entries:[];
+  const summary=Array.isArray(walletSummaryRaw)?walletSummaryRaw[0]:walletSummaryRaw;
+  if(!summary||summary.wallet_created!==true)throw Error('Secure wallet balance is not available for this member session.');
   const rate=Number(Array.isArray(settings)&&settings[0]?.coin_per_inr||100);
-  const balance=ledger.reduce((sum,item)=>sum+Number(item.points_delta||0),0);
+  const balance=Number(summary.balance||0);
+  const reserved=Number(summary.reserved_balance||0);
   $('memberWalletBalance').textContent=balance.toLocaleString('en-IN')+' Coin';
-  $('memberWalletInr').textContent='Estimated value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1';
-  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('hi-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
+  $('memberWalletInr').textContent='Available value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1'+(reserved>0?' · '+reserved.toLocaleString('en-IN')+' Coin reserved':'');
+  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('en-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
   $('memberWalletMessage').textContent='Your wallet has been updated from secure SBPF records.';
  }catch(e){$('memberWalletMessage').innerHTML='<span class="walletError">Wallet update failed: '+esc(e.message)+'</span>';}
 }
@@ -690,13 +688,13 @@ async function loadSamvadMemberHistory(){
   const rows=await rpc('get_my_samvad_complaints');
   const list=Array.isArray(rows)?rows:[];
   if(!list.length){box.innerHTML='<div class="empty">No grievances have been submitted yet.</div>';return}
-  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>Category: '+esc(x.category||'—')+' • Priority: '+esc(x.urgency||'Normal')+'</p><p>Responsible Team: '+esc(x.government_officer_name||x.department_name||'Assignment Pending')+'</p><p>Last Updated: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('hi-IN'):'Not yet')+'</p>'+(x.resolution_summary?'<p><b>परिणाम:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">View Action History</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
+  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>Category: '+esc(x.category||'—')+' • Priority: '+esc(x.urgency||'Normal')+'</p><p>Responsible Team: '+esc(x.government_officer_name||x.department_name||'Assignment Pending')+'</p><p>Last Updated: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('en-IN'):'Not yet')+'</p>'+(x.resolution_summary?'<p><b>Result:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">View Action History</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
  }catch(error){box.innerHTML='<div class="notice error">Could not load grievance history: '+esc(error.message)+'</div>'}
 }
 async function showSamvadMemberActions(id){
  const box=$('samvadActions-'+Number(id));if(!box)return;box.innerHTML='<div class="empty">Loading actions…</div>';
  try{const rows=await rpc('get_my_samvad_actions',{p_complaint_id:Number(id)});const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'Action')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('hi-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF Team')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>Reference: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">No actions have been recorded yet.</div>';
+  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'Action')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('en-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF Team')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>Reference: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">No actions have been recorded yet.</div>';
  }catch(error){box.innerHTML='<div class="notice error">Could not load history: '+esc(error.message)+'</div>'}
 }
 async function generalCampaignWorkflowMarkup(campaign){
@@ -733,7 +731,7 @@ async function loadCampaignRequestHistory(campaign){
   const user=await api('/auth/v1/user');
   const rows=await api('/rest/v1/work_area_requests?user_id=eq.'+encodeURIComponent(user.id)+'&work_area=eq.'+encodeURIComponent(campaign.name)+'&select=id,request_type,subject,description,status,admin_note,created_at,updated_at&order=created_at.desc&limit=30');
   const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('hi-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>Team Note:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">No requests have been submitted yet.</div>';
+  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>Team Note:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">No requests have been submitted yet.</div>';
  }catch(error){box.innerHTML='<div class="notice error">Could not load status: '+esc(error.message)+'</div>'}
 }
 
@@ -787,10 +785,26 @@ function workAreaView(k){const map={'work-education':'Education','work-health':'
 function showActivitiesNotice(){alert('The activity and history screen for this work area will be added in a later phase.')}
 async function workRequest(area){const subject=prompt(area+' — Enter subject:');if(!subject)return;const description=prompt('Describe your requirement:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('Request submitted successfully.');}catch(e){alert('Could not submit request: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('My Referred Members',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>My Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>My Network</b><div class="empty">Network tree data is available from the secure backend. Total records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
 async function updatesView(){const [news,videos]=await Promise.all([api('/rest/v1/news?published=eq.true&select=title,content,created_at&order=created_at.desc&limit=10'),api('/rest/v1/videos?published=eq.true&select=title,video_url,description,created_at&order=created_at.desc&limit=10')]);let h='';(news||[]).forEach(x=>h+='<div class="panel"><b>'+esc(x.title)+'</b><p style="font-size:13px">'+esc(x.content)+'</p></div>');(videos||[]).forEach(x=>h+='<div class="panel"><b>🎥 '+esc(x.title)+'</b><p style="font-size:12px">'+esc(x.description)+'</p><a target="_blank" href="'+esc(x.video_url)+'">Watch Video</a></div>');$('viewBody').innerHTML=h||'<div class="panel empty">No updates are currently available.</div>'}
-function logout(){token='';localStorage.removeItem('sbpf_access_token');location.reload()}
+async function logout(){
+ if(invitationAuthClient&&invitationSession){try{await invitationAuthClient.auth.signOut({scope:'local'})}catch(e){console.warn('Member session sign-out failed',e)}}
+ token='';invitationSession=false;location.reload();
+}
 $('loginBtn').onclick=login;
 $('email').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-branding();
+(async function bootMemberServices(){
+ branding();
+ try{
+  if(window.supabase?.createClient){
+   invitationAuthClient=window.supabase.createClient(URL,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+   const {data:{session}}=await invitationAuthClient.auth.getSession();
+   if(session?.access_token){
+    const {data:{user}}=await invitationAuthClient.auth.getUser();
+    if(user?.is_anonymous!==true){invitationSession=true;token=session.access_token;await load();return;}
+   }
+  }
+  if(token)await load();
+ }catch(e){console.error('Member dashboard session bootstrap failed',e);msg(e.message||'Unable to verify your session.','error')}
+})();
 </script>
 </body>
 </html>
