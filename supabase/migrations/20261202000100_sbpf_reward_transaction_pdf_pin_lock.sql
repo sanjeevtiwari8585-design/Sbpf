@@ -48,7 +48,7 @@ begin
     and m.payment_status='paid'
     and m.kyc_status='verified'
     and (m.membership_start_date is null or m.membership_start_date <= (now() at time zone 'Asia/Kolkata')::date)
-    and (m.membership_end_date is null or m.membership_end_date >= (now() at time zone 'Asia/Kolkata')::date)
+    and m.membership_end_date >= (now() at time zone 'Asia/Kolkata')::date
   limit 1;
   if not found then raise exception 'VERIFIED_ACTIVE_MEMBER_REQUIRED'; end if;
 
@@ -57,7 +57,7 @@ begin
     where av.member_row_id=v_member.id
       and av.verification_year=extract(year from (now() at time zone 'Asia/Kolkata'))::integer
       and av.status='verified'
-      and (av.valid_until is null or av.valid_until >= (now() at time zone 'Asia/Kolkata')::date)
+      and av.valid_until >= (now() at time zone 'Asia/Kolkata')::date
   ) then raise exception 'ANNUAL_VERIFICATION_REQUIRED'; end if;
 
   if not exists (
@@ -120,7 +120,7 @@ begin
     + coalesce((select sum(o.coins_cost) from public.sbpf_reward_product_orders o
       where o.member_profile_id=v_uid and o.status='pending'),0)
   into v_reserved;
-  v_available := v_ledger_balance - coalesce(v_reserved,0);
+  v_available := greatest(0,v_ledger_balance - coalesce(v_reserved,0));
 
   select coalesce(jsonb_agg(jsonb_build_object(
     'transaction_id',q.id,
