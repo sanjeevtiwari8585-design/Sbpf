@@ -214,7 +214,7 @@ async function refreshMemberWallet(){
   const balance=ledger.reduce((sum,item)=>sum+Number(item.points_delta||0),0);
   $('memberWalletBalance').textContent=balance.toLocaleString('en-IN')+' Coin';
   $('memberWalletInr').textContent='Estimated value: ₹'+(balance/rate).toFixed(2)+' · '+rate+' Coin = ₹1';
-  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('hi-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
+  $('memberWalletHistory').innerHTML=ledger.length?ledger.slice(0,8).map(item=>'<div class="walletHistoryRow"><div>'+esc(item.description||item.entry_type)+'<small>'+new Date(item.created_at).toLocaleString('en-IN')+'</small></div><b style="color:'+(Number(item.points_delta)>=0?'#176b42':'#a01828')+'">'+(Number(item.points_delta)>0?'+':'')+Number(item.points_delta).toLocaleString('en-IN')+'</b></div>').join(''):'No Coin transactions yet.';
   $('memberWalletMessage').textContent='Your wallet has been updated from secure SBPF records.';
  }catch(e){$('memberWalletMessage').innerHTML='<span class="walletError">Wallet update failed: '+esc(e.message)+'</span>';}
 }
@@ -673,13 +673,13 @@ async function loadSamvadMemberHistory(){
   const rows=await rpc('get_my_samvad_complaints');
   const list=Array.isArray(rows)?rows:[];
   if(!list.length){box.innerHTML='<div class="empty">No grievances have been submitted yet.</div>';return}
-  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>Category: '+esc(x.category||'—')+' • Priority: '+esc(x.urgency||'Normal')+'</p><p>Responsible Team: '+esc(x.government_officer_name||x.department_name||'Assignment Pending')+'</p><p>Last Updated: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('hi-IN'):'Not yet')+'</p>'+(x.resolution_summary?'<p><b>परिणाम:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">View Action History</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
+  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>Category: '+esc(x.category||'—')+' • Priority: '+esc(x.urgency||'Normal')+'</p><p>Responsible Team: '+esc(x.government_officer_name||x.department_name||'Assignment Pending')+'</p><p>Last Updated: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('en-IN'):'Not yet')+'</p>'+(x.resolution_summary?'<p><b>Result:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">View Action History</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
  }catch(error){box.innerHTML='<div class="notice error">Could not load grievance history: '+esc(error.message)+'</div>'}
 }
 async function showSamvadMemberActions(id){
  const box=$('samvadActions-'+Number(id));if(!box)return;box.innerHTML='<div class="empty">Loading actions…</div>';
  try{const rows=await rpc('get_my_samvad_actions',{p_complaint_id:Number(id)});const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'Action')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('hi-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF Team')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>Reference: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">No actions have been recorded yet.</div>';
+  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'Action')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('en-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF Team')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>Reference: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">No actions have been recorded yet.</div>';
  }catch(error){box.innerHTML='<div class="notice error">Could not load history: '+esc(error.message)+'</div>'}
 }
 async function generalCampaignWorkflowMarkup(campaign){
@@ -716,7 +716,7 @@ async function loadCampaignRequestHistory(campaign){
   const user=await api('/auth/v1/user');
   const rows=await api('/rest/v1/work_area_requests?user_id=eq.'+encodeURIComponent(user.id)+'&work_area=eq.'+encodeURIComponent(campaign.name)+'&select=id,request_type,subject,description,status,admin_note,created_at,updated_at&order=created_at.desc&limit=30');
   const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('hi-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>Team Note:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">No requests have been submitted yet.</div>';
+  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('en-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>Team Note:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">No requests have been submitted yet.</div>';
  }catch(error){box.innerHTML='<div class="notice error">Could not load status: '+esc(error.message)+'</div>'}
 }
 
