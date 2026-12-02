@@ -334,7 +334,7 @@ async function familyView(){
    const children=await api('/rest/v1/member_pariwar_members?family_id=eq.'+encodeURIComponent(family.id)+'&select=id,full_name,relation_to_head,dob,gender,mobile,education,occupation,is_dependent,is_student,has_disability,marital_status&order=id.asc');
    members=Array.isArray(children)?children:[];
    if(!members.length){
-     $('viewBody').innerHTML='<div class="panel"><div class="notice error"><b>सुरक्षा के लिए अपडेट रोका गया।</b><br>परिवार का रिकॉर्ड मिला, लेकिन मौजूदा परिवार-सदस्य सूची इस लॉगिन में पढ़ी नहीं जा सकी। सेव करने से पहले सूची की पुष्टि ज़रूरी है, क्योंकि अपडेट मौजूदा सूची बदलता है। कृपया Later फिर खोलें या एडमिन से सुरक्षित जाँच करवाएँ।</div></div>';
+     $('viewBody').innerHTML='<div class="panel"><div class="notice error"><b>सुरक्षा के लिए अपडेट रोका गया।</b><br>परिवार का रिकॉर्ड मिला, लेकिन मौजूदा परिवार-सदस्य सूची इस लॉगिन में पढ़ी नहीं जा सकी। सेव करने से पहले सूची की पुष्टि ज़रूरी है, क्योंकि अपडेट मौजूदा सूची बदलता है। कृपया Later फिर खोलें या एडमिन से Secure जाँच करवाएँ।</div></div>';
      return;
    }
  }
@@ -354,12 +354,12 @@ async function familyView(){
          return '<article class="notice"><b>'+esc(x.scheme_name)+'</b><br><small>'+esc(x.category||'योजना')+' • '+esc(x.scope||'')+'</small><p>'+esc(x.description||'विवरण उपलब्ध नहीं है।')+'</p><p><b>मिलान का कारण:</b> '+esc(x.match_reason||'आधिकारिक पात्रता जाँच आवश्यक')+'</p><small>संभावित मेल • आधिकारिक पात्रता जाँच आवश्यक</small>'+url+'</article>';
        }).join(''):'<div class="notice">अभी दर्ज विवरण से कोई प्रकाशित योजना-मेल नहीं मिला। इसका अर्थ यह नहीं है कि परिवार अपात्र है; योजना सूची की समीक्षा की जा सकती है।</div>')+'</section>';
      }catch(err){
-       schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">संभावित सरकारी योजना मिलान</h3><div class="notice error">योजना सूची अभी नहीं खुल सकी: '+esc(err.message)+'<br>परिवार का रिकॉर्ड सुरक्षित है; Later पुनः प्रयास करें।</div></section>';
+       schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">संभावित सरकारी योजना मिलान</h3><div class="notice error">योजना सूची अभी नहीं खुल सकी: '+esc(err.message)+'<br>परिवार का रिकॉर्ड Secure है; Later पुनः प्रयास करें।</div></section>';
      }
    }else{
-     schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">सरकारी योजना मिलान की सहमति</h3><p style="font-size:13px;color:var(--muted)">योजना मिलान शुरू करने से पहले अलग सहमति दें और मौजूदा परिवार जानकारी सही होने की पुष्टि करें।</p><form id="familyConsentForm" class="family-form"><label class="consent"><input name="matchConsent" type="checkbox" required> मैं सहमत हूँ कि परिवार की जानकारी, घोषित वार्षिक आय और चुनी गई सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी योजनाओं की खोज और मार्गदर्शन के लिए किया जा सकता है।</label><label class="consent"><input name="incomeConsent" type="checkbox" required> मैं घोषित पारिवारिक वार्षिक आय को संभावित योजना-मिलान के लिए उपयोग करने की स्पष्ट सहमति देता/देती हूँ।</label><label class="consent"><input name="confirmAccuracy" type="checkbox" required> मैं पुष्टि करता/करती हूँ कि अभी दिखाई गई परिवार जानकारी सही और अद्यतन है।</label><button class="primary" id="familyConsentBtn" type="submit">सहमति सहेजें और संभावित योजनाएँ देखें</button><div id="familyConsentMsg" aria-live="polite"></div></form></section>';
+     schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">सरकारी योजना मिलान की सहमति</h3><p style="font-size:13px;color:var(--muted)">योजना मिलान शुरू करने से पहले अलग सहमति दें और मौजूदा परिवार जानकारी सही होने की पुष्टि करें।</p><form id="familyConsentForm" class="family-form"><label class="consent"><input name="matchConsent" type="checkbox" required> मैं सहमत हूँ कि परिवार की जानकारी, घोषित वार्षिक आय और चुनी गई सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी योजनाओं की खोज और मार्गदर्शन के लिए किया जा सकता है।</label><label class="consent"><input name="incomeConsent" type="checkbox" required> I explicitly consent to the use of the declared annual family income for potential scheme matching.</label><label class="consent"><input name="confirmAccuracy" type="checkbox" required> मैं पुष्टि करता/करती हूँ कि अभी दिखाई गई परिवार जानकारी सही और अद्यतन है।</label><button class="primary" id="familyConsentBtn" type="submit">Save Consent and View Potential Schemes</button><div id="familyConsentMsg" aria-live="polite"></div></form></section>';
    }
-   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>आपका Family Register मौजूद है।</b><br>सुरक्षा के लिए इस स्क्रीन पर अभी केवल रिकॉर्ड दिखाया जा रहा है। संपादन तब चालू होगा जब वह परिवार के जुड़े दस्तावेज़/Education/आय रिकॉर्ड को सुरक्षित रखते हुए हो सकेगा।</div>'+
+   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>आपका Family Register मौजूद है।</b><br>सुरक्षा के लिए इस स्क्रीन पर अभी केवल रिकॉर्ड दिखाया जा रहा है। संपादन तब चालू होगा जब वह परिवार के जुड़े दस्तावेज़/Education/आय रिकॉर्ड को Secure रखते हुए हो सकेगा।</div>'+
    '<div class="row">'+kv('परिवार कोड',family.family_code)+kv('स्थिति',family.status)+kv('परिवार का नाम',family.family_name)+kv('मुखिया का मोबाइल',family.mobile)+kv('Address',family.address)+kv('गाँव/शहर/वार्ड',family.village_or_ward)+kv('District',family.district)+kv('State',family.state)+kv('PIN Code',family.pincode)+kv('वार्षिक आय (₹)',family.annual_income)+kv('राशन कार्ड',family.ration_card_type)+kv('आवास',family.housing_status)+kv('भूमि',family.land_ownership)+kv('आजीविका',family.livelihood_type)+kv('सामाजिक श्रेणी',family.social_category)+kv('सहायता क्षेत्र',needsList)+'</div>'+
    '<h3 style="margin:16px 0 8px;color:var(--maroon)">Family Member ('+members.length+')</h3>'+shownMembers+schemeHtml+
    '<div class="notice">सरकारी योजना की पात्रता संबंधित विभाग के आधिकारिक नियम और सत्यापन पर निर्भर करती है। इस रिकॉर्ड से अपने-आप सरकारी लाभ स्वीकृत नहीं होता।</div></div>';
@@ -367,36 +367,36 @@ async function familyView(){
    if(consentForm)consentForm.addEventListener('submit',e=>saveFamilySchemeConsent(e,family.id));
    return;
  }
- const needs=['Education सहायता','Healthcare सहायता','रोजगार / कौशल','Women’s Empowerment','Child Development','दिव्यांग सहायता','आवास सहायता','राशन / खाद्य सहायता','सरकारी योजना मार्गदर्शन','स्वरोजगार सहायता'];
+ const needs=['Education Assistance','Healthcare Assistance','Employment / Skills','Women’s Empowerment','Child Development','Disability Support','Housing Assistance','Ration / Food Assistance','Government Scheme Guidance','Self-Employment Assistance'];
  const chosen=Array.isArray(family?.family_needs)?family.family_needs:[];
  const fv=k=>esc(family?.[k]??'');
  const needHtml=needs.map(n=>'<label class="consent"><input type="checkbox" name="family_need" value="'+esc(n)+'" '+(chosen.includes(n)?'checked':'')+'> '+esc(n)+'</label>').join('');
- $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>महत्वपूर्ण:</b> परिवार की जानकारी केवल सदस्य लॉगिन के बाद निजी रूप से भरी जाती है। सही जानकारी दें। सरकारी योजनाओं की पात्रता संबंधित सरकारी नियमों पर निर्भर है; यह फ़ॉर्म लाभ की गारंटी नहीं देता।</div>'+
- (family?'<div class="notice">मौजूदा रिकॉर्ड: <b>'+fv('family_code')+'</b> • स्थिति: <b>'+fv('status')+'</b> • अंतिम जमा: '+fv('submitted_at')+'</div>':'<div class="notice">अभी आपका Family Register नहीं मिला। नीचे पहली बार जानकारी भरें।</div>')+
- '<form id="familyForm" class="family-form"><fieldset><legend>चरण 1 — परिवार और पता</legend><div class="form-grid">'+
- '<div><label>परिवार का नाम *</label><input name="family_name" required maxlength="160" value="'+fv('family_name')+'"></div>'+
- '<div><label>परिवार का मोबाइल</label><input name="mobile" inputmode="tel" maxlength="15" value="'+fv('mobile')+'"></div>'+
+ $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>Important:</b> Family information is entered privately after member sign-in. Please provide accurate information. Eligibility for government schemes depends on applicable government rules; this form does not guarantee benefits.</div>'+
+ (family?'<div class="notice">Existing Record: <b>'+fv('family_code')+'</b> • Status: <b>'+fv('status')+'</b> • Last Submitted: '+fv('submitted_at')+'</div>':'<div class="notice">No Family Register was found. Complete the form below to create your first record.</div>')+
+ '<form id="familyForm" class="family-form"><fieldset><legend>Step 1 — Family and Address</legend><div class="form-grid">'+
+ '<div><label>Family Name *</label><input name="family_name" required maxlength="160" value="'+fv('family_name')+'"></div>'+
+ '<div><label>Family Mobile Number</label><input name="mobile" inputmode="tel" maxlength="15" value="'+fv('mobile')+'"></div>'+
  '<div><label>मकान / Full Address *</label><input name="address" required maxlength="250" value="'+fv('address')+'"></div>'+
- '<div><label>गाँव / शहर / वार्ड *</label><input name="village_or_ward" required maxlength="140" value="'+fv('village_or_ward')+'"></div>'+
+ '<div><label>Village / City / Ward *</label><input name="village_or_ward" required maxlength="140" value="'+fv('village_or_ward')+'"></div>'+
  '<div><label>District *</label><input name="district" required maxlength="100" value="'+fv('district')+'"></div>'+
  '<div><label>State *</label><input name="state" required maxlength="100" value="'+(fv('state')||'Uttar Pradesh')+'"></div>'+
  '<div><label>PIN Code (6 अंक) *</label><input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" value="'+fv('pincode')+'"></div>'+
- '<div><label>अनुमानित वार्षिक पारिवारिक आय (₹) *</label><input name="annual_income" type="number" min="0" step="1" required value="'+fv('annual_income')+'"></div>'+
- '<div><label>राशन कार्ड का प्रकार</label><input name="ration_card_type" maxlength="80" value="'+fv('ration_card_type')+'" placeholder="जैसे अंत्योदय / पात्र गृहस्थी / लागू नहीं"></div>'+
- '<div><label>आवास की स्थिति</label><input name="housing_status" maxlength="100" value="'+fv('housing_status')+'" placeholder="स्वयं का / किराया / अन्य"></div>'+
- '<div><label>भूमि स्वामित्व</label><input name="land_ownership" maxlength="100" value="'+fv('land_ownership')+'"></div>'+
- '<div><label>आजीविका / मुख्य काम</label><input name="livelihood_type" maxlength="120" value="'+fv('livelihood_type')+'"></div>'+
- '<div><label>सामाजिक श्रेणी (वैकल्पिक)</label><input name="social_category" maxlength="80" value="'+fv('social_category')+'"></div>'+
- '</div><label>अतिरिक्त जानकारी (वैकल्पिक)</label><textarea name="notes" maxlength="1200">'+fv('notes')+'</textarea></fieldset>'+
- '<fieldset><legend>चरण 2 — परिवार के सदस्य</legend><div id="familyMembers">'+(members.length?members.map((m,i)=>familyMemberRow(m,i)).join(''):familyMemberRow({full_name:profile?.full_name||'',relation_to_head:'स्वयं',mobile:profile?.mobile||'',dob:profile?.dob||'',gender:profile?.gender||''},0))+'</div>'+
- '<button type="button" class="add-member" onclick="addFamilyMember()">＋ परिवार का एक और सदस्य जोड़ें</button></fieldset>'+
- '<fieldset><legend>चरण 3 — सहायता की ज़रूरत</legend><p style="font-size:12px;color:var(--muted);margin-bottom:8px">वे क्षेत्र Select जिनमें परिवार मार्गदर्शन या सहायता चाहता है।</p>'+needHtml+'</fieldset>'+
- '<fieldset><legend>चरण 4 — सहमति और पुष्टि</legend>'+
- '<label class="consent"><input name="schemeConsent" type="checkbox" required> मैं सहमति देता/देती हूँ कि इस फ़ॉर्म में दी गई जानकारी और सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी योजनाओं की खोज/मार्गदर्शन के लिए किया जा सकता है।</label>'+
- '<label class="consent"><input name="incomeConsent" type="checkbox" required> मैं घोषित पारिवारिक वार्षिक आय को संभावित योजना-मिलान के लिए उपयोग करने की स्पष्ट सहमति देता/देती हूँ।</label>'+
- '<label class="consent"><input name="accuracyConfirmed" type="checkbox" required> मैंने जानकारी जाँच ली है और इसे सही मानता/मानती हूँ। गलत जानकारी होने पर मैं उसे संशोधित करूँगा/करूँगी।</label>'+
- '<p style="font-size:12px;color:var(--muted);margin-top:8px">इस फ़ॉर्म में आधार नंबर, बैंक Password या OTP दर्ज न करें। Healthcare/Education के विस्तृत संवेदनशील रिकॉर्ड अलग सहमति और सुरक्षित प्रक्रिया से ही लिए जाएँगे।</p></fieldset>'+
- '<button id="saveFamilyBtn" class="primary" type="submit">'+(family?'परिवार की जानकारी अपडेट करें':'Family Register जमा करें')+'</button><div id="familySaveMsg" aria-live="polite"></div></form></div>';
+ '<div><label>Estimated Annual Family Income (₹) *</label><input name="annual_income" type="number" min="0" step="1" required value="'+fv('annual_income')+'"></div>'+
+ '<div><label>Ration Card Type</label><input name="ration_card_type" maxlength="80" value="'+fv('ration_card_type')+'" placeholder="e.g. Antyodaya / Eligible Household / Not Applicable"></div>'+
+ '<div><label>Housing Status</label><input name="housing_status" maxlength="100" value="'+fv('housing_status')+'" placeholder="Owned / Rented / Other"></div>'+
+ '<div><label>Land Ownership</label><input name="land_ownership" maxlength="100" value="'+fv('land_ownership')+'"></div>'+
+ '<div><label>Livelihood / Main Occupation</label><input name="livelihood_type" maxlength="120" value="'+fv('livelihood_type')+'"></div>'+
+ '<div><label>Social Category (Optional)</label><input name="social_category" maxlength="80" value="'+fv('social_category')+'"></div>'+
+ '</div><label>Additional Information (Optional)</label><textarea name="notes" maxlength="1200">'+fv('notes')+'</textarea></fieldset>'+
+ '<fieldset><legend>Step 2 — Family Members</legend><div id="familyMembers">'+(members.length?members.map((m,i)=>familyMemberRow(m,i)).join(''):familyMemberRow({full_name:profile?.full_name||'',relation_to_head:'स्वयं',mobile:profile?.mobile||'',dob:profile?.dob||'',gender:profile?.gender||''},0))+'</div>'+
+ '<button type="button" class="add-member" onclick="addFamilyMember()">＋ Add Another Family Member</button></fieldset>'+
+ '<fieldset><legend>Step 3 — Assistance Needs</legend><p style="font-size:12px;color:var(--muted);margin-bottom:8px">Select the areas in which your family needs guidance or assistance.</p>'+needHtml+'</fieldset>'+
+ '<fieldset><legend>Step 4 — Consent and Confirmation</legend>'+
+ '<label class="consent"><input name="schemeConsent" type="checkbox" required> I consent to SBPF using the information and assistance needs provided in this form to identify potential government schemes and provide guidance.</label>'+
+ '<label class="consent"><input name="incomeConsent" type="checkbox" required> I explicitly consent to the use of the declared annual family income for potential scheme matching.</label>'+
+ '<label class="consent"><input name="accuracyConfirmed" type="checkbox" required> I have reviewed the information and confirm that it is accurate. I will correct any inaccurate information.</label>'+
+ '<p style="font-size:12px;color:var(--muted);margin-top:8px">Do not enter Aadhaar numbers, bank passwords, or OTPs in this form. Detailed sensitive healthcare or education records will only be collected through a separate consent and secure process.</p></fieldset>'+
+ '<button id="saveFamilyBtn" class="primary" type="submit">'+(family?'Update Family Information':'Submit Family Register')+'</button><div id="familySaveMsg" aria-live="polite"></div></form></div>';
  $('familyForm').addEventListener('submit',saveFamily);
 }
 async function saveFamilySchemeConsent(event,familyId){
@@ -404,19 +404,19 @@ async function saveFamilySchemeConsent(event,familyId){
  const form=$('familyConsentForm'),btn=$('familyConsentBtn'),msg=$('familyConsentMsg');
  if(!form||!form.reportValidity())return;
  const currentUser=await api('/auth/v1/user');
- if(!currentUser?.id){msg.innerHTML='<div class="notice error">लॉगिन सत्यापित नहीं हुआ। दोबारा प्रवेश करें।</div>';return}
- btn.disabled=true;btn.textContent='सहमति सहेजी जा रही है…';
+ if(!currentUser?.id){msg.innerHTML='<div class="notice error">Login could not be verified. Please sign in again.</div>';return}
+ btn.disabled=true;btn.textContent='Saving consent…';
  try{
    const saved=await api('/rest/v1/member_pariwar_register?id=eq.'+encodeURIComponent(familyId)+'&created_by=eq.'+encodeURIComponent(currentUser.id),{
      method:'PATCH',
      headers:{'Content-Type':'application/json','Prefer':'return=representation'},
      body:JSON.stringify({scheme_assistance_consent:true,consent_scheme_matching:!!form.elements.matchConsent.checked,consent_income_data:!!form.elements.incomeConsent.checked,accuracy_confirmed:!!form.elements.confirmAccuracy.checked})
    });
-   if(!Array.isArray(saved)||!saved.length)throw new Error('सहमति सहेजी नहीं गई; रिकॉर्ड की अनुमति की जाँच आवश्यक है।');
+   if(!Array.isArray(saved)||!saved.length)throw new Error('Consent was not saved; record permissions need to be checked.');
    await familyView();
  }catch(err){
-   msg.innerHTML='<div class="notice error">सहमति सहेजी नहीं जा सकी: '+esc(err.message)+'</div>';
-   btn.disabled=false;btn.textContent='सहमति सहेजें और संभावित योजनाएँ देखें';
+   msg.innerHTML='<div class="notice error">Could not save consent: '+esc(err.message)+'</div>';
+   btn.disabled=false;btn.textContent='Save Consent and View Potential Schemes';
  }
 }
 async function saveFamily(event){
@@ -425,64 +425,64 @@ async function saveFamily(event){
  if(!form||!form.reportValidity())return;
  const value=name=>form.elements[name]?.value?.trim()||'';
  const personRows=Array.from($('familyMembers').querySelectorAll('.member-row'));
- if(!personRows.length){status.innerHTML='<div class="notice error">कम-से-कम एक Family Member दर्ज करें।</div>';return}
+ if(!personRows.length){status.innerHTML='<div class="notice error">Enter at least one family member.</div>';return}
  const people=personRows.map(row=>{
    const get=name=>row.querySelector('[name="'+name+'"]');
    return {full_name:get('fm_full_name')?.value.trim()||'',relation_to_head:get('fm_relation')?.value.trim()||'',dob:get('fm_dob')?.value||'',gender:get('fm_gender')?.value||null,mobile:get('fm_mobile')?.value.trim()||null,education:get('fm_education')?.value.trim()||null,occupation:get('fm_occupation')?.value.trim()||null,marital_status:get('fm_marital')?.value||null,is_dependent:!!get('fm_dependent')?.checked,is_student:!!get('fm_student')?.checked,has_disability:!!get('fm_disability')?.checked}
  });
- if(people.some(p=>!p.full_name||!p.relation_to_head||!p.dob)){status.innerHTML='<div class="notice error">हर Family Member का नाम, संबंध और जन्म तिथि भरें।</div>';return}
+ if(people.some(p=>!p.full_name||!p.relation_to_head||!p.dob)){status.innerHTML='<div class="notice error">Enter the name, relationship, and date of birth for every family member.</div>';return}
  const family={family_name:value('family_name'),mobile:value('mobile'),address:value('address'),village_or_ward:value('village_or_ward'),district:value('district'),state:value('state')||'Uttar Pradesh',pincode:value('pincode'),annual_income:value('annual_income'),ration_card_type:value('ration_card_type'),housing_status:value('housing_status'),land_ownership:value('land_ownership'),livelihood_type:value('livelihood_type'),social_category:value('social_category'),notes:value('notes'),family_needs:Array.from(form.querySelectorAll('[name="family_need"]:checked')).map(n=>n.value),scheme_assistance_consent:!!form.elements.schemeConsent.checked,accuracy_confirmed:!!form.elements.accuracyConfirmed.checked};
- button.disabled=true;button.textContent='सुरक्षित रूप से जमा हो रहा है…';status.innerHTML='<div class="notice">सुपाबेस में सुरक्षित रूप से जमा किया जा रहा है…</div>';
+ button.disabled=true;button.textContent='Submitting securely…';status.innerHTML='<div class="notice">Submitting securely to Supabase…</div>';
  let familyCreated=false;
  try{
    const result=await rpc('register_my_pariwar',{p_family:family,p_members:people});
    const saved=Array.isArray(result)?result[0]:result;
    familyCreated=!!saved?.id;
    const currentUser=await api('/auth/v1/user');
-   if(!currentUser?.id||!saved?.id)throw new Error('परिवार रिकॉर्ड बना, पर लॉगिन/रिकॉर्ड पुष्टि नहीं मिली।');
+   if(!currentUser?.id||!saved?.id)throw new Error('The family record may have been created, but login or record confirmation was not received.');
    const consentSaved=await api('/rest/v1/member_pariwar_register?id=eq.'+encodeURIComponent(saved.id)+'&created_by=eq.'+encodeURIComponent(currentUser.id),{
      method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},
      body:JSON.stringify({scheme_assistance_consent:!!form.elements.schemeConsent.checked,consent_scheme_matching:!!form.elements.schemeConsent.checked,consent_income_data:!!form.elements.incomeConsent.checked,accuracy_confirmed:!!form.elements.accuracyConfirmed.checked,education_support_needed:family.family_needs.some(n=>/Education|Scholarships/i.test(n)),medical_support_needed:family.family_needs.some(n=>/Healthcare/i.test(n)),livelihood_support_needed:family.family_needs.some(n=>/रोजगार|कौशल|स्वरोजगार/i.test(n))})
    });
-   if(!Array.isArray(consentSaved)||!consentSaved.length)throw new Error('परिवार रिकॉर्ड बना, लेकिन योजना-सहमति सहेजी नहीं जा सकी। Family Register दोबारा खोलकर सहमति दें।');
-   status.innerHTML='<div class="notice success"><b>Family Register सुरक्षित रूप से जमा हो गया।</b><br>परिवार कोड: '+esc(saved?.family_code||'रिकॉर्ड बन गया')+'<br>स्थिति: '+esc(saved?.status||'जाँच के लिए लंबित')+'<br>सदस्य संख्या: '+esc(saved?.member_count??people.length)+'</div>';
+   if(!Array.isArray(consentSaved)||!consentSaved.length)throw new Error('The family record was created, but scheme consent could not be saved. Reopen the Family Register and provide consent.');
+   status.innerHTML='<div class="notice success"><b>Family Register Secure रूप से जमा हो गया।</b><br>Family Code: '+esc(saved?.family_code||'Record created')+'<br>Status: '+esc(saved?.status||'Pending Review')+'<br>Number of Members: '+esc(saved?.member_count??people.length)+'</div>';
    await familyView();
  }catch(error){
    status.innerHTML=familyCreated
-     ?'<div class="notice error"><b>Family Register बन गया है, लेकिन एक अतिरिक्त चरण पूरा नहीं हुआ।</b><br>'+esc(error.message||'अनुरोध विफल हुआ')+'<br><small>दोबारा फ़ॉर्म जमा न करें। परिवार पेज फिर खोलें; अलग सहमति या योजना मिलान वहीं से पूरा किया जा सकता है।</small></div>'
-     :'<div class="notice error"><b>Family Register जमा नहीं हो सका।</b><br>'+esc(error.message||'अनुरोध विफल हुआ')+'<br><small>रिकॉर्ड बनने की पुष्टि नहीं हुई है। फ़ॉर्म की जाँच कर फिर कोशिश करें।</small></div>';
+     ?'<div class="notice error"><b>The Family Register was created, but an additional step was not completed.</b><br>'+esc(error.message||'The request failed')+'<br><small>Do not submit the form again. Reopen the Family page to complete separate consent or scheme matching.</small></div>'
+     :'<div class="notice error"><b>The Family Register could not be submitted.</b><br>'+esc(error.message||'The request failed')+'<br><small>Record creation was not confirmed. Review the form and try again.</small></div>';
  }finally{
-   if($('saveFamilyBtn')){ $('saveFamilyBtn').disabled=false;$('saveFamilyBtn').textContent='परिवार की Save Information'; }
+   if($('saveFamilyBtn')){ $('saveFamilyBtn').disabled=false;$('saveFamilyBtn').textContent='Save Family Information'; }
  }
 }
 function kv(a,b){return '<div class="kv"><b>'+esc(a)+'</b><span>'+esc(b)+'</span></div>'}
 async function kycView(){
  const status=String(profile.kyc_status||'pending');
- $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>स्टेप 2 / 2 — फोटो और दस्तावेज़ अपलोड</b><br>KYC स्थिति: <b>'+esc(status)+'</b> • दस्तावेज़ अपलोड होने के बाद एडमिन द्वारा सत्यापन होगा।</div>'+
- '<div class="row">'+kv('सदस्य फोटो',profile.profile_photo_path?'जमा है':'अभी जमा नहीं')+kv('Aadhaar दस्तावेज़',profile.aadhaar_document_path?'जमा है':'अभी जमा नहीं')+kv('PAN दस्तावेज़',profile.pan_document_path?'जमा है':'अभी जमा नहीं')+'</div>'+
- '<form id="memberPhotoForm" class="family-form" style="margin-top:14px"><fieldset><legend>1. सदस्य की फोटो</legend>'+
- '<label>फोटो Select (JPG, PNG या WEBP; अधिकतम 5 MB) *</label><input id="memberPhotoFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>'+
- '<button id="memberPhotoBtn" class="primary" type="submit">फोटो अपलोड करें</button><div id="memberPhotoMsg" aria-live="polite"></div></fieldset></form>'+
+ $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>Step 2 of 2 — Photo and Document Upload</b><br>KYC Status: <b>'+esc(status)+'</b> • Documents will be reviewed by an administrator after upload.</div>'+
+ '<div class="row">'+kv('Member Photo',profile.profile_photo_path?'Submitted':'Not Submitted')+kv('Aadhaar Document',profile.aadhaar_document_path?'Submitted':'Not Submitted')+kv('PAN Document',profile.pan_document_path?'Submitted':'Not Submitted')+'</div>'+
+ '<form id="memberPhotoForm" class="family-form" style="margin-top:14px"><fieldset><legend>1. Member Photo</legend>'+
+ '<label>Select Photo (JPG, PNG, or WEBP; maximum 5 MB) *</label><input id="memberPhotoFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>'+
+ '<button id="memberPhotoBtn" class="primary" type="submit">Upload Photo</button><div id="memberPhotoMsg" aria-live="polite"></div></fieldset></form>'+
  '<form id="kycUploadForm" class="family-form" style="margin-top:14px"><fieldset><legend>2. Identity Documents</legend>'+
- '<label>दस्तावेज़ का प्रकार *</label><select name="document_type" id="kycDocumentType" required><option value="aadhaar">Aadhaar कार्ड की प्रति</option><option value="pan">PAN कार्ड की प्रति</option></select>'+
- '<label>फ़ाइल Select (JPG, PNG या PDF; अधिकतम 5 MB) *</label><input id="kycFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>'+
- '<p style="font-size:12px;color:var(--muted)">यहाँ Aadhaar/PAN नंबर या OTP अलग से न लिखें। केवल दस्तावेज़ की प्रति अपलोड करें।</p>'+
- '<button id="kycUploadBtn" class="primary" type="submit">दस्तावेज़ जमा करें</button><div id="kycUploadMsg" aria-live="polite"></div></fieldset></form>'+
- '<div class="notice">दस्तावेज़ निजी Supabase Storage में सुरक्षित रहेंगे। “submitted” का अर्थ दस्तावेज़ मिला है; यह सरकारी पहचान सत्यापन या SBPF एडमिन की मंज़ूरी का प्रमाण नहीं है।</div></div>';
+ '<label>Document Type *</label><select name="document_type" id="kycDocumentType" required><option value="aadhaar">Aadhaar Card Copy</option><option value="pan">PAN Card Copy</option></select>'+
+ '<label>Select File (JPG, PNG, or PDF; maximum 5 MB) *</label><input id="kycFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>'+
+ '<p style="font-size:12px;color:var(--muted)">Do not enter Aadhaar/PAN numbers or OTPs separately here. Upload only a copy of the document.</p>'+
+ '<button id="kycUploadBtn" class="primary" type="submit">Submit Document</button><div id="kycUploadMsg" aria-live="polite"></div></fieldset></form>'+
+ '<div class="notice">Documents will be stored securely in private Supabase Storage. “Submitted” means the document was received; it does not mean government identity verification or SBPF administrator approval has been completed.</div></div>';
  $('memberPhotoForm').addEventListener('submit',uploadMemberPhoto);
  $('kycUploadForm').addEventListener('submit',uploadKycDocument);
 }
 async function uploadMemberPhoto(event){
  event.preventDefault();
  const file=$('memberPhotoFile').files?.[0],button=$('memberPhotoBtn'),message=$('memberPhotoMsg');
- if(!file){message.innerHTML='<div class="notice error">पहले फोटो Select।</div>';return}
- if(file.size>5*1024*1024){message.innerHTML='<div class="notice error">फोटो 5 MB से बड़ी है।</div>';return}
+ if(!file){message.innerHTML='<div class="notice error">Please select a photo first.</div>';return}
+ if(file.size>5*1024*1024){message.innerHTML='<div class="notice error">The photo exceeds 5 MB.</div>';return}
  const mimeExt={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
  const ext=mimeExt[file.type];
- if(!ext){message.innerHTML='<div class="notice error">केवल JPG, PNG या WEBP फोटो स्वीकार होगी।</div>';return}
- if(!token||!profile?.member_id){message.innerHTML='<div class="notice error">लॉगिन या सदस्य जानकारी उपलब्ध नहीं है। दोबारा प्रवेश करें।</div>';return}
+ if(!ext){message.innerHTML='<div class="notice error">Only JPG, PNG, or WEBP photos are accepted.</div>';return}
+ if(!token||!profile?.member_id){message.innerHTML='<div class="notice error">Login or member information is unavailable. Please sign in again.</div>';return}
  const path=profile.member_id+'/profile-'+Date.now()+'.'+ext;
- button.disabled=true;button.textContent='फोटो सुरक्षित अपलोड हो रही है…';
+ button.disabled=true;button.textContent='Uploading photo securely…';
  try{
   const response=await fetch(URL+'/storage/v1/object/profile-photos/'+path,{
    method:'POST',
@@ -490,15 +490,15 @@ async function uploadMemberPhoto(event){
    body:file
   });
   const raw=await response.text();let result={};try{result=JSON.parse(raw)}catch{}
-  if(!response.ok)throw new Error(result.message||result.error||raw||'फोटो अपलोड नहीं हुई।');
+  if(!response.ok)throw new Error(result.message||result.error||raw||'Photo upload failed.');
   const saved=await rpc('update_my_member_profile_photo',{p_path:path});
-  if(saved!==true)throw new Error('फोटो अपलोड हुई, लेकिन प्रोफ़ाइल में पथ सुरक्षित होने की पुष्टि नहीं मिली।');
+  if(saved!==true)throw new Error('The photo was uploaded, but saving its path to the profile could not be confirmed.');
   await load();await openView('kyc');
-  const box=$('viewBody');if(box)box.insertAdjacentHTML('afterbegin','<div class="notice success">सदस्य की फोटो सुरक्षित अपलोड हो गई।</div>');
+  const box=$('viewBody');if(box)box.insertAdjacentHTML('afterbegin','<div class="notice success">Member photo uploaded securely.</div>');
  }catch(error){
-  message.innerHTML='<div class="notice error">फोटो अपलोड नहीं हुई: '+esc(error.message)+'</div>';
+  message.innerHTML='<div class="notice error">Photo upload failed: '+esc(error.message)+'</div>';
  }finally{
-  if($('memberPhotoBtn')){$('memberPhotoBtn').disabled=false;$('memberPhotoBtn').textContent='फोटो अपलोड करें';}
+  if($('memberPhotoBtn')){$('memberPhotoBtn').disabled=false;$('memberPhotoBtn').textContent='Upload Photo';}
  }
 }
 async function uploadKycDocument(event){
@@ -506,43 +506,43 @@ async function uploadKycDocument(event){
  const form=$('kycUploadForm'),button=$('kycUploadBtn'),message=$('kycUploadMsg');
  if(!form||!form.reportValidity())return;
  const file=$('kycFile').files?.[0],kind=$('kycDocumentType').value;
- if(!file){message.innerHTML='<div class="notice error">पहले फ़ाइल Select।</div>';return}
- if(file.size>5*1024*1024){message.innerHTML='<div class="notice error">फ़ाइल 5 MB से बड़ी है। छोटी फ़ाइल Select।</div>';return}
- if(!['image/jpeg','image/png','application/pdf'].includes(file.type)){message.innerHTML='<div class="notice error">केवल JPG, PNG या PDF फ़ाइल स्वीकार की जाएगी।</div>';return}
- if(!token){message.innerHTML='<div class="notice error">लॉगिन सत्र नहीं मिला। कृपया दोबारा प्रवेश करें।</div>';return}
+ if(!file){message.innerHTML='<div class="notice error">Please select a file first.</div>';return}
+ if(file.size>5*1024*1024){message.innerHTML='<div class="notice error">The file exceeds 5 MB. Please select a smaller file.</div>';return}
+ if(!['image/jpeg','image/png','application/pdf'].includes(file.type)){message.innerHTML='<div class="notice error">Only JPG, PNG, or PDF files are accepted.</div>';return}
+ if(!token){message.innerHTML='<div class="notice error">Login session not found. Please sign in again.</div>';return}
  const payload=new FormData();payload.append('document_type',kind);payload.append('file',file,file.name);
- button.disabled=true;button.textContent='सुरक्षित अपलोड हो रहा है…';
+ button.disabled=true;button.textContent='Uploading securely…';
  try{
    const response=await fetch(URL+'/functions/v1/kyc-upload',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+token},body:payload});
    const raw=await response.text();let result=null;try{result=JSON.parse(raw)}catch{}
    if(!response.ok)throw new Error((typeof result==='string'?result:result?.message)||raw||('Upload failed ('+response.status+')'));
-   if(!result?.success)throw new Error('सर्वर से सफल अपलोड की पुष्टि नहीं मिली।');
-   message.innerHTML='<div class="notice success">दस्तावेज़ जमा हो गया है। अब KYC स्थिति “submitted” होगी; एडमिन सत्यापन अभी बाकी है।</div>';
+   if(!result?.success)throw new Error('Successful upload could not be confirmed by the server.');
+   message.innerHTML='<div class="notice success">Document submitted. The KYC status will now be “submitted”; administrator verification is still pending.</div>';
    await load();await openView('kyc');
  }catch(error){
-   message.innerHTML='<div class="notice error">दस्तावेज़ जमा नहीं हो सका: '+esc(error.message)+'<br><small>फ़ाइल को जमा हुआ नहीं माना गया है। अनुमति/फ़ाइल प्रकार जाँचें और दोबारा प्रयास करें।</small></div>';
+   message.innerHTML='<div class="notice error">Document submission failed: '+esc(error.message)+'<br><small>The file has not been marked as submitted. Check permissions and file type, then try again.</small></div>';
  }finally{
-   if($('kycUploadBtn')){$('kycUploadBtn').disabled=false;$('kycUploadBtn').textContent='दस्तावेज़ जमा करें';}
+   if($('kycUploadBtn')){$('kycUploadBtn').disabled=false;$('kycUploadBtn').textContent='Submit Document';}
  }
 }
 async function idView(){
  const d=await rpc('get_my_member_id_card');const x=Array.isArray(d)?d[0]:d;
  const verify=x?.verification_url||dashboard?.verification_url||'';
- $('viewBody').innerHTML='<div class="panel"><div class="member-id-preview" style="border:1px solid var(--line);border-radius:16px;padding:18px;background:linear-gradient(135deg,#fff,#f8f5eb);text-align:center"><b style="color:var(--maroon)">Swarnim Bharat Parivar Foundation</b><h2 style="margin:8px 0">डिजिटल सदस्य पहचान</h2><div>'+kv('Name',x?.full_name||profile.full_name)+kv('Member ID',x?.member_id||profile.member_id)+kv('सदस्यता स्थिति',x?.membership_status||x?.status||profile.membership_status||profile.status)+kv('मान्यता/वैधता',x?.membership_end_date||profile.membership_end_date||'रिकॉर्ड के अनुसार')+'</div><p style="font-size:12px;color:var(--muted)">पूरा कार्ड और QR कोड सुरक्षित Supabase सेवा से खुलेंगे।</p></div><button class="primary" id="openIdCardBtn" type="button">पूरा Digital ID Card खोलें / Print / PDF</button>'+(verify?'<button class="primary" id="verifyMemberBtn" type="button" style="background:#fff;color:var(--maroon);border:1px solid var(--line)">सदस्य QR सत्यापन पेज खोलें</button>':'')+'<div class="notice">QR में निजी प्रोफ़ाइल जानकारी नहीं रखी जाती; वह सर्वर-आधारित सत्यापन लिंक खोलता है।</div></div>';
- $('openIdCardBtn').addEventListener('click',()=>openMemberDocument('member-id-card','ID कार्ड'));
+ $('viewBody').innerHTML='<div class="panel"><div class="member-id-preview" style="border:1px solid var(--line);border-radius:16px;padding:18px;background:linear-gradient(135deg,#fff,#f8f5eb);text-align:center"><b style="color:var(--maroon)">Swarnim Bharat Parivar Foundation</b><h2 style="margin:8px 0">Digital Member Identity</h2><div>'+kv('Name',x?.full_name||profile.full_name)+kv('Member ID',x?.member_id||profile.member_id)+kv('Membership Status',x?.membership_status||x?.status||profile.membership_status||profile.status)+kv('Recognition / Validity',x?.membership_end_date||profile.membership_end_date||'As per record')+'</div><p style="font-size:12px;color:var(--muted)">The complete card and QR code will open through a secure Supabase service.</p></div><button class="primary" id="openIdCardBtn" type="button">Open Full Digital ID Card / Print / PDF</button>'+(verify?'<button class="primary" id="verifyMemberBtn" type="button" style="background:#fff;color:var(--maroon);border:1px solid var(--line)">Open Member QR Verification Page</button>':'')+'<div class="notice">The QR code does not contain private profile information; it opens a server-based verification link.</div></div>';
+ $('openIdCardBtn').addEventListener('click',()=>openMemberDocument('member-id-card','ID Card'));
  const verifyBtn=$('verifyMemberBtn');if(verifyBtn)verifyBtn.addEventListener('click',()=>window.open(verify,'_blank','noopener,noreferrer'));
 }
 async function openMemberDocument(endpoint,label){
  const popup=window.open('about:blank','_blank');
- if(!popup){alert('कार्ड खोलने के लिए browser pop-up को अनुमति दें।');return}
- popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(label)+'</title><body style="font-family:Arial;padding:25px">सुरक्षित '+esc(label)+' लोड हो रहा है…</body></html>');popup.document.close();
+ if(!popup){alert('Allow browser pop-ups to open the card.');return}
+ popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(label)+'</title><body style="font-family:Arial;padding:25px">Secure '+esc(label)+' Loading…</body></html>');popup.document.close();
  try{
   const response=await fetch(URL+'/functions/v1/'+endpoint,{headers:{apikey:KEY,Authorization:'Bearer '+token}});
   const body=await response.text();
-  if(!response.ok)throw new Error(body||('सेवा ने अनुरोध स्वीकार नहीं किया ('+response.status+')'));
+  if(!response.ok)throw new Error(body||('The service did not accept the request ('+response.status+')'));
   popup.document.open();popup.document.write(body);popup.document.close();
  }catch(error){
-  popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not loaded</title><body style="font-family:Arial;padding:25px"><h2>दस्तावेज़ अभी नहीं खुला</h2><p id="err"></p></body></html>');popup.document.close();
+  popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not loaded</title><body style="font-family:Arial;padding:25px"><h2>Document could not be opened yet</h2><p id="err"></p></body></html>');popup.document.close();
   const target=popup.document.getElementById('err');if(target)target.textContent=error.message||'कृपया पुनः प्रयास करें।';
  }
 }
@@ -654,7 +654,7 @@ async function samvadWorkflowMarkup(){
  '<div><label>पता</label><input name="citizen_address" maxlength="250" value="'+esc(profile?.address||'')+'"></div>'+
  '<div style="grid-column:1/-1"><label>विषय *</label><input name="subject" required minlength="3" maxlength="180"></div>'+
  '<div style="grid-column:1/-1"><label>विवरण *</label><textarea name="description" required minlength="10" maxlength="3000" placeholder="समस्या, स्थान और अपेक्षित सहायता स्पष्ट लिखें"></textarea></div>'+
- '</div><button id="samvadSubmitBtn" class="primary" type="submit">शिकायत सुरक्षित रूप से जमा करें</button><div id="samvadSubmitMsg" aria-live="polite"></div></fieldset></form>'+
+ '</div><button id="samvadSubmitBtn" class="primary" type="submit">शिकायत Secure रूप से जमा करें</button><div id="samvadSubmitMsg" aria-live="polite"></div></fieldset></form>'+
  '<div class="notice">ध्यान दें: अभी सक्रिय पिन-कोड अधिकारी मैपिंग उपलब्ध नहीं मिली। शिकायत क्षेत्र के आधार पर दर्ज होगी; अधिकारी आवंटन एडमिन व्यवस्था उपलब्ध होने पर होगा।</div></section>'+
  '<section class="area"><h3 style="color:var(--maroon)">मेरी शिकायतें और कार्रवाई</h3><div id="samvadHistory"><div class="empty">रिकॉर्ड लोड हो रहे हैं…</div></div></section>';
 }
@@ -674,7 +674,7 @@ async function submitSamvadMemberComplaint(event){
    p_source:'member_panel',p_pincode:pin
   });
   const item=Array.isArray(result)?result[0]:result;
-  msg.innerHTML='<div class="notice success"><b>शिकायत दर्ज हो गई।</b><br>शिकायत संख्या: <b>'+esc(item?.complaint_no||'दर्ज')+'</b><br>स्थिति: '+esc(item?.assigned_officer?'अधिकारी को भेजी गई':'जमा हुई; अधिकारी आवंटन लंबित')+'</div>';
+  msg.innerHTML='<div class="notice success"><b>शिकायत दर्ज हो गई।</b><br>शिकायत संख्या: <b>'+esc(item?.complaint_no||'दर्ज')+'</b><br>Status: '+esc(item?.assigned_officer?'अधिकारी को भेजी गई':'जमा हुई; अधिकारी आवंटन लंबित')+'</div>';
   form.reset();if(form.elements.citizen_name)form.elements.citizen_name.value=profile?.full_name||'';
   if(form.elements.citizen_mobile)form.elements.citizen_mobile.value=profile?.mobile||'';
   if(form.elements.citizen_email)form.elements.citizen_email.value=profile?.email||'';
@@ -682,7 +682,7 @@ async function submitSamvadMemberComplaint(event){
   if(form.elements.pincode)form.elements.pincode.value=profile?.pincode||'';
   await loadSamvadMemberHistory();
  }catch(error){msg.innerHTML='<div class="notice error">शिकायत जमा नहीं हुई: '+esc(error.message)+'</div>'}
- finally{btn.disabled=false;btn.textContent='शिकायत सुरक्षित रूप से जमा करें'}
+ finally{btn.disabled=false;btn.textContent='शिकायत Secure रूप से जमा करें'}
 }
 async function loadSamvadMemberHistory(){
  const box=$('samvadHistory');if(!box)return;
@@ -770,7 +770,7 @@ async function dynamicWorkAreaView(key){
  try{contentRows=await api('/rest/v1/work_area_content?work_area=in.('+contentFilter+')&is_active=eq.true&select=id,title,description,image_url,link_url,link_label,content,sort_order&order=sort_order.asc,created_at.desc&limit=100')||[]}catch(e){console.warn('Work-area content could not be loaded',e)}
  try{requestRows=await api('/rest/v1/work_area_requests?user_id=eq.'+encodeURIComponent(currentUser.id)+'&work_area=eq.'+encodeURIComponent(area.name)+'&select=id,request_type,subject,status,admin_note,created_at,updated_at&order=created_at.desc&limit=20')||[]}catch(e){console.warn('Work-area request history could not be loaded',e)}
  const contentHtml=contentRows.length?'<section class="panel"><h3>इस कार्यक्षेत्र की जानकारी और संसाधन</h3>'+contentRows.map(item=>'<article class="notice">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" loading="lazy" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:8px">':'')+'<b>'+esc(item.title)+'</b>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(item.link_url?'<p><a href="'+esc(item.link_url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.link_label||'संसाधन खोलें')+'</a></p>':'')+'</article>').join('')+'</section>':'<div class="panel empty">इस कार्यक्षेत्र के लिए अभी कोई प्रकाशित सामग्री उपलब्ध नहीं है।</div>';
- const requestHtml='<section class="panel"><h3>मेरे आवेदन की स्थिति</h3>'+(requestRows.length?requestRows.map(item=>'<article class="notice"><b>संदर्भ #'+Number(item.id)+' — '+esc(item.subject)+'</b><br><small>प्रकार: '+esc(item.request_type)+' • स्थिति: '+esc(item.status)+' • दिनांक: '+esc(item.created_at?new Date(item.created_at).toLocaleDateString('hi-IN'):'—')+'</small>'+(item.admin_note?'<p>एडमिन टिप्पणी: '+esc(item.admin_note)+'</p>':'')+'</article>').join(''):'<p class="empty">इस कार्यक्षेत्र में आपका कोई आवेदन रिकॉर्ड नहीं मिला।</p>')+'</section>';
+ const requestHtml='<section class="panel"><h3>मेरे आवेदन की स्थिति</h3>'+(requestRows.length?requestRows.map(item=>'<article class="notice"><b>संदर्भ #'+Number(item.id)+' — '+esc(item.subject)+'</b><br><small>प्रकार: '+esc(item.request_type)+' • Status: '+esc(item.status)+' • दिनांक: '+esc(item.created_at?new Date(item.created_at).toLocaleDateString('hi-IN'):'—')+'</small>'+(item.admin_note?'<p>एडमिन टिप्पणी: '+esc(item.admin_note)+'</p>':'')+'</article>').join(''):'<p class="empty">इस कार्यक्षेत्र में आपका कोई आवेदन रिकॉर्ड नहीं मिला।</p>')+'</section>';
  $('viewBody').innerHTML='<div class="panel"><div class="cardHead"><div class="icon">'+(focusAreaIcons[areaId]||'🧭')+'</div><div><h3>'+esc(area.name)+'</h3><small>SBPF सक्रिय कार्यक्षेत्र</small></div></div><p style="line-height:1.65;margin:12px 0">'+esc(area.description||'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।')+'</p>'+
  '<div class="notice">'+(selected?'यह कार्यक्षेत्र आपकी प्रोफ़ाइल में चुना हुआ है।':'यदि आप इस क्षेत्र से औपचारिक रूप से जुड़ना चाहते हैं, तो अपनी प्रोफ़ाइल में इसे Select।')+'</div>'+
  (selected?'':'<button type="button" class="primary" onclick="openView(\'profile-edit\')">मेरी प्रोफ़ाइल में यह कार्यक्षेत्र Select</button>')+
@@ -779,13 +779,13 @@ async function dynamicWorkAreaView(key){
  '<label>अनुरोध का प्रकार *</label><select name="request_type" required><option value="member_request">सामान्य अनुरोध</option><option value="assistance">सहायता चाहिए</option><option value="volunteer">स्वयंसेवा से जुड़ना</option><option value="information">जानकारी / मार्गदर्शन</option><option value="issue">समस्या बतानी है</option></select>'+
  '<label>विषय *</label><input name="subject" required minlength="3" maxlength="160" placeholder="संक्षेप में विषय लिखें">'+
  '<label>विवरण *</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="अपनी आवश्यकता या आवेदन का विवरण लिखें"></textarea>'+
- '<button id="submitAreaRequestBtn" class="primary" type="submit">सुरक्षित आवेदन भेजें</button><div id="areaRequestMsg" aria-live="polite"></div></fieldset></form>'+
- '<div class="notice">आवेदन Supabase में सुरक्षित रिकॉर्ड होगा। आगे की कार्रवाई/स्वीकृति संबंधित SBPF टीम की समीक्षा पर निर्भर है।</div></div>'+requestHtml;
+ '<button id="submitAreaRequestBtn" class="primary" type="submit">Secure आवेदन भेजें</button><div id="areaRequestMsg" aria-live="polite"></div></fieldset></form>'+
+ '<div class="notice">आवेदन Supabase में Secure रिकॉर्ड होगा। आगे की कार्रवाई/स्वीकृति संबंधित SBPF टीम की समीक्षा पर निर्भर है।</div></div>'+requestHtml;
  $('areaRequestForm').addEventListener('submit',e=>submitDynamicWorkAreaRequest(e,area));
 }
 function workAreaView(k){const map={'work-education':'Education','work-health':'Healthcare','work-employment':'Employment and Skills','work-women':'Women’s Empowerment','work-child':'Child Development','work-public':'Public Service','work-samvad':'Grievance and Dialogue','work-civic':'कानूनी / Civic Assistance','work-environment':'पर्यावरण एवं सामाजिक सेवा','work-activities':'Work and Service Activities'};const area=map[k];$('viewBody').innerHTML='<div class="panel"><div class="notice"><b>'+esc(area)+'</b><br><small>इस कार्य-क्षेत्र की Member Servicesएँ और आवेदन यहाँ अलग tab में उपलब्ध होंगे।</small></div><div class="items"><button onclick="workRequest('+JSON.stringify(area)+')">➕ नया आवेदन भेजें</button><button onclick="showActivitiesNotice()">📋 मेरी गतिविधियाँ</button></div></div>'}
 function showActivitiesNotice(){alert('इस कार्य-क्षेत्र की गतिविधि/इतिहास स्क्रीन अगले चरण में जोड़ी जाएगी।')}
-async function workRequest(area){const subject=prompt(area+' — विषय लिखें:');if(!subject)return;const description=prompt('अपनी आवश्यकता / विवरण लिखें:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('आवेदन सफलतापूर्वक भेज दिया गया।');}catch(e){alert('आवेदन नहीं भेजा जा सका: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('My Referred Members',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>My Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>My Network</b><div class="empty">Network tree data सुरक्षित backend से उपलब्ध है। कुल records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
+async function workRequest(area){const subject=prompt(area+' — विषय लिखें:');if(!subject)return;const description=prompt('अपनी आवश्यकता / विवरण लिखें:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('आवेदन सफलतापूर्वक भेज दिया गया।');}catch(e){alert('आवेदन नहीं भेजा जा सका: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('My Referred Members',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>My Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>My Network</b><div class="empty">Network tree data Secure backend से उपलब्ध है। कुल records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
 async function updatesView(){const [news,videos]=await Promise.all([api('/rest/v1/news?published=eq.true&select=title,content,created_at&order=created_at.desc&limit=10'),api('/rest/v1/videos?published=eq.true&select=title,video_url,description,created_at&order=created_at.desc&limit=10')]);let h='';(news||[]).forEach(x=>h+='<div class="panel"><b>'+esc(x.title)+'</b><p style="font-size:13px">'+esc(x.content)+'</p></div>');(videos||[]).forEach(x=>h+='<div class="panel"><b>🎥 '+esc(x.title)+'</b><p style="font-size:12px">'+esc(x.description)+'</p><a target="_blank" href="'+esc(x.video_url)+'">वीडियो देखें</a></div>');$('viewBody').innerHTML=h||'<div class="panel empty">अभी कोई update उपलब्ध नहीं है।</div>'}
 function logout(){token='';localStorage.removeItem('sbpf_access_token');location.reload()}
 $('loginBtn').onclick=login;
