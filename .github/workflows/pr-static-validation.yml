@@ -53,6 +53,27 @@ jobs:
           print(f'Validated {checked} inline JavaScript blocks.')
           PY
 
+      - name: Enforce session-gated Member Services profile loading
+        run: |
+          python - <<'PY'
+          import pathlib
+          source = pathlib.Path('member-services.html').read_text(encoding='utf-8')
+          required = (
+              "rpc('get_my_member_profile_v2')",
+              "if(!profile)throw Error('Your member session is not active",
+              "Do not use the legacy profile RPC here",
+          )
+          forbidden = (
+              "rpc('get_my_member_profile')",
+              "rpc('get_my_member_dashboard')",
+          )
+          missing = [item for item in required if item not in source]
+          present = [item for item in forbidden if item in source]
+          if missing or present:
+              raise SystemExit(f'Member session gate check failed. Missing={missing}; forbidden={present}')
+          print('Member Services requires the active-session-gated profile RPC.')
+          PY
+
       - name: Check English Homepage text
         run: |
           python - <<'PY'
