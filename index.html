@@ -1291,7 +1291,7 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
       [/disaster|आपदा|राहत/, 'disaster-relief'], [/senior|वृद्ध|वरिष्ठ/, 'senior-citizen-support']
     ];
     const found = routes.find(([pattern]) => pattern.test(key + ' ' + label));
-    return { href: 'work-area.html?slug=' + encodeURIComponent(found ? found[1] : key), label: 'Work Areas खोलें →' };
+    return { href: 'work-area.html?slug=' + encodeURIComponent(found ? found[1] : key), label: 'Explore Work Areas →' };
   }
   function campaignArtFor(slug, name) {
     const key = String(slug || '').toLowerCase();
@@ -1341,11 +1341,11 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
         const el = document.getElementById(id);
         if (el) el.textContent = count.toLocaleString('en-IN');
       });
-      if (updated) updated.textContent = 'अपडेट: ' + new Date().toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'});
-      if (foot) foot.textContent = 'वास्तविक सक्रिय रिकॉर्ड • Supabase से हर 60 सेकंड में रीफ़्रेश।';
+      if (updated) updated.textContent = 'Updated: ' + new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit'});
+      if (foot) foot.textContent = 'Live active records • refreshed from Supabase every 60 seconds.';
     } catch (error) {
-      if (updated) updated.textContent = 'लाइव डेटा अभी उपलब्ध नहीं';
-      if (foot) foot.textContent = 'डेटाबेस की सार्वजनिक अनुमति या नेटवर्क उपलब्ध होने पर वास्तविक आँकड़े दिखाई देंगे। कोई अनुमानित संख्या नहीं दिखाई जा रही।';
+      if (updated) updated.textContent = 'Live data is currently unavailable';
+      if (foot) foot.textContent = 'Live counts will appear when database permissions and network access are available. No estimated figures are shown.';
       console.warn('SBPF live statistics unavailable; no placeholder counts are shown as real:', error);
     }
   }
@@ -1366,10 +1366,10 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
         const total = Number(totalText);
         if (!totalText || totalText === '*' || !Number.isInteger(total) || total < 0) throw new Error('exact count unavailable');
         value.textContent = total.toLocaleString('en-IN');
-        badge.setAttribute('aria-label', value.textContent + ' जुड़े सदस्य');
+        badge.setAttribute('aria-label', value.textContent + ' members');
       } catch (error) {
         value.textContent = '—';
-        badge.setAttribute('title', 'लाइव काउंट उपलब्ध नहीं; अनुमानित संख्या नहीं दिखाई जा रही।');
+        badge.setAttribute('title', 'Live count unavailable; estimated figures are not shown.');
       }
     }));
   }
@@ -1387,9 +1387,9 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
           grid.innerHTML = areas.map((item, index) =>
             '<article class="campaign"><div class="number">' +
             String(index + 1).padStart(2, '0') + ' • SBPF WORK AREA</div>' +
-            '<div class="booster-wrap"><img class="booster-img" loading="lazy" decoding="async" src="' + escapeSbpfHtml(focusArtFor(item.slug, item.name)) + '" alt="' + escapeSbpfHtml(item.name) + ' Work Areas बैनर"><div class="sbpf-member-count" data-work-area-id="' + Number(item.id) + '" aria-live="polite"><strong>—</strong><span>लाइव सदस्य</span></div><img class="sbpf-card-official-logo" loading="lazy" decoding="async" src="/public/assets/sbpf-logo.svg?cb=1721f655" onerror="this.onerror=null;this.src=\'https://raw.githubusercontent.com/sanjeevtiwari8585-design/Sbpf/main/public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%AE%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A5%80%E0%A4%95.png?cb=1721f655\'" alt="Official Swarnim Bharat Parivar Foundation Logo"></div>' +
+            '<div class="booster-wrap"><img class="booster-img" loading="lazy" decoding="async" src="' + escapeSbpfHtml(focusArtFor(item.slug, item.name)) + '" alt="' + escapeSbpfHtml(item.name) + ' Work Areas banner"><div class="sbpf-member-count" data-work-area-id="' + Number(item.id) + '" aria-live="polite"><strong>—</strong><span>Live Members</span></div><img class="sbpf-card-official-logo" loading="lazy" decoding="async" src="/public/assets/sbpf-logo.svg?cb=1721f655" onerror="this.onerror=null;this.src=\'https://raw.githubusercontent.com/sanjeevtiwari8585-design/Sbpf/main/public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%AE%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A5%80%E0%A4%95.png?cb=1721f655\'" alt="Official Swarnim Bharat Parivar Foundation Logo"></div>' +
             '<h3>' + escapeSbpfHtml(item.name) + '</h3><p>' +
-            escapeSbpfHtml(item.description || 'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।') +
+            escapeSbpfHtml(item.description || 'Information for this work area will be available soon.') +
             '</p><p><a class="btn secondary sbpf-work-area-link" href="' + escapeSbpfHtml(workAreaLinkFor(item.slug, item.name).href) + '">' +
             escapeSbpfHtml(workAreaLinkFor(item.slug, item.name).label) + '</a></p></article>'
           ).join('');
@@ -1404,8 +1404,8 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
         const grid = document.getElementById('sbpfCampaignGrid');
         if (grid && Array.isArray(campaigns)) {
           const extras = [
-            { name: 'Swarnim Creator', slug: 'swarnim-creator', description: 'वीडियो निर्माण, संपादन और रचनात्मक डिजिटल सामग्री के लिए Swarnim Creator।' },
-            { name: 'Swarnim Public Facilitation Centre', slug: 'swarnim-csc', description: 'सरकारी Serviceओं, योजनाओं, प्रमाणपत्रों, रोजगार और अधिकृत पोर्टल की जानकारी।' }
+            { name: 'Swarnim Creator', slug: 'swarnim-creator', description: 'Swarnim Creator for video creation, editing, and creative digital content.' },
+            { name: 'Swarnim Public Facilitation Centre', slug: 'swarnim-csc', description: 'Information about government services, schemes, certificates, employment, and authorized portals.' }
           ];
           extras.forEach(extra => {
             if (!campaigns.some(item => item.slug === extra.slug || (extra.slug === 'swarnim-csc' && /Public Facilitation Centre|swarnim csc/i.test(item.name || '')) || (extra.slug === 'swarnim-creator' && /swarnim creator|स्वर्णिम creator/i.test(item.name || '')))) campaigns.push(extra);
@@ -1413,8 +1413,8 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
           // Normalize the two extra cards and remove duplicate database rows by slug/name.
           const normalized = campaigns.map(item => {
             const text = String(item.slug || '') + ' ' + String(item.name || '');
-            if (/swarnim-csc|Public Facilitation Centre|जनसुविधा|swarnim csc/i.test(text)) return {...item, slug:'swarnim-csc', name:'Swarnim Public Facilitation Centre', description:'सरकारी Serviceएँ, योजनाएँ, प्रमाणपत्र, रोजगार और अधिकृत पोर्टल की जानकारी।', image_url:null};
-            if (/swarnim-creator|स्वर्णिम creator|swarnim creator/i.test(text)) return {...item, slug:'swarnim-creator', name:'Swarnim Creator', description:'वीडियो निर्माण, संपादन और रचनात्मक डिजिटल सामग्री के लिए Swarnim Creator।', image_url:null};
+            if (/swarnim-csc|Public Facilitation Centre|जनसुविधा|swarnim csc/i.test(text)) return {...item, slug:'swarnim-csc', name:'Swarnim Public Facilitation Centre', description:'Government services, schemes, certificates, employment, and authorized portal information.', image_url:null};
+            if (/swarnim-creator|स्वर्णिम creator|swarnim creator/i.test(text)) return {...item, slug:'swarnim-creator', name:'Swarnim Creator', description:'Swarnim Creator for video creation, editing, and creative digital content.', image_url:null};
             return item;
           });
           const seen = new Set();
@@ -1428,12 +1428,12 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
             const action = item.slug === 'swarnim-book' ? 'Open SwarnimBook →' :
               item.slug === 'swarnim-media' ? 'Open Swarnim Media →' :
               item.slug === 'swarnim-creator' ? 'Open Creator →' :
-              item.slug === 'swarnim-csc' ? 'Public Facilitation Centre खोलें →' : 'विस्तार से पढ़ें →';
+              item.slug === 'swarnim-csc' ? 'Open Public Facilitation Centre →' : 'Read More →';
             return '<article class="campaign"><div class="number">' +
               String(index + 1).padStart(2, '0') + ' • SWARNIM ABHIYAN</div>' +
               '<div class="campaign-banner-wrap campaign-banner-art"><img class="campaign-art-banner" loading="lazy" decoding="async" src="' + escapeSbpfHtml((item.slug === 'swarnim-jan-jagran' ? 'assets/boosters/campaign-swarnim-jan-jagran.svg' : (item.slug === 'swarnim-csc' ? 'assets/boosters/campaign-swarnim-csc.svg' : item.slug === 'swarnim-creator' ? 'assets/boosters/campaign-swarnim-creator.svg' : ((item.slug === 'swarnim-book' || item.slug === 'swarnim-media') ? campaignArtFor(item.slug, item.name) : (item.image_url || campaignArtFor(item.slug, item.name)))))) + '" alt="' + escapeSbpfHtml(item.name) + ' Campaigns बैनर"><img class="sbpf-card-seal" loading="lazy" decoding="async" src="public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%AE%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A5%80%E0%A4%95.png" alt="Official SBPF Logo"></div>' +
-              '<h3>' + escapeSbpfHtml(item.name) + '</h3><div class="campaign-detail"><span class="campaign-detail-label">Campaigns की जानकारी</span><p>' +
-              escapeSbpfHtml(item.description || 'इस Campaigns का विवरण शीघ्र उपलब्ध होगा।') +
+              '<h3>' + escapeSbpfHtml(item.name) + '</h3><div class="campaign-detail"><span class="campaign-detail-label">Campaign Information</span><p>' +
+              escapeSbpfHtml(item.description || 'Campaign details will be available soon.') +
               '</p></div><p><a class="btn secondary" style="display:inline-block;padding:8px 12px;font-size:13px;margin-top:12px" href="' +
               target + '">' + action + '</a></p></article>';
           }).join('');
@@ -1463,7 +1463,7 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
   var area=document.getElementById('sbpfTranslatePanel');
   if(button&&area){button.addEventListener('click',function(){var opening=area.hidden;area.hidden=!opening;button.setAttribute('aria-expanded',String(opening));if(opening&&window.google&&google.translate&&google.translate.TranslateElement){var select=area.querySelector('select');if(select)select.focus();}});}
   window.googleTranslateElementInit=function(){if(window.google&&google.translate&&google.translate.TranslateElement){new google.translate.TranslateElement({pageLanguage:'hi',includedLanguages:'hi,en,bn,gu,kn,ml,mr,ne,or,pa,ta,te,ur,as,sa,sd',autoDisplay:false},'google_translate_element');}};
-  var translator=document.createElement('script');translator.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';translator.async=true;translator.onerror=function(){var target=document.getElementById('google_translate_element');if(target)target.textContent='भाषा Service अभी उपलब्ध नहीं है।';};document.head.appendChild(translator);
+  var translator=document.createElement('script');translator.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';translator.async=true;translator.onerror=function(){var target=document.getElementById('google_translate_element');if(target)target.textContent='Language service is currently unavailable.';};document.head.appendChild(translator);
 })();
 </script>
 
@@ -1773,7 +1773,7 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
     wrap(desc || 'Service • Cooperation • Self-Reliance • Empowerment', 920, 42, 4);
     ctx.fillStyle = '#145a38';
     ctx.font = 'bold 25px system-ui, sans-serif';
-    const urlText = 'पूरी जानकारी: ' + link;
+    const urlText = 'Full details: ' + link;
     ctx.fillText(urlText, 76, Math.min(1240, Math.max(y + 35, 1180)), 920);
     ctx.fillStyle = '#b18b32';
     ctx.fillRect(36, 1270, 1008, 44);
@@ -1804,9 +1804,9 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'sbpf-card-share';
-        button.setAttribute('aria-label', title + ' — ' + label + ' कार्ड शेयर करें');
+        button.setAttribute('aria-label', title + ' — ' + label + ' Share Card');
         button.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:11px 14px;border:0;border-radius:10px;background:linear-gradient(120deg,#145a38,#218653);color:#fff;font:700 15px/1.4 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px #145a3826';
-        button.innerHTML = '<span aria-hidden="true">↗</span><span>कार्ड शेयर करें</span>';
+        button.innerHTML = '<span aria-hidden="true">↗</span><span>Share Card</span>';
         const status = document.createElement('p');
         status.className = 'sbpf-share-status';
         status.style.cssText = 'font-size:12px;line-height:1.5;margin:7px 0 0;color:#315642;overflow-wrap:anywhere';
@@ -1815,33 +1815,33 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
         button.addEventListener('click', async () => {
           const shareText = '🌟 ' + title + ' | Swarnim Bharat Parivar Foundation (SBPF)\n'
             + (desc ? desc + '\n' : '')
-            + 'उद्देश्य: Service • Cooperation • Self-Reliance • Empowerment\n'
-            + 'पूरी जानकारी: ' + link + '\n#SBPF #SwarnimBharatParivar';
+            + 'Purpose: Service • Cooperation • Self-Reliance • Empowerment\n'
+            + 'Full details: ' + link + '\n#SBPF #SwarnimBharatParivar';
           button.disabled = true;
           button.style.opacity = '.75';
           status.hidden = false;
-          status.textContent = 'पूरे कार्ड की तस्वीर और जानकारी तैयार की जा रही है…';
+          status.textContent = 'Preparing the complete card image and details…';
           try {
             const file = await imageFile(card, title, desc, link);
             if (file && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({files:[file]})) {
               await navigator.share({title:title + ' | SBPF', text:shareText, files:[file]});
-              status.textContent = 'पूरा ब्रांडेड कार्ड, विवरण और संबंधित लिंक शेयर मेनू में भेज दिए गए।';
+              status.textContent = 'The branded card, details, and related link have been sent to the share menu.';
               record(type, slug, title, 'image_share');
             } else if (typeof navigator.share === 'function') {
               await navigator.share({title:title + ' | SBPF', text:shareText, url:link});
-              status.textContent = 'जानकारी और लिंक शेयर हुए। इस ब्राउज़र में कार्ड की तस्वीर फ़ाइल के रूप में शेयर नहीं हो सकी।';
+              status.textContent = 'The details and link were shared. This browser could not share the card image as a file.';
               record(type, slug, title, 'text_share');
             } else {
               whatsapp(shareText);
-              status.textContent = 'WhatsApp में कार्ड का विवरण और लिंक खुल रहा है। तस्वीर भेजने के लिए कार्ड की तस्वीर अलग से संलग्न करनी होगी।';
+              status.textContent = 'Opening the card details and link in WhatsApp. Attach the card image separately to send the picture.';
               record(type, slug, title, 'whatsapp_text');
             }
           } catch (err) {
             if (err && err.name === 'AbortError') {
-              status.textContent = 'शेयर रद्द किया गया। दोबारा कोशिश कर सकते हैं।';
+              status.textContent = 'Sharing was cancelled. You can try again.';
             } else {
               whatsapp(shareText);
-              status.textContent = 'WhatsApp में जानकारी और लिंक खुल रहे हैं। यदि तस्वीर अपने-आप संलग्न न हो, तो कार्ड की तस्वीर अलग से जोड़ें।';
+              status.textContent = 'Opening the details and link in WhatsApp. If the image is not attached automatically, add the card image separately.';
               record(type, slug, title, 'whatsapp_fallback');
             }
           } finally {
@@ -1915,7 +1915,7 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
     card.setAttribute('tabindex','0');
     const heading=card.querySelector('h3');
     const title=heading?heading.textContent.trim():'Work Areas';
-    card.setAttribute('aria-label',title+' — सदस्य ID सत्यापन खोलें');
+    card.setAttribute('aria-label',title+' — Open Member ID verification');
     card.addEventListener('click',function(event){
       if(event.target.closest('a,button,input,select,textarea,[role="button"]'))return;
       window.location.href=destination;
@@ -1937,14 +1937,14 @@ header.sbpf-brand-header .sbpf-brand-motto{font-size:clamp(11px,1.1vw,16px)!impo
   var button=document.getElementById("sbpfInstallApp");
   if(!button)return;
   if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(err){console.warn("SBPF offline setup:",err);});});}
-  window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();deferredPrompt=event;button.textContent="📲 ऐप इंस्टॉल करें";});
-  window.addEventListener("appinstalled",function(){deferredPrompt=null;button.textContent="✓ ऐप इंस्टॉल हो गया";button.disabled=true;});
+  window.addEventListener("beforeinstallprompt",function(event){event.preventDefault();deferredPrompt=event;button.textContent="📲 Install App";});
+  window.addEventListener("appinstalled",function(){deferredPrompt=null;button.textContent="✓ App Installed";button.disabled=true;});
   button.addEventListener("click",async function(){
-    if(deferredPrompt){deferredPrompt.prompt();var choice=await deferredPrompt.userChoice;deferredPrompt=null;if(choice&&choice.outcome==="accepted")button.textContent="✓ इंस्टॉल अनुरोध भेजा";return;}
+    if(deferredPrompt){deferredPrompt.prompt();var choice=await deferredPrompt.userChoice;deferredPrompt=null;if(choice&&choice.outcome==="accepted")button.textContent="✓ Install Request Sent";return;}
     var ua=navigator.userAgent||"";
-    if(/iphone|ipad|ipod/i.test(ua)){alert("SBPF ऐप जोड़ने के लिए Safari में Share (शेयर) दबाएँ, फिर “Add to Home Screen” चुनें।");return;}
-    if(/android/i.test(ua)){alert("Chrome के मेन्यू (⋮) में “Install app” या “Add to Home screen” चुनें। यदि विकल्प न दिखे तो पेज दोबारा खोलें।");return;}
-    alert("अपने ब्राउज़र के मेन्यू में “Install app” या “Install SBPF Seva” चुनें।");
+    if(/iphone|ipad|ipod/i.test(ua)){alert("To add the SBPF app, tap Share in Safari, then choose “Add to Home Screen.”");return;}
+    if(/android/i.test(ua)){alert("In the Chrome menu (⋮), choose “Install app” or “Add to Home screen.” If the option does not appear, reopen the page.");return;}
+    alert("Choose “Install app” or “Install SBPF Seva” from your browser menu.");
   });
 })();
 </script>\n</body></html>
