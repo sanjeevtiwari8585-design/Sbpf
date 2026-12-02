@@ -1,39 +1,74 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SBPF Central Admin Dashboard</title>
+<meta name="theme-color" content="#071d3a">
+<title>SBPF | Central Administration</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{font-family:system-ui,"Noto Sans Devanagari",Arial,sans-serif;color:#1d2939;background:#f4f6f9}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(115deg,#681522,#8d2330 65%,#b58b35);color:#fff;padding:17px max(18px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:18px}main{max-width:1200px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #1822300a}.hidden{display:none!important}.muted{color:#667085;font-size:13px;line-height:1.55}.msg{padding:11px;background:#fff4d6;border-radius:9px;white-space:pre-wrap;overflow-wrap:anywhere}.good{background:#eaf8ef;color:#176b42}.bad{background:#fff0f0;color:#a01828}input,select{width:100%;padding:11px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;margin:5px 0 12px}label{font-weight:650;font-size:13px}button,.btn{border:0;border-radius:8px;padding:10px 14px;background:#7b1e2b;color:#fff;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block;margin:3px}button:disabled{opacity:.55;cursor:wait}.secondary{background:#475467}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:11px}.stat{border:1px solid #e4e7ec;border-radius:12px;padding:14px;background:#fff}.stat strong{font-size:26px;display:block;color:#7b1e2b}.stat span{font-size:13px;color:#667085}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid #eaecf0;vertical-align:top}th{background:#f9fafb}.pill{display:inline-block;background:#f3e8ea;color:#76202c;border-radius:30px;padding:3px 8px;margin:2px;font-size:12px}.tile{border:1px solid #e4e7ec;border-radius:10px;padding:12px}.tile h3{font-size:14px;margin:0 0 6px}.tile p{font-size:12px;color:#667085;margin:0}.section-title{margin:0 0 12px;color:#76202c}@media(max-width:760px){.two{grid-template-columns:1fr}header{padding:14px 16px}}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#15243a;background:#edf2f8;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.hidden{display:none!important}
+:root{--navy:#071d3a;--navy2:#102d52;--gold:#f4b942;--muted:#6b7b91;--line:#e4eaf2;--card:#fff;--red:#8b2032}
+.topbar{height:82px;background:linear-gradient(105deg,#061a35,#102f55);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:3px solid var(--gold);gap:18px}.brand{display:flex;align-items:center;gap:14px;min-width:0}.brandmark{width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:17px;background:#fff1}.brandname{font-size:19px;font-weight:800;line-height:1.2}.brandname small{display:block;font-size:12px;font-weight:500;opacity:.82;margin-top:4px}.motto{font-size:13px;color:#f8dfaa;border-left:1px solid #71839a;padding-left:22px}.topright{display:flex;align-items:center;gap:16px}.userchip{display:flex;align-items:center;gap:10px}.avatar{width:40px;height:40px;border-radius:50%;background:#f4b942;color:#10213b;display:grid;place-items:center;font-weight:800}.userchip small{display:block;color:#f4c968;margin-top:3px}.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 82px)}.sidebar{background:var(--navy);color:#eaf1fb;padding:18px 12px}.navlabel{font-size:10px;letter-spacing:1.5px;color:#8ea2bc;padding:10px 13px}.navitem{width:100%;border:0;background:transparent;color:#e6eef9;text-align:left;padding:12px 13px;border-radius:9px;font:600 13px inherit;display:flex;align-items:center;gap:12px;cursor:pointer;margin:2px 0}.navitem .ico{width:22px;text-align:center;font-size:17px}.navitem:hover,.navitem.active{background:linear-gradient(90deg,#f4b942,#e8a92e);color:#10213b}.main{padding:25px 26px 32px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#71839a;font-weight:800}.pagehead h1{margin:4px 0 5px;font-size:27px;color:#0b2343}.sub{font-size:13px;color:var(--muted)}.date{font-size:12px;color:#64758b;background:#fff;border:1px solid var(--line);padding:9px 12px;border-radius:9px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:var(--navy2);color:#fff}.btn.gold{background:var(--gold);color:#10213b}.btn.ghost{background:#eef3f8;color:#263d5b}.btn.danger{background:#9c2d3c}.btn:disabled{opacity:.55;cursor:wait}.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 20px #102d5209}.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}.kpi{padding:16px;border-radius:13px;color:white;min-height:105px;position:relative;overflow:hidden}.kpi:nth-child(1){background:linear-gradient(135deg,#5c42b6,#44318f)}.kpi:nth-child(2){background:linear-gradient(135deg,#1677d2,#0755a7)}.kpi:nth-child(3){background:linear-gradient(135deg,#18a66b,#08794b)}.kpi:nth-child(4){background:linear-gradient(135deg,#ed8c22,#cb570d)}.kpi:nth-child(5){background:linear-gradient(135deg,#d83e76,#a91d55)}.kpi:nth-child(6){background:linear-gradient(135deg,#5356a8,#30377d)}.kpi .klabel{font-size:11px;opacity:.92}.kpi strong{display:block;font-size:29px;margin-top:8px}.kpi .kicon{position:absolute;right:13px;top:13px;font-size:22px;opacity:.72}.contentgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(255px,.8fr);gap:15px}.sectiontitle{font-size:16px;font-weight:850;color:#102b4d;margin:0 0 14px;display:flex;align-items:center;gap:8px}.sectiontitle small{margin-left:auto;color:#7d8ba0;font-size:11px;font-weight:600}.quickgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.quick{border:1px solid var(--line);border-radius:12px;padding:15px 12px;text-align:left;background:linear-gradient(145deg,#fff,#f7faff);cursor:pointer;min-height:95px;color:#142c4b}.quick:hover{border-color:#e5b54f;box-shadow:0 5px 14px #122c4b12;transform:translateY(-1px)}.quick .qico{font-size:22px;display:block;margin-bottom:8px}.quick b{font-size:13px;display:block}.quick span:last-child{font-size:11px;color:#74839a}.rightstack{display:grid;gap:14px;align-content:start}.notice{padding:10px 0;border-bottom:1px solid #edf1f5;font-size:12px;line-height:1.5}.notice:last-child{border:0}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d94a4a;margin-right:8px}.securityrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid #edf1f5;font-size:12px}.securityrow:last-child{border:0}.check{color:#169b61;font-weight:900}.accessnote{background:#f4f7fb;border-radius:10px;padding:12px;color:#61738b;font-size:11px;line-height:1.6;margin-top:12px}.section{margin-top:16px}.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:15px}.field{margin:10px 0}.field label{display:block;font-size:12px;font-weight:750;color:#344762;margin-bottom:5px}.field input,.field select,.loginbox input{width:100%;padding:11px 12px;border:1px solid #d7e0eb;border-radius:9px;font:inherit;background:#fff;color:#1b2e48}.field input:focus,.field select:focus,.loginbox input:focus{outline:2px solid #f4c45e;border-color:#e6b348}.muted{font-size:12px;color:#718198;line-height:1.55}.msg{padding:11px 12px;border-radius:9px;background:#fff4d6;color:#79551c;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.msg.good{background:#eaf8f0;color:#176b45}.msg.bad{background:#fff0f0;color:#a01828}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf1f5;vertical-align:top}th{color:#5d6e85;background:#f7f9fc;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.pill{display:inline-block;background:#eef3fa;color:#344e70;border-radius:30px;padding:4px 8px;margin:2px;font-size:10px}.rolepill{background:#fff3d8;color:#76500d}.footerbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;background:#071d3a;border-radius:13px;padding:10px}.footerbar .btn{flex:1;min-width:130px}.loginbox{max-width:440px;margin:8vh auto;padding:26px}.loginbox h2{color:#102b4d;margin:0 0 8px}.loginbox label{display:block;font-size:12px;font-weight:750;margin:12px 0 5px}.loginbox .btn{margin-top:12px}.smallcaps{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#8191a5;font-weight:800}
+@media(max-width:1150px){.kpis{grid-template-columns:repeat(3,1fr)}.motto{display:none}}@media(max-width:850px){.shell{grid-template-columns:70px minmax(0,1fr)}.sidebar{padding:14px 7px}.navlabel,.navitem .navtext{display:none}.navitem{justify-content:center;padding:13px 5px}.navitem .ico{font-size:19px}.contentgrid,.two{grid-template-columns:1fr}.main{padding:18px 14px}.topbar{padding:0 14px}.brandname{font-size:15px}}@media(max-width:560px){.topbar{height:70px}.brandmark{width:42px;height:42px}.brandname small,.userchip .usertext{display:none}.shell{min-height:calc(100vh - 70px)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi{min-height:92px;padding:12px}.kpi strong{font-size:24px}.quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pagehead{display:block}.date{display:inline-block;margin-top:10px}.main{padding:14px 10px}.panel{padding:14px}}
 </style>
 </head>
 <body>
-<header><div><b>स्वर्णिम भारत परिवार फाउंडेशन</b><br><small>Central Administration · RBAC Control Center</small></div><button id="logout" class="hidden secondary">Logout</button></header>
-<main>
-<section id="login" class="panel" style="max-width:460px;margin:40px auto">
-<h2 class="section-title">Admin / अधिकृत अधिकारी Login</h2><p class="muted">मौजूदा Supabase Email + Password login का उपयोग करें। इस पेज से Admin Login व्यवस्था में कोई बदलाव नहीं किया गया है।</p>
-<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="आपका अधिकृत Email">
-<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
-<button id="loginBtn">Login</button><div id="loginMsg" class="msg" role="status">अपना अधिकृत SBPF account इस्तेमाल करें।</div>
-</section>
-<div id="app" class="hidden">
-<section class="panel"><div class="row"><div><h1 class="section-title">SBPF Admin Dashboard</h1><div id="identity" class="muted">आपकी भूमिका और अनुमति जाँची जा रही है…</div></div><button id="refresh" class="secondary">डेटा Refresh करें</button></div><div id="status" class="msg">Supabase से सुरक्षित कनेक्शन स्थापित हो रहा है…</div></section>
-<section id="statsPanel" class="panel hidden"><h2 class="section-title">संस्था का लाइव सारांश</h2><div id="stats" class="grid"></div></section>
-<div class="two">
-<section id="modulesPanel" class="panel"><h2 class="section-title">आपके अधिकृत विभाग / मॉड्यूल</h2><div id="modules" class="grid"></div></section>
-<section id="rolesPanel" class="panel hidden"><h2 class="section-title">Role Management</h2><p class="muted">किसी मौजूदा Supabase Auth User को भूमिका दें। User UUID Supabase Auth से लिया जाएगा; यहाँ पासवर्ड या Service Role Key की जरूरत नहीं है।</p>
-<label>Target User UUID</label><input id="targetUser" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
-<label>भूमिका</label><select id="roleKey"></select>
-<label>Scope Type</label><select id="scopeType"><option value="global">Global — पूरे SBPF</option><option value="department">Department — विभाग</option><option value="work_area">Work Area — कार्यक्षेत्र</option><option value="district">District — जिला</option><option value="pincode">PIN Code</option></select>
-<label>Scope Value (Global के लिए खाली छोड़ें)</label><input id="scopeValue" placeholder="जैसे education / Kanpur Dehat / 209115">
-<button id="assignBtn">भूमिका Assign करें</button><div id="roleMsg" class="msg">Role assignment केवल आपके उपलब्ध अधिकारों के अनुसार होगा।</div>
-</section>
-</div>
-<section id="usersPanel" class="panel hidden"><h2 class="section-title">Admin User Directory</h2><div class="tablewrap"><table><thead><tr><th>नाम / Email</th><th>User ID</th><th>Roles</th><th>Scope</th><th>स्थिति</th></tr></thead><tbody id="users"></tbody></table></div></section>
-<section class="panel"><h2 class="section-title">सुरक्षा नोट</h2><p class="muted">यह डैशबोर्ड Supabase RPC और Row Level Security पर निर्भर है। Browser में केवल Publishable Key उपयोग होती है; Service Role Key कभी expose नहीं की जाती। पुराने Admin Login और legacy is_admin() checks अलग रखे गए हैं। Department Officer / Staff को केवल इस RBAC पैनल की अनुमतियाँ मिलती हैं; पुराने legacy Admin modules अपने अलग authorization checks के अधीन रहेंगे।</p></section>
-</div>
+<header class="topbar">
+ <div class="brand"><div class="brandmark">SBPF</div><div class="brandname">Swarnim Bharat Parivar Foundation <small>Service · Cooperation · Self-Reliance · Empowerment</small></div></div>
+ <div class="motto">CENTRAL ADMINISTRATION</div>
+ <div class="topright"><div class="userchip"><div class="avatar" id="avatar">S</div><div class="usertext"><b id="userName">SBPF Administrator</b><small id="userRole">Verifying access…</small></div></div><button id="logout" class="btn ghost hidden">Sign out</button></div>
+</header>
+<main id="login" class="panel loginbox">
+ <div class="smallcaps">Secure administrator access</div><h2>Welcome to SBPF Admin</h2><p class="muted">Sign in with your existing authorized Supabase account. Your current Admin Login system remains unchanged.</p>
+ <label for="email">Email address</label><input id="email" type="email" autocomplete="username" placeholder="Enter your authorized email">
+ <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
+ <button id="loginBtn" class="btn gold">Sign in to Dashboard</button><div id="loginMsg" class="msg" style="margin-top:12px">Only authorized SBPF administrators and officers can continue.</div>
 </main>
+<div id="app" class="shell hidden">
+ <aside class="sidebar">
+  <div class="navlabel">WORKSPACE</div>
+  <button class="navitem active" data-target="overview"><span class="ico">⌂</span><span class="navtext">Admin Dashboard</span></button>
+  <button class="navitem" data-target="quickAccess"><span class="ico">⚡</span><span class="navtext">Quick Actions</span></button>
+  <div class="navlabel">MANAGEMENT</div>
+  <button class="navitem" data-target="quickAccess" data-permission="members.view"><span class="ico">♙</span><span class="navtext">Member Management</span></button>
+  <button class="navitem" data-target="quickAccess" data-permission="campaigns.view"><span class="ico">◈</span><span class="navtext">Campaigns & Work Areas</span></button>
+  <button class="navitem" data-target="quickAccess" data-permission="samvad.view"><span class="ico">✉</span><span class="navtext">Swarnim Samvad</span></button>
+  <button class="navitem" data-target="quickAccess" data-permission="seva.view"><span class="ico">✚</span><span class="navtext">Swarnim Seva</span></button>
+  <button class="navitem" data-target="quickAccess" data-permission="education.view"><span class="ico">◇</span><span class="navtext">Education / Gurukulam</span></button>
+  <button class="navitem" data-target="quickAccess" data-permission="rewards.view"><span class="ico">♜</span><span class="navtext">Reward Zone</span></button>
+  <div class="navlabel">ADMINISTRATION</div>
+  <button class="navitem" data-target="roleManagement" data-permission="admin.roles.manage"><span class="ico">♧</span><span class="navtext">Role Management</span></button>
+  <button class="navitem" data-target="userDirectory" data-permission="admin.users.view"><span class="ico">☷</span><span class="navtext">Admin User Directory</span></button>
+  <button class="navitem" data-target="security"><span class="ico">⚙</span><span class="navtext">Security & Access</span></button>
+ </aside>
+ <section class="main">
+  <div id="overview">
+   <div class="pagehead"><div><div class="eyebrow">SBPF Central Administration · RBAC Control Center</div><h1>Admin Dashboard</h1><div id="identity" class="sub">Your role and permissions are being verified…</div></div><div><div class="date">◷ <span id="today">Live overview</span></div><button id="refresh" class="btn ghost" style="margin-top:8px">↻ Refresh data</button></div></div>
+   <div id="status" class="msg good" style="margin-bottom:14px">Establishing a secure Supabase session…</div>
+   <div id="statsPanel" class="kpis hidden"></div>
+   <div class="contentgrid">
+    <div class="panel"><h2 class="sectiontitle">▦ Quick Access <small>Permission-based modules</small></h2><div id="modules" class="quickgrid"></div><div class="accessnote">Modules are displayed according to your active SBPF RBAC permissions. Selecting a tile currently highlights the corresponding access area; existing department applications continue to use their own authorization rules.</div></div>
+    <div class="rightstack">
+     <div class="panel"><h2 class="sectiontitle">♧ Important Notices</h2><div class="notice"><span class="dot"></span><b>Role assignments are restricted</b><br><span class="muted">Only authorized administrators can manage access.</span></div><div class="notice"><span class="dot"></span><b>Protect administrator credentials</b><br><span class="muted">Never share passwords or secret keys.</span></div><div class="notice"><span class="dot"></span><b>Review pending administration tasks</b><br><span class="muted">Use the authorized department modules.</span></div></div>
+     <div class="panel" id="security"><h2 class="sectiontitle">✓ Security & Access</h2><div class="securityrow"><span class="check">●</span><div><b>Supabase Auth session</b><br><span class="muted">Authenticated session verified for this browser.</span></div></div><div class="securityrow"><span class="check">●</span><div><b>RBAC permission check</b><br><span class="muted">Access loaded from the SBPF authorization function.</span></div></div><div class="securityrow"><span class="check">●</span><div><b>Browser key protection</b><br><span class="muted">This page uses the public publishable key, never a service-role key.</span></div></div></div>
+    </div>
+   </div>
+   <div class="footerbar"><button class="btn gold" data-target="quickAccess">＋ Member & Department Modules</button><button class="btn" data-target="roleManagement" data-permission="admin.roles.manage">♙ Manage Roles</button><button class="btn" data-target="userDirectory" data-permission="admin.users.view">☷ Admin Users</button><button class="btn" id="bottomRefresh">↻ Refresh Dashboard</button></div>
+  </div>
+  <section id="quickAccess" class="panel section hidden"><h2 class="sectiontitle">Quick Access Modules</h2><p class="muted">Only modules allowed by your active permissions are shown. This dashboard does not replace or bypass existing module-level access controls.</p><div id="moduleDetails" class="quickgrid"></div></section>
+  <div class="two section">
+   <section id="roleManagement" class="panel hidden"><h2 class="sectiontitle">Role Management</h2><p class="muted">Assign a role to an existing Supabase Auth user. Use the user's Auth UUID. Passwords and service-role keys are never required here.</p>
+    <div class="field"><label for="targetUser">Target User UUID</label><input id="targetUser" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>
+    <div class="field"><label for="roleKey">Role</label><select id="roleKey"></select></div>
+    <div class="field"><label for="scopeType">Scope</label><select id="scopeType"><option value="global">Global — Entire SBPF</option><option value="department">Department</option><option value="work_area">Work Area</option><option value="district">District</option><option value="pincode">PIN Code</option></select></div>
+    <div class="field"><label for="scopeValue">Scope Value (leave blank for Global)</label><input id="scopeValue" placeholder="e.g. education / Kanpur Dehat / 209115"></div>
+    <button id="assignBtn" class="btn gold">Assign Role</button><div id="roleMsg" class="msg" style="margin-top:12px">Role assignment is controlled by your active permissions.</div>
+   </section>
+   <section id="userDirectory" class="panel hidden"><h2 class="sectiontitle">Admin User Directory</h2><p class="muted">Authorized administrator accounts and their assigned roles.</p><div class="tablewrap"><table><thead><tr><th>Name / Email</th><th>User ID</th><th>Roles</th><th>Scope</th><th>Status</th></tr></thead><tbody id="users"></tbody></table></div></section>
+  </div>
+  <section class="panel section"><h2 class="sectiontitle">Administration & Security Note</h2><p class="muted">This dashboard uses Supabase RPC functions and Row Level Security. Existing Admin Login and legacy <code>is_admin()</code> checks remain separate. Department Officer and Staff roles receive only their RBAC panel permissions; legacy administration modules remain subject to their existing authorization checks.</p></section>
+ </section>
+</div>
 <script>
 const SUPABASE_URL="https://dxowhzghrdghfzoggorx.supabase.co";
 const SUPABASE_KEY="sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo";
@@ -41,83 +76,89 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let access=null,permissions=new Set(),roles=[];
 const MODULES=[
- ["dashboard.view","Dashboard","लाइव संस्था सारांश"],
- ["members.view","सदस्य","सदस्य सूची और प्रोफाइल"],
- ["membership.view","सदस्यता","सदस्यता स्थिति और रिकॉर्ड"],
- ["certificates.view","प्रमाणपत्र","प्रमाणपत्र सत्यापन"],
- ["campaigns.view","अभियान","स्वर्णिम अभियान"],
- ["samvad.view","स्वर्णिम संवाद","शिकायत एवं संवाद"],
- ["seva.view","स्वर्णिम सेवा","सहायता अनुरोध"],
- ["education.view","शिक्षा / गुरुकुलम","शिक्षा सेवाएँ"],
- ["health.view","स्वास्थ्य","स्वास्थ्य सेवाएँ"],
- ["women.view","महिला सशक्तिकरण","महिला विभाग"],
- ["youth.view","युवा विभाग","युवा कार्यक्रम"],
- ["employment.view","रोजगार","रोजगार सेवाएँ"],
- ["rewards.view","Reward Zone","रिवॉर्ड गतिविधियाँ"],
- ["wallet.view","Wallet","वॉलेट जानकारी"],
- ["teams.view","टीम प्रबंधन","टीम एवं अधिकारी"],
- ["content.view","Content","सामग्री प्रबंधन"],
- ["integrations.view","Integrations","कनेक्शन स्थिति"],
- ["reports.view","Reports","रिपोर्ट"],
- ["audit.view","Audit Log","ऑडिट रिकॉर्ड"],
- ["admin.users.view","Admin Users","प्रशासक सूची"],
- ["admin.roles.manage","Role Control","भूमिका और अधिकार"]
+ ["dashboard.view","Admin Dashboard","Live organization overview","▦","overview"],
+ ["members.view","Member Management","Member directory and profiles","♙","members"],
+ ["membership.view","Membership","Membership status and records","▣","membership"],
+ ["certificates.view","Certificates","Certificate verification","◇","certificates"],
+ ["campaigns.view","Campaigns & Work Areas","Swarnim campaigns and work areas","◈","campaigns"],
+ ["samvad.view","Swarnim Samvad","Complaints and communication","✉","samvad"],
+ ["seva.view","Swarnim Seva","Support and assistance requests","✚","seva"],
+ ["education.view","Education / Gurukulam","Education services","⌂","education"],
+ ["health.view","Health Services","Health service administration","✚","health"],
+ ["women.view","Women Empowerment","Women empowerment department","♡","women"],
+ ["youth.view","Youth & Employment","Youth programs and employment","♧","youth"],
+ ["rewards.view","Reward Zone","Reward activities and wallet overview","♜","rewards"],
+ ["wallet.view","Wallet","Wallet information","▣","wallet"],
+ ["teams.view","Team Management","Teams and officers","♧","teams"],
+ ["content.view","Content & Media","Content administration","▤","content"],
+ ["integrations.view","Integrations","Connected services overview","⌘","integrations"],
+ ["reports.view","Reports & Analytics","Administrative reports","▥","reports"],
+ ["audit.view","Audit Log","Administrative activity records","☷","audit"],
+ ["admin.users.view","Admin User Directory","Administrator accounts","♙","userDirectory"],
+ ["admin.roles.manage","Role Management","Roles and access control","⚙","roleManagement"]
 ];
+const STATS=[["members","Total Members","♙"],["campaigns","Total Campaigns","▱"],["work_areas","Work Areas","▦"],["seva_requests","Seva Applications","▤"],["reward_wallets","Reward Wallets","▣"],["audit_events","Audit Events","☷"]];
 function say(id,msg,kind=""){const e=$(id);e.textContent=msg;e.className="msg "+kind;}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function unwrap(v){return Array.isArray(v)?v:(v?.data??v?.result??v??[]);}
 function roleNames(a){if(Array.isArray(a))return a.map(x=>typeof x==="string"?x:(x.role_name||x.role_key||x.name||"")).filter(Boolean);return [];}
+function showTarget(id){const target=$(id);if(!target)return;target.scrollIntoView({behavior:"smooth",block:"start"});document.querySelectorAll(".navitem").forEach(b=>b.classList.toggle("active",b.dataset.target===id));}
+function renderModules(){
+ const allowed=MODULES.filter(([p])=>permissions.has(p));
+ const card=(m)=>'<button class="quick" type="button" data-target="'+esc(m[4])+'"><span class="qico">'+esc(m[3])+'</span><b>'+esc(m[1])+'</b><span>'+esc(m[2])+'</span></button>';
+ $("modules").innerHTML=allowed.filter(m=>m[0]!=="dashboard.view").map(card).join("")||'<p class="muted">No additional modules are assigned to this account.</p>';
+ $("moduleDetails").innerHTML=allowed.map(card).join("")||'<p class="muted">No modules are assigned to this account.</p>';
+ document.querySelectorAll("[data-permission]").forEach(el=>el.classList.toggle("hidden",!permissions.has(el.dataset.permission)));
+ $("roleManagement").classList.toggle("hidden",!permissions.has("admin.roles.manage"));
+ $("userDirectory").classList.toggle("hidden",!permissions.has("admin.users.view"));
+ $("statsPanel").classList.toggle("hidden",!permissions.has("dashboard.view"));
+}
 async function boot(){
  const {data,error}=await sb.auth.getSession();
  if(error||!data.session){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("logout").classList.add("hidden");return;}
  const me=await sb.rpc("sbpf_admin_my_access");
- if(me.error){await sb.auth.signOut();$("login").classList.remove("hidden");$("app").classList.add("hidden");say("loginMsg","RBAC access जाँच विफल: "+me.error.message,"bad");return;}
+ if(me.error){await sb.auth.signOut();$("login").classList.remove("hidden");$("app").classList.add("hidden");say("loginMsg","Access verification failed: "+me.error.message,"bad");return;}
  access=me.data||{};permissions=new Set(access.permissions||access.permission_keys||[]);
  const roleList=roleNames(access.roles||access.role_keys);
- if(!roleList.length&&!permissions.size){await sb.auth.signOut();$("login").classList.remove("hidden");$("app").classList.add("hidden");say("loginMsg","इस account को SBPF Admin Panel की कोई सक्रिय भूमिका नहीं मिली।","bad");return;}
+ if(!roleList.length&&!permissions.size){await sb.auth.signOut();$("login").classList.remove("hidden");$("app").classList.add("hidden");say("loginMsg","This account has no active SBPF administration role.","bad");return;}
  $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");
- $("identity").textContent="लॉगिन: "+(data.session.user.email||data.session.user.id)+" · भूमिका: "+(roleList.join(", ")||"अधिकृत RBAC user");
- say("status","Supabase Auth session और sbpf_admin_my_access() सत्यापित। आपकी अनुमति के अनुसार मॉड्यूल दिखाए जा रहे हैं।","good");
+ const email=data.session.user.email||data.session.user.id;
+ $("identity").textContent="Signed in as "+email+" · "+(roleList.join(", ")||"Authorized RBAC user");
+ $("userName").textContent=email;$("userRole").textContent=roleList.join(", ")||"Authorized Administrator";$("avatar").textContent=(email[0]||"S").toUpperCase();
+ $("today").textContent=new Intl.DateTimeFormat("en-IN",{dateStyle:"full",timeStyle:"short"}).format(new Date());
+ say("status","Secure Supabase session verified. Your dashboard modules are filtered by active RBAC permissions.","good");
  renderModules();await refreshData();
-}
-function renderModules(){
- $("modules").innerHTML="";
- const allowed=MODULES.filter(([p])=>permissions.has(p));
- if(!allowed.length){$("modules").innerHTML='<p class="muted">इस खाते के लिए कोई मॉड्यूल अनुमति उपलब्ध नहीं है।</p>';return;}
- allowed.forEach(([p,n,d])=>{const el=document.createElement("article");el.className="tile";el.innerHTML="<h3>"+esc(n)+"</h3><p>"+esc(d)+"</p><span class='pill'>"+esc(p)+"</span>";$("modules").appendChild(el);});
- $("rolesPanel").classList.toggle("hidden",!permissions.has("admin.roles.manage"));
- $("usersPanel").classList.toggle("hidden",!permissions.has("admin.users.view"));
- $("statsPanel").classList.toggle("hidden",!permissions.has("dashboard.view"));
 }
 async function refreshData(){
  if(permissions.has("dashboard.view")){
   const r=await sb.rpc("sbpf_admin_dashboard_summary");
-  if(r.error)say("status","Dashboard summary error: "+r.error.message,"bad");
-  else{const d=r.data||{};const labels={members:"सदस्य",legacy_members:"Legacy Members",campaigns:"अभियान",work_areas:"कार्य क्षेत्र",complaints:"शिकायतें",samvad_complaints:"Samvad शिकायतें",seva_requests:"Seva आवेदन",membership_payments:"सदस्यता भुगतान",reward_wallets:"Reward Wallets",reward_redemptions:"Redemptions",volunteers:"Volunteers",audit_events:"Audit Events"};$("stats").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="stat"><strong>'+esc(d[k]??0)+'</strong><span>'+esc(v)+'</span></div>').join("");}
+  if(r.error)say("status","Dashboard summary could not be loaded: "+r.error.message,"bad");
+  else{const d=r.data||{};$("statsPanel").innerHTML=STATS.map(([k,label,ico])=>'<div class="kpi"><span class="kicon">'+ico+'</span><div class="klabel">'+label+'</div><strong>'+esc(d[k]??0)+'</strong></div>').join("");}
  }
  if(permissions.has("admin.roles.manage")){
   const r=await sb.rpc("sbpf_admin_list_roles");
   if(!r.error){roles=unwrap(r.data);$("roleKey").innerHTML=roles.map(x=>'<option value="'+esc(x.role_key||x.key||x.name)+'">'+esc(x.display_name||x.role_name||x.name||x.role_key)+'</option>').join("");}
-  else say("roleMsg","Role list लोड नहीं हुई: "+r.error.message,"bad");
+  else say("roleMsg","Role list could not be loaded: "+r.error.message,"bad");
  }
  if(permissions.has("admin.users.view")){
   const r=await sb.rpc("sbpf_admin_list_users");
   if(r.error){$("users").innerHTML='<tr><td colspan="5">'+esc(r.error.message)+'</td></tr>';}
-  else{const rows=unwrap(r.data);$("users").innerHTML=rows.map(u=>{const roleItems=Array.isArray(u.roles)?u.roles:[];const pills=roleItems.map(x=>'<div class="pill">'+esc(x.role_name||x.role_key||"Role")+' · '+esc(x.scope_key||"global")+(x.scope_value?": "+esc(x.scope_value):"")+(x.is_active===false?" · Inactive":"")+(x.assignment_id&&permissions.has("admin.users.manage")?' <button class="revokeBtn secondary" data-assignment="'+esc(x.assignment_id)+'">Revoke</button>':"")+'</div>').join("");return '<tr><td>'+esc(u.full_name||u.name||"—")+'<br>'+esc(u.email||"")+'</td><td>'+esc(u.user_id||u.id||"")+'</td><td>'+(pills||esc(roleNames(roleItems).join(", ")||u.role||"—"))+'</td><td>'+esc(roleItems.map(x=>x.scope_key||"global").join(", ")||"global")+'</td><td>'+((u.is_active??u.active)===false?"Inactive":"Active")+'</td></tr>';}).join("")||'<tr><td colspan="5">कोई Admin User नहीं मिला।</td></tr>';}
+  else{const rows=unwrap(r.data);$("users").innerHTML=rows.map(u=>{const roleItems=Array.isArray(u.roles)?u.roles:[];const pills=roleItems.map(x=>'<div class="pill rolepill">'+esc(x.role_name||x.role_key||"Role")+' · '+esc(x.scope_key||"global")+(x.scope_value?": "+esc(x.scope_value):"")+(x.is_active===false?" · Inactive":"")+(x.assignment_id&&permissions.has("admin.users.manage")?' <button class="btn danger revokeBtn" data-assignment="'+esc(x.assignment_id)+'" type="button">Revoke</button>':"")+'</div>').join("");return '<tr><td><b>'+esc(u.full_name||u.name||"—")+'</b><br>'+esc(u.email||"")+'</td><td>'+esc(u.user_id||u.id||"")+'</td><td>'+(pills||esc(roleNames(roleItems).join(", ")||u.role||"—"))+'</td><td>'+esc(roleItems.map(x=>x.scope_key||"global").join(", ")||"global")+'</td><td>'+((u.is_active??u.active)===false?"Inactive":"Active")+'</td></tr>';}).join("")||'<tr><td colspan="5">No administrator accounts found.</td></tr>';}
  }
- $("users").querySelectorAll(".revokeBtn").forEach(b=>b.onclick=async()=>{if(!confirm("क्या इस भूमिका को हटाना चाहते हैं?"))return;b.disabled=true;const {error}=await sb.rpc("sbpf_admin_revoke_role",{p_assignment_id:b.dataset.assignment});if(error){say("status","Role revoke असफल: "+error.message,"bad");b.disabled=false;return;}say("status","भूमिका revoke हो गई।","good");await refreshData();});
+ $("users").querySelectorAll(".revokeBtn").forEach(b=>b.onclick=async()=>{if(!confirm("Revoke this role assignment?"))return;b.disabled=true;const {error}=await sb.rpc("sbpf_admin_revoke_role",{p_assignment_id:b.dataset.assignment});if(error){say("status","Role revocation failed: "+error.message,"bad");b.disabled=false;return;}say("status","Role assignment revoked successfully.","good");await refreshData();});
 }
-$("loginBtn").onclick=async()=>{say("loginMsg","Login हो रहा है…");const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){say("loginMsg",error.message,"bad");return;}await boot();};
+$("loginBtn").onclick=async()=>{say("loginMsg","Signing in…");const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){say("loginMsg",error.message,"bad");return;}await boot();};
 $("logout").onclick=async()=>{await sb.auth.signOut();access=null;permissions.clear();await boot();};
-$("refresh").onclick=refreshData;
+$("refresh").onclick=refreshData;$("bottomRefresh").onclick=refreshData;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-target]");if(b){const target=b.dataset.target;if(target==="members"||target==="campaigns"||target==="samvad"||target==="seva"||target==="education"||target==="health"||target==="women"||target==="youth"||target==="rewards"||target==="wallet"||target==="teams"||target==="content"||target==="integrations"||target==="reports"||target==="audit"||target==="membership"||target==="certificates"){showTarget("quickAccess");}else showTarget(target);}});
 $("assignBtn").onclick=async()=>{
  const btn=$("assignBtn");btn.disabled=true;
  try{
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test($("targetUser").value.trim()))throw Error("सही User UUID दर्ज करें।");
-  if(!$("roleKey").value)throw Error("पहले भूमिका चुनें।");
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test($("targetUser").value.trim()))throw Error("Enter a valid User UUID.");
+  if(!$("roleKey").value)throw Error("Select a role first.");
   const {data,error}=await sb.rpc("sbpf_admin_assign_role",{p_user_id:$("targetUser").value.trim(),p_role_key:$("roleKey").value,p_scope_key:$("scopeType").value,p_scope_value:$("scopeValue").value.trim()||null,p_expires_at:null});
-  if(error)throw error;say("roleMsg","भूमिका सफलतापूर्वक assign हुई। RPC response: "+JSON.stringify(data),"good");await refreshData();
- }catch(e){say("roleMsg",e.message||"Role assignment असफल","bad");}finally{btn.disabled=false;}
+  if(error)throw error;say("roleMsg","Role assigned successfully. RPC response: "+JSON.stringify(data),"good");await refreshData();
+ }catch(e){say("roleMsg",e.message||"Role assignment failed.","bad");}finally{btn.disabled=false;}
 };
 sb.auth.onAuthStateChange(()=>setTimeout(boot,0));boot();
 </script>
