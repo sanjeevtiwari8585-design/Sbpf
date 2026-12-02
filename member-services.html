@@ -163,13 +163,18 @@ async function load(){try{
  if(!currentUser?.id)throw Error('Login could not be verified. Please sign in again.');
  currentUserId=currentUser.id;
  // New member self-registration is disabled. Only an existing member record linked to this login may enter.
- const p=await rpc('get_my_member_profile');profile=Array.isArray(p)?p[0]:p;
- if(!profile)throw Error('No existing member record is linked to this login. New registration is closed. Please contact an authorized SBPF administrator to link your existing member record.');
- const v2=await rpc('get_my_member_profile_v2');const v2row=Array.isArray(v2)?v2[0]:v2;if(v2row)profile={...profile,...v2row};
+ // The v2 RPC verifies the current Auth session against auth.sessions.
+ // Do not use the legacy profile RPC here: it does not enforce active-session validation.
+ const v2=await rpc('get_my_member_profile_v2');
+ profile=Array.isArray(v2)?v2[0]:v2;
+ if(!profile)throw Error('Your member session is not active or no existing member record is linked to this login. Please sign in again or contact an authorized SBPF administrator.');
+
  // Read only the signed-in member's own extra profile fields; members_select_own RLS policy applies.
  const extra=await api('/rest/v1/members?select=father_name,dob,gender,pincode,kyc_status,aadhaar_document_path,pan_document_path,profile_photo_path,profile_completed,profile_completed_at,user_id&user_id=eq.'+encodeURIComponent(currentUser.id)+'&limit=1');
  if(Array.isArray(extra)&&extra[0]&&extra[0].user_id===currentUser.id)profile={...profile,...extra[0]};
- const d=await rpc('get_my_member_dashboard');dashboard=Array.isArray(d)?d[0]:d;
+ // The profile RPC above is the session-gated source for member identity.
+ // Avoid the legacy dashboard RPC, which does not apply the active-session guard.
+ dashboard=null;
  $('auth').classList.add('hidden');$('app').classList.remove('hidden');render();
  await Promise.all([loadMemberWallet(),loadFocusAreas(),loadCampaigns()]);
  const requestedCampaign=new URLSearchParams(location.search).get('campaign');
