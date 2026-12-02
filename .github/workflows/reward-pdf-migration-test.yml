@@ -1,5 +1,6 @@
 name: Reward PDF migration security test
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "supabase/migrations/20261202000100_sbpf_reward_transaction_pdf_pin_lock.sql"
