@@ -123,3 +123,20 @@ This document records the verified starting point and release safeguards. It is 
 
 ### Migration recovery constraint
 Do not copy the live migration statement archive into ordinary timestamped migration files and then run `supabase db push`: every corresponding version is already applied in production. Any recovered files must be clearly marked as historical source recovery and excluded from automatic reapplication, or a separately reviewed baseline strategy must be used.
+## First implementation tranche (2026-12-02)
+English UI updates have been committed on the feature branch for:
+- `member-panel.html` — English member-verification redirect text; destination unchanged.
+- `member-registration.html` — English closed-registration notice; redirect unchanged.
+- `member.html` — English member access page; login route and return-to allowlist unchanged.
+- `member-verification.html` — English public verification UI; `member-id-verify` endpoint and response checks unchanged.
+- `swarnim-seva.html` — English assistance request UI and status labels; existing auth token, verification gate, family register lookup, category lookup, case submission, and family-visible status history calls preserved.
+
+### Swarnim Seva schema and RLS verification
+Read-only checks against the live project confirmed these five tables and the page-used columns exist: `member_pariwar_register`, `member_pariwar_members`, `seva_categories`, `swarnim_family_service_cases`, and `swarnim_family_service_case_updates`.
+Verified policy protections include full-member verification for family register creation, family ownership/access checks, active member session requirements on family register/member tables, active-category read access, owner-only case insert/select, mandatory consent flags, and family-visible update-history reads. Admin-only policies govern service-case and case-update administration.
+No production data, policies, schema, payment records, or reward-wallet records were changed.
+
+### Current review
+- Draft PR #35: https://github.com/sanjeevtiwari8585-design/Sbpf/pull/35
+- Netlify deploy preview was triggered and was still pending at the latest status check; do not treat the preview as tested or production-ready.
+- The root homepage and larger member/rewards pages remain Hindi and require separate, careful localization. The whole-site English requirement is not yet complete.
