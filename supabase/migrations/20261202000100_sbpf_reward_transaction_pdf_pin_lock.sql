@@ -47,6 +47,7 @@ begin
     and m.membership_status='active'
     and m.payment_status='paid'
     and m.kyc_status='verified'
+    and (m.membership_start_date is null or m.membership_start_date <= (now() at time zone 'Asia/Kolkata')::date)
     and (m.membership_end_date is null or m.membership_end_date >= (now() at time zone 'Asia/Kolkata')::date)
   limit 1;
   if not found then raise exception 'VERIFIED_ACTIVE_MEMBER_REQUIRED'; end if;
