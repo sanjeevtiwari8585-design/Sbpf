@@ -75,6 +75,9 @@ begin
   if not found or v_wallet.wallet_status <> 'active' or v_wallet.pin_hash is null then
     raise exception 'ACTIVE_PINNED_WALLET_REQUIRED';
   end if;
+  if v_wallet.pin_locked_until is not null and v_wallet.pin_locked_until>now() then
+    raise exception 'WALLET_PIN_TEMPORARILY_LOCKED';
+  end if;
 
   insert into public.sbpf_reward_pdf_download_locks(member_profile_id)
   values(v_uid) on conflict(member_profile_id) do nothing;
