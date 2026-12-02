@@ -30,11 +30,13 @@ begin
     raise exception 'PDF_VERIFY_SECURITY_CONTRACT_FAILED';
   end if;
   if v_unlock not ilike '%role_key=''super_admin''%'
+     or v_unlock not ilike '%scope_key=''global''%'
      or v_unlock not ilike '%is_active=true%'
      or v_unlock not ilike '%sbpf_audit_log%' then
     raise exception 'PDF_UNLOCK_MAIN_ADMIN_AUDIT_CONTRACT_FAILED';
   end if;
   if v_queue not ilike '%role_key=''super_admin''%'
+     or v_queue not ilike '%scope_key=''global''%'
      or v_queue not ilike '%is_locked=true%' then
     raise exception 'PDF_QUEUE_MAIN_ADMIN_CONTRACT_FAILED';
   end if;
@@ -60,9 +62,10 @@ do $$
 declare
   v_member uuid := '10000000-0000-4000-8000-000000000001';
   v_admin uuid := '20000000-0000-4000-8000-000000000002';
+  v_scoped_admin uuid := '20000000-0000-4000-8000-000000000003';
   v_result jsonb;
 begin
-  insert into auth.users(id) values(v_member),(v_admin);
+  insert into auth.users(id) values(v_member),(v_admin),(v_scoped_admin);
   insert into public.members(id,user_id,member_id,full_name,status,membership_status,payment_status,kyc_status,membership_start_date,membership_end_date)
   values(1,v_member,'SBPF-TEST-001','Test Member','active','active','paid','verified',current_date-30,current_date+30);
   insert into public.member_annual_verifications(member_row_id,verification_year,status,valid_until)
@@ -99,9 +102,19 @@ begin
     null;
   end;
 
+  perform set_config('request.jwt.claim.sub',v_scoped_admin::text,true);
+  insert into public.sbpf_admin_user_roles(user_id,role_key,scope_key,is_active)
+  values(v_scoped_admin,'super_admin','reward_zone',true);
+  begin
+    perform public.sbpf_admin_unlock_reward_pdf_download(v_member,'scoped admin must fail');
+    raise exception 'SCOPED_SUPER_ADMIN_UNLOCK_WAS_ALLOWED';
+  exception when insufficient_privilege then
+    null;
+  end;
+
   perform set_config('request.jwt.claim.sub',v_admin::text,true);
-  insert into public.sbpf_admin_user_roles(user_id,role_key,is_active)
-  values(v_admin,'super_admin',true);
+  insert into public.sbpf_admin_user_roles(user_id,role_key,scope_key,is_active)
+  values(v_admin,'super_admin','global',true);
   v_result := public.sbpf_admin_unlock_reward_pdf_download(v_member,'automated test unlock');
   if coalesce((v_result->>'unlocked')::boolean,false) is not true then raise exception 'SUPER_ADMIN_UNLOCK_FAILED'; end if;
   if not exists(select 1 from public.sbpf_audit_log where action='reward_pdf_download_unlocked' and actor_user_id=v_admin and entity_id=v_member::text) then
