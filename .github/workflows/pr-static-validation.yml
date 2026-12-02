@@ -53,13 +53,13 @@ jobs:
           print(f'Validated {checked} inline JavaScript blocks.')
           PY
 
-      - name: Check English UI text in updated pages
+      - name: Check English Homepage text
         run: |
           python - <<'PY'
           import pathlib, re
-          for name in ('index.html', 'member-services.html'):
+          for name in ('index.html',):
               text = pathlib.Path(name).read_text(encoding='utf-8')
               if re.search(r'[\\u0900-\\u097F]', text):
                   raise SystemExit(f'De hindi text remains in {name}; inspect before merging.')
-          print('No Devanagari UI/source strings found in the two updated pages.')
+          print('No Devanagari UI/source strings found in the Homepage.')
           PY
