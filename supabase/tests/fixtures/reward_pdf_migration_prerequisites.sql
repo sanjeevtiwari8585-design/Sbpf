@@ -99,4 +99,4 @@ create table public.sbpf_audit_log(
 
 create or replace function public.sbpf_member_session_is_active()
 returns boolean language sql stable
-as $$ select false $$;
+as $ select coalesce(current_setting('request.jwt.claim.active',true),'false')='true' $;
