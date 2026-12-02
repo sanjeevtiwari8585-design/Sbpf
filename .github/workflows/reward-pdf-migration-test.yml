@@ -1,0 +1,48 @@
+name: Reward PDF migration security test
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261202000100_sbpf_reward_transaction_pdf_pin_lock.sql"
+      - "supabase/tests/reward_transaction_pdf_contract.sql"
+      - "supabase/tests/fixtures/reward_pdf_migration_prerequisites.sql"
+      - ".github/workflows/reward-pdf-migration-test.yml"
+  push:
+    branches: [feat/reward-transaction-pdf-lock]
+    paths:
+      - "supabase/migrations/20261202000100_sbpf_reward_transaction_pdf_pin_lock.sql"
+      - "supabase/tests/reward_transaction_pdf_contract.sql"
+      - "supabase/tests/fixtures/reward_pdf_migration_prerequisites.sql"
+      - ".github/workflows/reward-pdf-migration-test.yml"
+jobs:
+  migration-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: reward_pdf_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d reward_pdf_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Create disposable prerequisite schema
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d reward_pdf_test -v ON_ERROR_STOP=1 -f supabase/tests/fixtures/reward_pdf_migration_prerequisites.sql
+      - name: Apply migration in disposable PostgreSQL
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d reward_pdf_test -v ON_ERROR_STOP=1 -f supabase/migrations/20261202000100_sbpf_reward_transaction_pdf_pin_lock.sql
+      - name: Run PDF security contract
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d reward_pdf_test -v ON_ERROR_STOP=1 -f supabase/tests/reward_transaction_pdf_contract.sql
