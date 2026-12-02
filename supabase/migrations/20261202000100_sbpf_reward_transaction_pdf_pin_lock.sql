@@ -219,6 +219,7 @@ begin
     select 1 from public.sbpf_admin_user_roles ur
     where ur.user_id=auth.uid()
       and ur.role_key='super_admin'
+      and ur.scope_key='global'
       and ur.is_active=true
       and (ur.expires_at is null or ur.expires_at>now())
   ) then
