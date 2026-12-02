@@ -200,6 +200,43 @@ begin
 end;
 $function$;
 
+
+create or replace function public.sbpf_admin_reward_pdf_download_lock_queue()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path to ''
+as $function$
+declare v_rows jsonb;
+begin
+  if auth.uid() is null or not exists (
+    select 1 from public.sbpf_admin_user_roles ur
+    where ur.user_id=auth.uid()
+      and ur.role_key='super_admin'
+      and ur.is_active=true
+      and (ur.expires_at is null or ur.expires_at>now())
+  ) then
+    raise exception 'MAIN_ADMIN_ONLY' using errcode='42501';
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'member_profile_id',l.member_profile_id,
+    'member_id',m.member_id,
+    'member_name',m.full_name,
+    'failed_attempts',l.failed_attempts,
+    'locked_at',l.locked_at
+  ) order by l.locked_at desc),'[]'::jsonb)
+  into v_rows
+  from public.sbpf_reward_pdf_download_locks l
+  join public.members m on m.user_id=l.member_profile_id
+  where l.is_locked=true;
+  return v_rows;
+end;
+$function$;
+
+revoke all on function public.sbpf_admin_reward_pdf_download_lock_queue() from public,anon;
+grant execute on function public.sbpf_admin_reward_pdf_download_lock_queue() to authenticated;
+
 revoke all on function public.sbpf_reward_verify_pdf_pin(text) from public,anon;
 revoke all on function public.sbpf_admin_unlock_reward_pdf_download(uuid,text) from public,anon;
 grant execute on function public.sbpf_reward_verify_pdf_pin(text) to authenticated;
