@@ -58,8 +58,10 @@ jobs:
           python - <<'PY'
           import pathlib, re
           for name in ('index.html',):
-              text = pathlib.Path(name).read_text(encoding='utf-8')
-              if re.search(r'[\u0900-\u097F]', text):
-                  raise SystemExit(f'De hindi text remains in {name}; inspect before merging.')
-          print('No Devanagari UI/source strings found in the Homepage.')
+              source = pathlib.Path(name).read_text(encoding='utf-8')
+              visible = re.sub(r'<script\\b[^>]*>.*?</script\\s*>|<style\\b[^>]*>.*?</style\\s*>|<!--[\\s\\S]*?-->', '', source, flags=re.I | re.S)
+              visible = re.sub(r'<[^>]+>', ' ', visible)
+              if re.search(r'[\u0900-\u097F]', visible):
+                  raise SystemExit(f'De hindi visible text remains in {name}; inspect before merging.')
+          print('No Devanagari visible Homepage text found; stored-language matching code is preserved.')
           PY
