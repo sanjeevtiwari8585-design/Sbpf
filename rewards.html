@@ -776,6 +776,7 @@ async function refreshSpinStatus(){
  $('memberSpinStatus').textContent=spinCountToday?'Your next free spin will be available after the 24-hour cooldown.':'Your free spin is available. No Coins or money will be deducted.';
  if(!config?.rewards_enabled){$('memberSpinStatus').textContent='The Spin Wheel is ready. Real Coin spins are disabled until the Rewards Zone is launched by an administrator.';$('memberSpinCountdown').textContent='Waiting for Rewards Zone launch';}
  if(!spinRefreshTimer)spinRefreshTimer=window.setInterval(()=>{
+  if(!config?.rewards_enabled){$('memberSpinCountdown').textContent='Waiting for Rewards Zone launch';return;}
   const left=spinCountdownTarget?spinCountdownTarget-Date.now():0;
   $('memberSpinCountdown').textContent=fmtSpinTime(left);
   if(left<=0&&spinCountToday>0){
