@@ -116,7 +116,7 @@ begin
     coalesce((select sum(t.amount) from public.sbpf_reward_wallet_transfers t
       where t.sender_profile_id=v_uid and t.status='pending'),0)
     + coalesce((select sum(r.points_requested) from public.sbpf_reward_redemptions r
-      where r.member_profile_id=v_uid and r.status in ('pending','approved')),0)
+      where r.member_profile_id=v_uid and r.status='pending'),0)
     + coalesce((select sum(o.coins_cost) from public.sbpf_reward_product_orders o
       where o.member_profile_id=v_uid and o.status='pending'),0)
   into v_reserved;
@@ -168,6 +168,7 @@ begin
     from public.sbpf_admin_user_roles ur
     where ur.user_id=auth.uid()
       and ur.role_key='super_admin'
+      and ur.scope_key='global'
       and ur.is_active=true
       and (ur.expires_at is null or ur.expires_at>now())
   ) then
