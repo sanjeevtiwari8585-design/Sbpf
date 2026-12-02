@@ -31,7 +31,7 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib, re, subprocess, tempfile
-          pages = [pathlib.Path('index.html'), pathlib.Path('member-services.html')]
+          pages = [pathlib.Path('index.html'), pathlib.Path('member-services.html'), pathlib.Path('rewards.html')]
           checked = 0
           for page in pages:
               if not page.is_file():
@@ -72,6 +72,23 @@ jobs:
           if missing or present:
               raise SystemExit(f'Member session gate check failed. Missing={missing}; forbidden={present}')
           print('Member Services requires the active-session-gated profile RPC.')
+          PY
+
+      - name: Require confirmed Wallet PIN setup payload
+        run: |
+          python - <<'PY'
+          import pathlib
+          source = pathlib.Path('rewards.html').read_text(encoding='utf-8')
+          required = (
+              "const pin=$('walletPin').value,confirmPin=$('walletPinConfirm').value;",
+              "JSON.stringify({p_pin:pin,p_confirm_pin:confirmPin})",
+          )
+          forbidden = ("JSON.stringify({p_pin:pin})",)
+          missing = [item for item in required if item not in source]
+          present = [item for item in forbidden if item in source]
+          if missing or present:
+              raise SystemExit(f'Wallet PIN confirmation contract failed. Missing={missing}; forbidden={present}')
+          print('Wallet PIN setup sends both PIN and confirmation to the secure RPC.')
           PY
 
       - name: Check English Homepage text
