@@ -183,7 +183,13 @@ async function load(){try{
   if(target)await openView('campaign-'+Number(target.id));
  }
  const returnTo=new URLSearchParams(location.search).get('return_to');if(['swarnim-ai-studio.html','swarnim-creator.html','swarnim-video-editor.html'].includes(returnTo)){location.replace(returnTo);return;}
- }catch(e){token='';localStorage.removeItem('sbpf_access_token');msg(e.message,'error')}}
+ }catch(e){
+ token='';invitationSession=false;currentUserId=null;profile=null;dashboard=null;
+ localStorage.removeItem('sbpf_access_token');
+ if(invitationAuthClient){try{await invitationAuthClient.auth.signOut({scope:'local'})}catch(signOutError){console.warn('Could not clear the local member Auth session',signOutError)}}
+ $('app').classList.add('hidden');$('auth').classList.remove('hidden');
+ msg(e.message||'Unable to verify your member session. Please sign in again.','error');
+}}
 function isVerifiedForRewards(row){
  if(!row)return false;
  const validUntil=String(row.membership_end_date||'');
