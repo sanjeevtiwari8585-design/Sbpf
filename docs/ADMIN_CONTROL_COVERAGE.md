@@ -69,9 +69,9 @@ The new RBAC role/permission system exists, but many existing operational `SECUR
 
 ## Workflow coverage status
 
-- First UI tranche: live queues/actions for Members (read/search), KYC, Samvad, Swarnim Seva, Education Applications, Health, Women Empowerment, Youth & Employment.
-- Remaining UI modules: payments/membership activation, annual verification, family register, certificates, campaign access/officers, team/member approvals, volunteer management, child development, education member workflows, reward cash-outs, PIN resets, wallet transfers, product orders, reward enforcement, audit/reporting and system configuration.
-- Each module must be wired only after exact RPC signatures, statuses, required arguments, database history side effects and permission boundary have been verified.
+- UI queues currently implemented: Members (read/search), KYC, Samvad, Swarnim Seva, Education Applications, Health, Women Empowerment, Youth & Employment, Child Development, Annual Member Verification, Family Register, Campaign Officers (read-only), Teams (review). Certificates are read-only at this stage.
+- Remaining UI modules: payments/membership activation, certificate issue/revoke, campaign access and officer appointment/removal, team-member approvals, volunteer management, education member workflows, reward cash-outs, PIN resets, wallet transfers, product orders, reward enforcement, audit/reporting and system configuration.
+- Each module must be wired only after exact RPC signatures, statuses, required arguments, database history side effects and permission boundary have been verified. Annual verification uses the database default validity date when approved; no browser-local date is supplied. Team review and service decisions are confirmation-gated in the UI.
 - No production deployment until preview login, queue loading, success/failure paths, permission-denied tests, audit checks and responsive layout are validated.
 
 ## Data safety rules
