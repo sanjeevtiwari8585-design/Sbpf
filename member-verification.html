@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#781626">
-<title>SBPF सदस्य सत्यापन</title>
+<title>SBPF Member Verification</title>
 <link rel="stylesheet" href="assets/sbpf-grid-layout.css">
 <style>
 :root{--wine:#781626;--ink:#28232a;--muted:#756d70;--line:#e8dfd7}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f5f2;color:var(--ink);font:16px/1.6 system-ui,"Noto Sans Devanagari",sans-serif;display:grid;place-items:center;padding:18px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f6f5f2;color:var(--ink);font:16px/1.6 system-ui,sans-serif;display:grid;place-items:center;padding:18px}
 main{width:min(100%,440px)}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px #26170c0d}
 .logo{width:82px;height:82px;object-fit:contain;display:block;margin:0 auto 8px}
 h1{text-align:center;color:var(--wine);font-size:23px;margin:0 0 2px}.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
@@ -22,16 +22,16 @@ button:disabled{opacity:.6;cursor:wait}.result{margin-top:14px;border:1px solid 
 </style></head>
 <body><main><section class="card">
 <img id="logo" class="logo" alt="SBPF">
-<h1>सदस्य सत्यापन</h1><p class="sub">स्वर्णिम भारत परिवार फाउंडेशन</p>
+<h1>Member Verification</h1><p class="sub">Swarnim Bharat Parivar Foundation</p>
 <form id="verifyForm">
 <label for="memberId">SBPF Member ID</label>
-<input id="memberId" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="अपनी SBPF Member ID डालें" required>
-<button id="verifyBtn" type="submit">सदस्य सत्यापित करें</button>
+<input id="memberId" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Enter your SBPF Member ID" required>
+<button id="verifyBtn" type="submit">Verify Member</button>
 </form>
 <div id="message" class="msg" role="status" aria-live="polite"></div>
 <div id="result" class="result hidden" aria-live="polite"></div>
 <a id="rewardEntry" class="link hidden" href="rewards.html">Reward Zone में प्रवेश करें</a>
-</section><footer>स्वर्णिम भारत परिवार फाउंडेशन</footer></main>
+</section><footer>Swarnim Bharat Parivar Foundation</footer></main>
 <script>
 const API="https://dxowhzghrdghfzoggorx.supabase.co";
 const KEY="sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo";
@@ -42,20 +42,20 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 $("verifyForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const btn=$("verifyBtn");
- btn.disabled=true;btn.textContent="सत्यापन हो रहा है…";
+ btn.disabled=true;btn.textContent="Verifying…";
  $("message").textContent="";$("rewardEntry").classList.add("hidden");
  $("result").className="result hidden";$("result").innerHTML="";
  try{
   const member_id=$("memberId").value.trim().toUpperCase();
-  if(!/^[A-Z0-9-]{6,40}$/.test(member_id))throw new Error("कृपया सही SBPF Member ID दर्ज करें।");
+  if(!/^[A-Z0-9-]{6,40}$/.test(member_id))throw new Error("Please enter a valid SBPF Member ID.");
   const response=await fetch(API+"/functions/v1/member-id-verify",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({member_id})});
   let data={};try{data=await response.json()}catch{}
-  if(!response.ok)throw new Error(data.error||"सत्यापन पूरा नहीं हो सका।");
-  const checks=[["Member ID",data.checks.member_id_valid],["भुगतान",data.checks.payment_verified],["KYC",data.checks.kyc_verified],["सदस्यता",data.checks.membership_active],["वार्षिक सत्यापन",data.checks.annual_verification_valid]];
+  if(!response.ok)throw new Error(data.error||"Verification could not be completed.");
+  const checks=[["Member ID",data.checks.member_id_valid],["Payment",data.checks.payment_verified],["KYC",data.checks.kyc_verified],["Membership",data.checks.membership_active],["Annual Verification",data.checks.annual_verification_valid]];
   $("result").className="result "+(data.fully_verified?"ok":"pending");
-  $("result").innerHTML='<div class="status">'+(data.fully_verified?"✓ पूर्ण सत्यापित":"सत्यापन लंबित")+'</div><div style="font-size:13px;margin-top:4px">Member ID: <b>'+esc(data.member_id||member_id)+'</b></div><div class="checks">'+checks.map(([name,ok])=>'<div class="check">'+esc(name)+'<br><span class="'+(ok?"yes":"no")+'">'+(ok?"✓ सत्यापित":"○ लंबित")+'</span></div>').join("")+'</div><div style="font-size:11px;color:#756d70;margin-top:10px">जाँच समय: '+new Date(data.checked_at).toLocaleString("hi-IN")+'</div>';
+  $("result").innerHTML='<div class="status">'+(data.fully_verified?"✓ Fully Verified":"Verification Pending")+'</div><div style="font-size:13px;margin-top:4px">Member ID: <b>'+esc(data.member_id||member_id)+'</b></div><div class="checks">'+checks.map(([name,ok])=>'<div class="check">'+esc(name)+'<br><span class="'+(ok?"yes":"no")+'">'+(ok?"✓ Verified":"○ Pending")+'</span></div>').join("")+'</div><div style="font-size:11px;color:#756d70;margin-top:10px">Checked at: '+new Date(data.checked_at).toLocaleString("en-IN")+'</div>';
   if(data.fully_verified===true)$("rewardEntry").classList.remove("hidden");
- }catch(err){$("message").textContent=err.message||"सत्यापन सेवा उपलब्ध नहीं है।"}
- finally{btn.disabled=false;btn.textContent="सदस्य सत्यापित करें"}
+ }catch(err){$("message").textContent=err.message||"The verification service is unavailable."}
+ finally{btn.disabled=false;btn.textContent="Verify Member"}
 });
 </script></body></html>
