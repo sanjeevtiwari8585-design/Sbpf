@@ -252,7 +252,7 @@ async function profileEditView(){
  '<div><label>Full Name *</label><input name="full_name" required minlength="2" maxlength="120" value="'+val('full_name')+'"></div>'+
  '<div><label>Father’s Name *</label><input name="father_name" required minlength="2" maxlength="120" value="'+val('father_name')+'"></div>'+
  '<div><label>Date of Birth *</label><input name="dob" type="date" required max="'+new Date().toISOString().slice(0,10)+'" value="'+esc(dob)+'"></div>'+
- '<div><label>लिंग *</label><select name="gender" required><option value="">Select Gender</option><option value="पुरुष" '+(profile?.gender==='पुरुष'?'selected':'')+'>पुरुष</option><option value="महिला" '+(profile?.gender==='महिला'?'selected':'')+'>महिला</option><option value="अन्य" '+(profile?.gender==='अन्य'?'selected':'')+'>अन्य</option></select></div>'+
+ '<div><label>Gender *</label><select name="gender" required><option value="">Select Gender</option><option value="पुरुष" '+(profile?.gender==='पुरुष'?'selected':'')+'>पुरुष</option><option value="महिला" '+(profile?.gender==='महिला'?'selected':'')+'>महिला</option><option value="Other" '+(profile?.gender==='Other'?'selected':'')+'>Other</option></select></div>'+
  '<div><label>Verified Mobile Number</label><input value="'+val('mobile')+'" readonly aria-readonly="true"></div>'+
  '<div><label>Email (Optional)</label><input name="email" type="email" maxlength="160" value="'+val('email')+'"></div>'+
  '<div class="full"><label>Full Address *</label><textarea name="address" required maxlength="250" rows="3">'+val('address')+'</textarea></div>'+
@@ -294,12 +294,12 @@ function familyMemberRow(m={},index=0){
  '<div class="form-grid">'+
  '<div><label>Full Name *</label><input name="fm_full_name" required maxlength="120" value="'+val('full_name')+'" autocomplete="off"></div>'+
  '<div><label>Relationship to Head *</label><input name="fm_relation" required maxlength="60" placeholder="e.g. Self, Spouse, Son" value="'+val('relation_to_head')+'"></div>'+
- '<div><label>जन्म तिथि *</label><input name="fm_dob" required type="date" max="'+new Date().toISOString().slice(0,10)+'" value="'+val('dob')+'"></div>'+
- '<div><label>लिंग</label><select name="fm_gender"><option value="">Select</option>'+['पुरुष','महिला','अन्य'].map(g=>'<option value="'+g+'" '+(m?.gender===g?'selected':'')+'>'+g+'</option>').join('')+'</select></div>'+
+ '<div><label>Date of Birth *</label><input name="fm_dob" required type="date" max="'+new Date().toISOString().slice(0,10)+'" value="'+val('dob')+'"></div>'+
+ '<div><label>Gender</label><select name="fm_gender"><option value="">Select</option>'+['पुरुष','महिला','Other'].map(g=>'<option value="'+g+'" '+(m?.gender===g?'selected':'')+'>'+g+'</option>').join('')+'</select></div>'+
  '<div><label>Mobile (if available)</label><input name="fm_mobile" inputmode="tel" maxlength="15" value="'+val('mobile')+'"></div>'+
  '<div><label>Education</label><input name="fm_education" maxlength="120" value="'+val('education')+'"></div>'+
  '<div><label>Occupation</label><input name="fm_occupation" maxlength="120" value="'+val('occupation')+'"></div>'+
- '<div><label>Marital Status</label><select name="fm_marital"><option value="">Select</option>'+['अविवाहित','विवाहित','विधवा/विधुर','अन्य'].map(v=>'<option value="'+v+'" '+(m?.marital_status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
+ '<div><label>Marital Status</label><select name="fm_marital"><option value="">Select</option>'+['अविवाहित','विवाहित','विधवा/विधुर','Other'].map(v=>'<option value="'+v+'" '+(m?.marital_status===v?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+
  '<div><label class="consent"><input name="fm_dependent" type="checkbox" '+(m?.is_dependent?'checked':'')+'> Dependent Member</label></div>'+
  '<div><label class="consent"><input name="fm_student" type="checkbox" '+(m?.is_student?'checked':'')+'> Student</label></div>'+
  '<div><label class="consent"><input name="fm_disability" type="checkbox" '+(m?.has_disability?'checked':'')+'> Disability Support Required</label></div>'+
@@ -307,24 +307,24 @@ function familyMemberRow(m={},index=0){
 }
 function renumberFamilyMembers(){document.querySelectorAll('#familyMembers .member-row').forEach((r,i)=>{const n=r.querySelector('.member-number');if(n)n.textContent=i+1})}
 function addFamilyMember(m={}){const box=$('familyMembers');if(!box)return;box.insertAdjacentHTML('beforeend',familyMemberRow(m,box.children.length));renumberFamilyMembers()}
-function removeFamilyMember(button){const box=$('familyMembers');if(!box)return;const rows=box.querySelectorAll('.member-row');if(rows.length<=1){alert('कम-से-कम एक Family Member रखना जरूरी है।');return;}button.closest('.member-row').remove();renumberFamilyMembers()}
+function removeFamilyMember(button){const box=$('familyMembers');if(!box)return;const rows=box.querySelectorAll('.member-row');if(rows.length<=1){alert('At least one family member is required.');return;}button.closest('.member-row').remove();renumberFamilyMembers()}
 async function familyView(){
  const fields='id,family_code,family_name,mobile,address,village_or_ward,district,state,pincode,notes,annual_income,ration_card_type,housing_status,land_ownership,livelihood_type,social_category,family_needs,status,submitted_at,scheme_assistance_consent,consent_scheme_matching,consent_income_data,accuracy_confirmed';
  $('viewBody').innerHTML='<div class="panel">Loading your family record securely…</div>';
  let family=null,members=[];
  const currentUser=await api('/auth/v1/user');
  if(!currentUser?.id)throw new Error('Your login session could not be verified. Please sign in again.');
- // Family Register केवल मौजूदा SBPF सदस्यता के पूर्ण सत्यापन के बाद खुलेगा।
+ // The Family Register is available only after full verification of an existing SBPF membership.
  const verification=await rpc('get_my_member_verification_status');
  const verificationStatus=Array.isArray(verification)?verification[0]:verification;
  if(!verificationStatus?.fully_verified){
-   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>Family Register अभी लॉक है।</b><br>यह सुविधा केवल swarnimbharatclub.in के मौजूदा SBPF सदस्य के पूर्ण सत्यापन के बाद खुलेगी। पहले Member Verification पूरा करें।</div><div class="row">'+
-   kv('ईमेल सत्यापन',verificationStatus?.email_verified?'पूरा':'लंबित')+
-   kv('मोबाइल OTP',verificationStatus?.mobile_verified?'पूरा':'लंबित')+
-   kv('KYC दस्तावेज़',verificationStatus?.kyc_status==='verified'?'सत्यापित':'लंबित')+
-   kv('सक्रिय सदस्यता',verificationStatus?.membership_active?'सक्रिय':'लंबित')+
-   kv('वार्षिक सत्यापन',verificationStatus?.annual_verification_status==='verified'?'सत्यापित':'लंबित')+
-   '</div><a class="primary" style="display:block;text-align:center;text-decoration:none" href="member-verification.html">Member Verification पूरा करें</a></div>';
+   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>The Family Register is currently locked.</b><br>This feature is available only after an existing SBPF member at swarnimbharatclub.in has been fully verified. Complete Member Verification first.</div><div class="row">'+
+   kv('Email Verification',verificationStatus?.email_verified?'Completed':'Pending')+
+   kv('मोबाइल OTP',verificationStatus?.mobile_verified?'Completed':'Pending')+
+   kv('KYC Documents',verificationStatus?.kyc_status==='verified'?'Verified':'Pending')+
+   kv('Active Membership',verificationStatus?.membership_active?'Active':'Pending')+
+   kv('Annual Verification',verificationStatus?.annual_verification_status==='verified'?'Verified':'Pending')+
+   '</div><a class="primary" style="display:block;text-align:center;text-decoration:none" href="member-verification.html">Member Verification Completed करें</a></div>';
    return;
  }
  // Always scope this read to the current account. Admin access must not expose another family's record here.
@@ -334,35 +334,35 @@ async function familyView(){
    const children=await api('/rest/v1/member_pariwar_members?family_id=eq.'+encodeURIComponent(family.id)+'&select=id,full_name,relation_to_head,dob,gender,mobile,education,occupation,is_dependent,is_student,has_disability,marital_status&order=id.asc');
    members=Array.isArray(children)?children:[];
    if(!members.length){
-     $('viewBody').innerHTML='<div class="panel"><div class="notice error"><b>सुरक्षा के लिए अपडेट रोका गया।</b><br>परिवार का रिकॉर्ड मिला, लेकिन मौजूदा परिवार-सदस्य सूची इस लॉगिन में पढ़ी नहीं जा सकी। सेव करने से पहले सूची की पुष्टि ज़रूरी है, क्योंकि अपडेट मौजूदा सूची बदलता है। कृपया Later फिर खोलें या एडमिन से Secure जाँच करवाएँ।</div></div>';
+     $('viewBody').innerHTML='<div class="panel"><div class="notice error"><b>Update blocked for security reasons.</b><br>A family record was found, but the existing family-member list could not be read with this login. The list must be verified before saving because an update replaces the existing list. Please reopen this page later or ask an administrator to check it securely.</div></div>';
      return;
    }
  }
  // Existing household records are read-only here because the current RPC replaces child rows on update.
  // Do not expose an update action that could orphan linked education, health, income, or document rows.
  if(family){
-   const shownMembers=members.map((m,i)=>'<div class="notice"><b>'+(i+1)+'. '+esc(m.full_name)+'</b><br>संबंध: '+esc(m.relation_to_head)+' • जन्म तिथि: '+esc(m.dob)+'<br>Education: '+esc(m.education)+' • काम: '+esc(m.occupation)+'<br>मोबाइल: '+esc(m.mobile||'दर्ज नहीं')+'</div>').join('');
-   const needsList=Array.isArray(family.family_needs)&&family.family_needs.length?family.family_needs.map(esc).join('、'):'अभी कोई सहायता क्षेत्र नहीं चुना गया';
+   const shownMembers=members.map((m,i)=>'<div class="notice"><b>'+(i+1)+'. '+esc(m.full_name)+'</b><br>Relationship: '+esc(m.relation_to_head)+' • Date of Birth: '+esc(m.dob)+'<br>Education: '+esc(m.education)+' • Occupation: '+esc(m.occupation)+'<br>Mobile: '+esc(m.mobile||'Not provided')+'</div>').join('');
+   const needsList=Array.isArray(family.family_needs)&&family.family_needs.length?family.family_needs.map(esc).join('、'):'No assistance areas selected yet';
    let schemeHtml='';
    if(family.scheme_assistance_consent&&family.consent_scheme_matching&&family.consent_income_data&&family.accuracy_confirmed){
      try{
        const matches=await rpc('get_my_family_scheme_candidates',{p_family_id:family.id});
        const items=Array.isArray(matches)?matches:[];
-       schemeHtml='<section class="panel"><h3 style="color:var(--maroon);margin-bottom:8px">संभावित सरकारी योजना मिलान</h3><div class="notice">ये केवल संभावित मेल हैं। अंतिम पात्रता और लाभ संबंधित सरकारी विभाग के नियम, दस्तावेज़ और सत्यापन से तय होंगे।</div>'+
+       schemeHtml='<section class="panel"><h3 style="color:var(--maroon);margin-bottom:8px">Potential Government Scheme Matches</h3><div class="notice">These are potential matches only. Final eligibility and benefits are determined by the relevant government department’s rules, documents, and verification.</div>'+
        (items.length?items.map(x=>{
-         const url=typeof x.official_url==='string'&&(x.official_url.indexOf('https://')===0||x.official_url.indexOf('http://')===0)?'<br><a target="_blank" rel="noopener noreferrer" href="'+esc(x.official_url)+'">आधिकारिक योजना विवरण खोलें ↗</a>':'';
-         return '<article class="notice"><b>'+esc(x.scheme_name)+'</b><br><small>'+esc(x.category||'योजना')+' • '+esc(x.scope||'')+'</small><p>'+esc(x.description||'विवरण उपलब्ध नहीं है।')+'</p><p><b>मिलान का कारण:</b> '+esc(x.match_reason||'आधिकारिक पात्रता जाँच आवश्यक')+'</p><small>संभावित मेल • आधिकारिक पात्रता जाँच आवश्यक</small>'+url+'</article>';
-       }).join(''):'<div class="notice">अभी दर्ज विवरण से कोई प्रकाशित योजना-मेल नहीं मिला। इसका अर्थ यह नहीं है कि परिवार अपात्र है; योजना सूची की समीक्षा की जा सकती है।</div>')+'</section>';
+         const url=typeof x.official_url==='string'&&(x.official_url.indexOf('https://')===0||x.official_url.indexOf('http://')===0)?'<br><a target="_blank" rel="noopener noreferrer" href="'+esc(x.official_url)+'">Open Official Scheme Details ↗</a>':'';
+         return '<article class="notice"><b>'+esc(x.scheme_name)+'</b><br><small>'+esc(x.category||'Scheme')+' • '+esc(x.scope||'')+'</small><p>'+esc(x.description||'Description is not available.')+'</p><p><b>Reason for Match:</b> '+esc(x.match_reason||'Official eligibility verification required')+'</p><small>संभावित मेल • Official eligibility verification required</small>'+url+'</article>';
+       }).join(''):'<div class="notice">अभी दर्ज विवरण से कोई प्रकाशित Scheme-मेल नहीं मिला। इसका अर्थ यह नहीं है कि परिवार अपात्र है; Scheme सूची की समीक्षा की जा सकती है।</div>')+'</section>';
      }catch(err){
-       schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">संभावित सरकारी योजना मिलान</h3><div class="notice error">योजना सूची अभी नहीं खुल सकी: '+esc(err.message)+'<br>परिवार का रिकॉर्ड Secure है; Later पुनः प्रयास करें।</div></section>';
+       schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">Potential Government Scheme Matches</h3><div class="notice error">Scheme सूची अभी नहीं खुल सकी: '+esc(err.message)+'<br>Your family record is secure; please try again later.</div></section>';
      }
    }else{
-     schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">सरकारी योजना मिलान की सहमति</h3><p style="font-size:13px;color:var(--muted)">योजना मिलान शुरू करने से पहले अलग सहमति दें और मौजूदा परिवार जानकारी सही होने की पुष्टि करें।</p><form id="familyConsentForm" class="family-form"><label class="consent"><input name="matchConsent" type="checkbox" required> मैं सहमत हूँ कि परिवार की जानकारी, घोषित वार्षिक आय और चुनी गई सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी योजनाओं की खोज और मार्गदर्शन के लिए किया जा सकता है।</label><label class="consent"><input name="incomeConsent" type="checkbox" required> I explicitly consent to the use of the declared annual family income for potential scheme matching.</label><label class="consent"><input name="confirmAccuracy" type="checkbox" required> मैं पुष्टि करता/करती हूँ कि अभी दिखाई गई परिवार जानकारी सही और अद्यतन है।</label><button class="primary" id="familyConsentBtn" type="submit">Save Consent and View Potential Schemes</button><div id="familyConsentMsg" aria-live="polite"></div></form></section>';
+     schemeHtml='<section class="panel"><h3 style="color:var(--maroon)">सरकारी Scheme मिलान की सहमति</h3><p style="font-size:13px;color:var(--muted)">Scheme मिलान शुरू करने से पहले अलग सहमति दें और मौजूदा परिवार जानकारी सही होने की पुष्टि करें।</p><form id="familyConsentForm" class="family-form"><label class="consent"><input name="matchConsent" type="checkbox" required> मैं सहमत हूँ कि परिवार की जानकारी, घोषित वार्षिक आय और चुनी गई सहायता-ज़रूरतों का उपयोग SBPF द्वारा संभावित सरकारी Schemeओं की खोज और मार्गदर्शन के लिए किया जा सकता है।</label><label class="consent"><input name="incomeConsent" type="checkbox" required> I explicitly consent to the use of the declared annual family income for potential scheme matching.</label><label class="consent"><input name="confirmAccuracy" type="checkbox" required> I confirm that the family information currently displayed is accurate and up to date.</label><button class="primary" id="familyConsentBtn" type="submit">Save Consent and View Potential Schemes</button><div id="familyConsentMsg" aria-live="polite"></div></form></section>';
    }
-   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>आपका Family Register मौजूद है।</b><br>सुरक्षा के लिए इस स्क्रीन पर अभी केवल रिकॉर्ड दिखाया जा रहा है। संपादन तब चालू होगा जब वह परिवार के जुड़े दस्तावेज़/Education/आय रिकॉर्ड को Secure रखते हुए हो सकेगा।</div>'+
-   '<div class="row">'+kv('परिवार कोड',family.family_code)+kv('स्थिति',family.status)+kv('परिवार का नाम',family.family_name)+kv('मुखिया का मोबाइल',family.mobile)+kv('Address',family.address)+kv('गाँव/शहर/वार्ड',family.village_or_ward)+kv('District',family.district)+kv('State',family.state)+kv('PIN Code',family.pincode)+kv('वार्षिक आय (₹)',family.annual_income)+kv('राशन कार्ड',family.ration_card_type)+kv('आवास',family.housing_status)+kv('भूमि',family.land_ownership)+kv('आजीविका',family.livelihood_type)+kv('सामाजिक श्रेणी',family.social_category)+kv('सहायता क्षेत्र',needsList)+'</div>'+
+   $('viewBody').innerHTML='<div class="panel"><div class="notice"><b>Your Family Register is available.</b><br>For security, this screen currently displays the record only. Editing will be enabled when it can be done without affecting linked family documents, education, or income records.</div>'+
+   '<div class="row">'+kv('Family Code',family.family_code)+kv('स्थिति',family.status)+kv('Family Name',family.family_name)+kv('Head of Family Mobile',family.mobile)+kv('Address',family.address)+kv('Village / City / Ward',family.village_or_ward)+kv('District',family.district)+kv('State',family.state)+kv('PIN Code',family.pincode)+kv('Annual Income (₹)',family.annual_income)+kv('Ration Card',family.ration_card_type)+kv('Housing',family.housing_status)+kv('Land',family.land_ownership)+kv('Livelihood',family.livelihood_type)+kv('Social Category',family.social_category)+kv('Assistance Areas',needsList)+'</div>'+
    '<h3 style="margin:16px 0 8px;color:var(--maroon)">Family Member ('+members.length+')</h3>'+shownMembers+schemeHtml+
-   '<div class="notice">सरकारी योजना की पात्रता संबंधित विभाग के आधिकारिक नियम और सत्यापन पर निर्भर करती है। इस रिकॉर्ड से अपने-आप सरकारी लाभ स्वीकृत नहीं होता।</div></div>';
+   '<div class="notice">सरकारी Scheme की पात्रता संबंधित विभाग के आधिकारिक नियम और सत्यापन पर निर्भर करती है। इस रिकॉर्ड से अपने-आप सरकारी लाभ Approved नहीं होता।</div></div>';
    const consentForm=$('familyConsentForm');
    if(consentForm)consentForm.addEventListener('submit',e=>saveFamilySchemeConsent(e,family.id));
    return;
@@ -376,11 +376,11 @@ async function familyView(){
  '<form id="familyForm" class="family-form"><fieldset><legend>Step 1 — Family and Address</legend><div class="form-grid">'+
  '<div><label>Family Name *</label><input name="family_name" required maxlength="160" value="'+fv('family_name')+'"></div>'+
  '<div><label>Family Mobile Number</label><input name="mobile" inputmode="tel" maxlength="15" value="'+fv('mobile')+'"></div>'+
- '<div><label>मकान / Full Address *</label><input name="address" required maxlength="250" value="'+fv('address')+'"></div>'+
+ '<div><label>House / Full Address *</label><input name="address" required maxlength="250" value="'+fv('address')+'"></div>'+
  '<div><label>Village / City / Ward *</label><input name="village_or_ward" required maxlength="140" value="'+fv('village_or_ward')+'"></div>'+
  '<div><label>District *</label><input name="district" required maxlength="100" value="'+fv('district')+'"></div>'+
  '<div><label>State *</label><input name="state" required maxlength="100" value="'+(fv('state')||'Uttar Pradesh')+'"></div>'+
- '<div><label>PIN Code (6 अंक) *</label><input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" value="'+fv('pincode')+'"></div>'+
+ '<div><label>PIN Code (6 digits) *</label><input name="pincode" required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" value="'+fv('pincode')+'"></div>'+
  '<div><label>Estimated Annual Family Income (₹) *</label><input name="annual_income" type="number" min="0" step="1" required value="'+fv('annual_income')+'"></div>'+
  '<div><label>Ration Card Type</label><input name="ration_card_type" maxlength="80" value="'+fv('ration_card_type')+'" placeholder="e.g. Antyodaya / Eligible Household / Not Applicable"></div>'+
  '<div><label>Housing Status</label><input name="housing_status" maxlength="100" value="'+fv('housing_status')+'" placeholder="Owned / Rented / Other"></div>'+
@@ -543,18 +543,18 @@ async function openMemberDocument(endpoint,label){
   popup.document.open();popup.document.write(body);popup.document.close();
  }catch(error){
   popup.document.open();popup.document.write('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not loaded</title><body style="font-family:Arial;padding:25px"><h2>Document could not be opened yet</h2><p id="err"></p></body></html>');popup.document.close();
-  const target=popup.document.getElementById('err');if(target)target.textContent=error.message||'कृपया पुनः प्रयास करें।';
+  const target=popup.document.getElementById('err');if(target)target.textContent=error.message||'Please try again.';
  }
 }
 async function certificateView(){
  const d=await rpc('get_my_certificate');const x=Array.isArray(d)?d[0]:d;
- if(!x){$('viewBody').innerHTML='<div class="panel empty">अभी कोई प्रमाणपत्र जारी नहीं हुआ है।</div>';return}
+ if(!x){$('viewBody').innerHTML='<div class="panel empty">No certificate has been issued yet.</div>';return}
  const issued=(x.certificate_status||x.status)==='issued';
- $('viewBody').innerHTML='<div class="panel">'+kv('Certificate No.',x.certificate_number)+kv('Type',x.certificate_type)+kv('Status',x.certificate_status||x.status)+kv('Issued',x.issued_at)+'<div class="notice">'+(issued?'प्रमाणपत्र जारी है। आप इसे खोलकर प्रिंट या PDF में सहेज सकते हैं।':'प्रमाणपत्र अभी जारी नहीं हुआ है। एडमिन द्वारा जारी होने के बाद ही डाउनलोड होगा।')+'</div>'+(issued?'<button class="primary" id="openCertificateBtn" type="button">प्रमाणपत्र खोलें / Print / PDF</button>':'')+'</div>';
- const button=$('openCertificateBtn');if(button)button.addEventListener('click',()=>openMemberDocument('member-certificate','प्रमाणपत्र'));
+ $('viewBody').innerHTML='<div class="panel">'+kv('Certificate No.',x.certificate_number)+kv('Type',x.certificate_type)+kv('Status',x.certificate_status||x.status)+kv('Issued',x.issued_at)+'<div class="notice">'+(issued?'The certificate has been issued. You can open it to print or save as a PDF.':'The certificate has not been issued yet. It can be downloaded only after an administrator issues it.')+'</div>'+(issued?'<button class="primary" id="openCertificateBtn" type="button">Open Certificate / Print / PDF</button>':'')+'</div>';
+ const button=$('openCertificateBtn');if(button)button.addEventListener('click',()=>openMemberDocument('member-certificate','Certificate'));
 }
-async function educationView(){const [cats,content,res]=await Promise.all([api('/rest/v1/education_categories?is_active=eq.true&select=id,name,sort_order&order=sort_order.asc'),api('/rest/v1/education_content?is_active=eq.true&select=title,subtitle,description,link_url,link_label&order=sort_order.asc'),api('/rest/v1/education_resources?status=eq.approved&select=title,description,resource_type,youtube_url,resource_url&order=published_at.desc&limit=20')]);let h='<div class="panel"><b>Education सुविधाएँ</b><div class="items">'+['Online Learning','E-Library','Contact a Teacher','Quiz','Lesson Videos','My Courses','My Progress','Employment Guidance','Scholarships'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(cats?.length)h+='<div class="panel"><b>विषय / परीक्षाएँ</b><div class="items">'+cats.slice(0,24).map(x=>'<button>'+esc(x.name)+'</button>').join('')+'</div></div>';if(res?.length)h+='<div class="panel"><b>उपलब्ध Learning Resources</b>'+res.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.resource_type)+' — '+esc(x.description)+'</small>'+(x.youtube_url?'<br><a href="'+esc(x.youtube_url)+'" target="_blank">वीडियो खोलें</a>':'')+'</div>').join('')+'</div>';$('viewBody').innerHTML=h}
-async function servicesView(){const [schemes,employment,areas]=await Promise.all([api('/rest/v1/government_schemes?published=eq.true&select=name,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/employment_opportunities?select=title,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/focus_areas?is_active=eq.true&select=name,description&order=id.asc')]);let h='<div class="panel"><div class="items">'+['Education','Healthcare','Women’s Empowerment','Child Development','रोजगार अवसर','कौशल विकास','सरकारी योजनाएँ','सामाजिक सेवा'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(schemes?.length)h+='<div class="panel"><b>सरकारी योजनाएँ</b>'+schemes.map(x=>'<div class="notice"><b>'+esc(x.name)+'</b><br><small>'+esc(x.description)+'</small>'+(x.official_url?'<br><a target="_blank" href="'+esc(x.official_url)+'">Official जानकारी</a>':'')+'</div>').join('')+'</div>';if(employment?.length)h+='<div class="panel"><b>रोजगार अवसर अवसर</b>'+employment.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.description)+'</small></div>').join('')+'</div>';$('viewBody').innerHTML=h}
+async function educationView(){const [cats,content,res]=await Promise.all([api('/rest/v1/education_categories?is_active=eq.true&select=id,name,sort_order&order=sort_order.asc'),api('/rest/v1/education_content?is_active=eq.true&select=title,subtitle,description,link_url,link_label&order=sort_order.asc'),api('/rest/v1/education_resources?status=eq.approved&select=title,description,resource_type,youtube_url,resource_url&order=published_at.desc&limit=20')]);let h='<div class="panel"><b>Education Services</b><div class="items">'+['Online Learning','E-Library','Contact a Teacher','Quiz','Lesson Videos','My Courses','My Progress','Employment Guidance','Scholarships'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(cats?.length)h+='<div class="panel"><b>Subjects / Exams</b><div class="items">'+cats.slice(0,24).map(x=>'<button>'+esc(x.name)+'</button>').join('')+'</div></div>';if(res?.length)h+='<div class="panel"><b>Available Learning Resources</b>'+res.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.resource_type)+' — '+esc(x.description)+'</small>'+(x.youtube_url?'<br><a href="'+esc(x.youtube_url)+'" target="_blank">Open Video</a>':'')+'</div>').join('')+'</div>';$('viewBody').innerHTML=h}
+async function servicesView(){const [schemes,employment,areas]=await Promise.all([api('/rest/v1/government_schemes?published=eq.true&select=name,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/employment_opportunities?select=title,description,official_url&order=created_at.desc&limit=10'),api('/rest/v1/focus_areas?is_active=eq.true&select=name,description&order=id.asc')]);let h='<div class="panel"><div class="items">'+['Education','Healthcare','Women’s Empowerment','Child Development','Employment Opportunities','Skill Development','सरकारी Schemeएँ','Community Service'].map(x=>'<button>'+x+'</button>').join('')+'</div></div>';if(schemes?.length)h+='<div class="panel"><b>सरकारी Schemeएँ</b>'+schemes.map(x=>'<div class="notice"><b>'+esc(x.name)+'</b><br><small>'+esc(x.description)+'</small>'+(x.official_url?'<br><a target="_blank" href="'+esc(x.official_url)+'">Official Information</a>':'')+'</div>').join('')+'</div>';if(employment?.length)h+='<div class="panel"><b>Employment Opportunities अवसर</b>'+employment.map(x=>'<div class="notice"><b>'+esc(x.title)+'</b><br><small>'+esc(x.description)+'</small></div>').join('')+'</div>';$('viewBody').innerHTML=h}
 
 const focusAreaIcons={1:'🎓',2:'🏥',3:'💼',4:'👩',5:'🧒',6:'🏪',7:'🌱',8:'🤝',9:'♿',10:'🏛️',11:'🆘',12:'👵'};
 const campaignIcons={
@@ -573,27 +573,27 @@ async function loadCampaigns(){
  try{
   const rows=await api('/rest/v1/campaigns?is_active=eq.true&select=id,name,slug,description&order=id.asc');
   activeCampaigns=Array.isArray(rows)?rows:[];
-  if(!activeCampaigns.length){message.textContent='वर्तमान में कोई सक्रिय स्वर्णिम अभियान उपलब्ध नहीं है।';grid.innerHTML='';return}
-  message.textContent='कुल सक्रिय अभियान: '+activeCampaigns.length+' • किसी अभियान को खोलकर उसकी श्रेणियाँ और उपलब्ध सामग्री देखें।';
+  if(!activeCampaigns.length){message.textContent='वर्तमान में कोई Active स्वर्णिम अभियान उपलब्ध नहीं है।';grid.innerHTML='';return}
+  message.textContent='कुल Active अभियान: '+activeCampaigns.length+' • Open a campaign to view its categories and available content.';
   grid.innerHTML=activeCampaigns.map(campaign=>{
    const slug=typeof campaign.slug==='string'?campaign.slug:'';
    const link=slug
-    ? '<button class="campaignLink" type="button" onclick="openView(\'campaign-'+Number(campaign.id)+'\')">अभियान खोलें →</button>'
-    : '<span class="campaignLink" aria-disabled="true">विवरण उपलब्ध नहीं</span>';
+    ? '<button class="campaignLink" type="button" onclick="openView(\'campaign-'+Number(campaign.id)+'\')">Open Campaign →</button>'
+    : '<span class="campaignLink" aria-disabled="true">Description Unavailable</span>';
    const posterSlug=/^swarnim-(jan-jagran|samvad|prahar|sipahi|paryavaran|vyapar|gurukulam|seva)$/.test(slug)?slug:'swarnim-seva';
    const poster='assets/boosters/campaign-'+posterSlug+'.svg';
-   return '<article class="focusAreaCard campaignCard"><img class="campaignPoster" loading="lazy" decoding="async" src="'+poster+'" alt="'+esc(campaign.name)+' अभियान पोस्टर" onerror="this.onerror=null;this.src=\'assets/boosters/campaign-swarnim-seva.svg\'"><div class="focusIcon">'+(campaignIcons[slug]||'📢')+'</div><h4>'+esc(campaign.name)+'</h4><p>'+esc(campaign.description||'इस अभियान की जानकारी और सामग्री शीघ्र उपलब्ध होगी।')+'</p>'+link+'</article>';
+   return '<article class="focusAreaCard campaignCard"><img class="campaignPoster" loading="lazy" decoding="async" src="'+poster+'" alt="'+esc(campaign.name)+' अभियान पोस्टर" onerror="this.onerror=null;this.src=\'assets/boosters/campaign-swarnim-seva.svg\'"><div class="focusIcon">'+(campaignIcons[slug]||'📢')+'</div><h4>'+esc(campaign.name)+'</h4><p>'+esc(campaign.description||'Information and content for this campaign will be available soon.')+'</p>'+link+'</article>';
   }).join('');
  }catch(error){
-  message.innerHTML='स्वर्णिम अभियान सूची लोड नहीं हुई: '+esc(error.message)+'<br><small>नेटवर्क या Supabase की सार्वजनिक पढ़ने की अनुमति जाँचें।</small>';
+  message.innerHTML='Could not load the Swarnim campaign list: '+esc(error.message)+'<br><small>Check the network or Supabase public read permissions.</small>';
   grid.innerHTML='';
  }
 }
 
 const campaignWorkflowIcons={'swarnim-samvad':'💬','swarnim-prahar':'📣','swarnim-sipahi':'🛡️'};
 function workflowStatusLabel(value){
- const labels={submitted:'जमा हुआ',assigned:'जिम्मेदारी सौंपी गई',in_progress:'कार्य जारी',under_review:'समीक्षा में',resolved:'समाधान हुआ',closed:'बंद',pending:'लंबित',approved:'स्वीकृत',rejected:'अस्वीकृत',completed:'पूरा'};
- return labels[String(value||'').toLowerCase()]||String(value||'लंबित');
+ const labels={submitted:'Submitted',assigned:'Assigned',in_progress:'In Progress',under_review:'Under Review',resolved:'Resolved',closed:'Closed',pending:'Pending',approved:'Approved',rejected:'अApproved',completed:'Completed'};
+ return labels[String(value||'').toLowerCase()]||String(value||'Pending');
 }
 async function campaignDetailView(campaignId){
  let campaign=activeCampaigns.find(x=>Number(x.id)===Number(campaignId));
@@ -601,27 +601,27 @@ async function campaignDetailView(campaignId){
   const rows=await api('/rest/v1/campaigns?id=eq.'+Number(campaignId)+'&is_active=eq.true&select=id,name,slug,description&limit=1');
   campaign=Array.isArray(rows)?rows[0]:null;
  }
- if(!campaign)throw new Error('यह अभियान उपलब्ध नहीं है।');
+ if(!campaign)throw new Error('This campaign is not available.');
  $('viewTitle').textContent=campaign.name;
  const [categoryRows,contentRows]=await Promise.all([
   api('/rest/v1/campaign_categories?campaign_id=eq.'+Number(campaign.id)+'&is_active=eq.true&select=id,name,slug,description,sort_order&order=sort_order.asc'),
   api('/rest/v1/campaign_content?campaign_id=eq.'+Number(campaign.id)+'&is_active=eq.true&select=id,title,summary,content,image_url,source_url,video_url,category_id,sort_order&order=sort_order.asc')
  ]);
  const cats=Array.isArray(categoryRows)?categoryRows:[],items=Array.isArray(contentRows)?contentRows:[];
- let html='<section class="area"><div class="cardHead"><div class="icon">'+(campaignWorkflowIcons[campaign.slug]||'📢')+'</div><div><h3>'+esc(campaign.name)+'</h3><small>सदस्य Campaign Work Area • Supabase से जुड़ा</small></div></div><p style="line-height:1.7;margin:12px 0">'+esc(campaign.description||'अभियान की जानकारी, गतिविधियाँ और सदस्य अनुरोध।')+'</p><div class="notice">कार्यप्रवाह: जानकारी देखें → अनुरोध/गतिविधि दर्ज करें → स्थिति और टीम की कार्रवाई देखें।</div></section>';
+ let html='<section class="area"><div class="cardHead"><div class="icon">'+(campaignWorkflowIcons[campaign.slug]||'📢')+'</div><div><h3>'+esc(campaign.name)+'</h3><small>Member Campaign Work Area • Connected to Supabase</small></div></div><p style="line-height:1.7;margin:12px 0">'+esc(campaign.description||'Campaign information, activities, and member requests.')+'</p><div class="notice">Workflow: View information → Submit a request or activity → Track status and team actions.</div></section>';
  if(cats.length){
-  html+='<section class="area"><h3 style="color:var(--maroon);margin:0 0 10px">अभियान की श्रेणियाँ</h3><div class="items">'+cats.map(c=>'<div class="notice" style="margin:0"><b>'+esc(c.name)+'</b>'+(c.description?'<div style="font-size:12px;margin-top:4px">'+esc(c.description)+'</div>':'')+'</div>').join('')+'</div></section>';
+  html+='<section class="area"><h3 style="color:var(--maroon);margin:0 0 10px">Campaign Categories</h3><div class="items">'+cats.map(c=>'<div class="notice" style="margin:0"><b>'+esc(c.name)+'</b>'+(c.description?'<div style="font-size:12px;margin-top:4px">'+esc(c.description)+'</div>':'')+'</div>').join('')+'</div></section>';
  }
  if(items.length){
-  html+='<section class="area"><h3 style="color:var(--maroon);margin:0 0 10px">अभियान सामग्री ('+items.length+')</h3>';
+  html+='<section class="area"><h3 style="color:var(--maroon);margin:0 0 10px">Campaign Content ('+items.length+')</h3>';
   html+=items.map(item=>{
    const cat=cats.find(c=>String(c.id)===String(item.category_id));
    const image=item.image_url?'<img src="'+esc(item.image_url)+'" alt="" loading="lazy" style="width:100%;max-height:210px;object-fit:contain;border-radius:10px;margin:4px 0 8px">':'';
-   const links=(item.source_url&&/^https?:\/\//i.test(item.source_url)?'<a href="'+esc(item.source_url)+'" target="_blank" rel="noopener noreferrer">स्रोत खोलें ↗</a>':'')+(item.video_url&&/^https?:\/\//i.test(item.video_url)?' <a href="'+esc(item.video_url)+'" target="_blank" rel="noopener noreferrer">वीडियो देखें ↗</a>':'');
-   return '<article class="notice" style="margin:9px 0;background:#fff"><small>'+esc(cat?.name||'अभियान सामग्री')+'</small><h4 style="margin:5px 0;color:var(--maroon)">'+esc(item.title)+'</h4>'+image+(item.summary?'<p><b>'+esc(item.summary)+'</b></p>':'')+'<p style="white-space:pre-wrap">'+esc(item.content||'विवरण जल्द उपलब्ध होगा।')+'</p>'+(links?'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">'+links+'</div>':'')+'</article>';
+   const links=(item.source_url&&/^https?:\/\//i.test(item.source_url)?'<a href="'+esc(item.source_url)+'" target="_blank" rel="noopener noreferrer">Open Source ↗</a>':'')+(item.video_url&&/^https?:\/\//i.test(item.video_url)?' <a href="'+esc(item.video_url)+'" target="_blank" rel="noopener noreferrer">Watch Video ↗</a>':'');
+   return '<article class="notice" style="margin:9px 0;background:#fff"><small>'+esc(cat?.name||'Campaign Content')+'</small><h4 style="margin:5px 0;color:var(--maroon)">'+esc(item.title)+'</h4>'+image+(item.summary?'<p><b>'+esc(item.summary)+'</b></p>':'')+'<p style="white-space:pre-wrap">'+esc(item.content||'Description will be available soon.')+'</p>'+(links?'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px">'+links+'</div>':'')+'</article>';
   }).join('')+'</section>';
  }else{
-  html+='<section class="area"><h3 style="color:var(--maroon)">अभियान सामग्री</h3><p class="empty">अभी कोई प्रकाशित सामग्री उपलब्ध नहीं है।</p></section>';
+  html+='<section class="area"><h3 style="color:var(--maroon)">Campaign Content</h3><p class="empty">No published content is currently available.</p></section>';
  }
  if(campaign.slug==='swarnim-samvad'){
   html+=await samvadWorkflowMarkup();
@@ -641,22 +641,22 @@ async function samvadWorkflowMarkup(){
  let regions=[];
  try{const r=await api('/rest/v1/samvad_regions?is_active=eq.true&select=id,name,level&order=id.asc');regions=Array.isArray(r)?r:[]}catch(e){console.warn('Samvad regions unavailable',e)}
  const regionOptions=regions.map(r=>'<option value="'+Number(r.id)+'">'+esc(r.name)+' — '+esc(r.level)+'</option>').join('');
- return '<section class="area"><div class="cardHead"><div class="icon">📝</div><div><h3>स्वर्णिम संवाद — शिकायत दर्ज करें</h3><small>शिकायत संख्या और कार्रवाई की स्थिति इसी पैनल में देखें</small></div></div>'+
- (regions.length?'':'<div class="notice error">क्षेत्र सूची लोड नहीं हुई। पेज रीफ्रेश करके दोबारा प्रयास करें।</div>')+
- '<form id="samvadMemberForm" class="family-form"><fieldset><legend>शिकायत / जनसंवाद विवरण</legend><div class="form-grid">'+
- '<div><label>नाम *</label><input name="citizen_name" required maxlength="120" value="'+esc(profile?.full_name||'')+'"></div>'+
- '<div><label>मोबाइल नंबर</label><input name="citizen_mobile" inputmode="tel" maxlength="15" value="'+esc(profile?.mobile||'')+'"></div>'+
- '<div><label>ईमेल</label><input name="citizen_email" type="email" maxlength="160" value="'+esc(profile?.email||'')+'"></div>'+
- '<div><label>पिन कोड *</label><input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="'+esc(profile?.pincode||'')+'"></div>'+
- '<div><label>क्षेत्र / District *</label><select name="region_id" required><option value="">क्षेत्र Select</option>'+regionOptions+'</select></div>'+
- '<div><label>शिकायत श्रेणी</label><select name="category"><option>नागरिक सुविधा</option><option>सरकारी योजना</option><option>स्थानीय समस्या</option><option>Education</option><option>Healthcare</option><option>पर्यावरण</option><option>अन्य</option></select></div>'+
- '<div><label>प्राथमिकता</label><select name="urgency"><option value="normal">सामान्य</option><option value="low">कम</option><option value="high">उच्च</option><option value="urgent">अति आवश्यक</option></select></div>'+
- '<div><label>पता</label><input name="citizen_address" maxlength="250" value="'+esc(profile?.address||'')+'"></div>'+
- '<div style="grid-column:1/-1"><label>विषय *</label><input name="subject" required minlength="3" maxlength="180"></div>'+
- '<div style="grid-column:1/-1"><label>विवरण *</label><textarea name="description" required minlength="10" maxlength="3000" placeholder="समस्या, स्थान और अपेक्षित सहायता स्पष्ट लिखें"></textarea></div>'+
- '</div><button id="samvadSubmitBtn" class="primary" type="submit">शिकायत Secure रूप से जमा करें</button><div id="samvadSubmitMsg" aria-live="polite"></div></fieldset></form>'+
- '<div class="notice">ध्यान दें: अभी सक्रिय पिन-कोड अधिकारी मैपिंग उपलब्ध नहीं मिली। शिकायत क्षेत्र के आधार पर दर्ज होगी; अधिकारी आवंटन एडमिन व्यवस्था उपलब्ध होने पर होगा।</div></section>'+
- '<section class="area"><h3 style="color:var(--maroon)">मेरी शिकायतें और कार्रवाई</h3><div id="samvadHistory"><div class="empty">रिकॉर्ड लोड हो रहे हैं…</div></div></section>';
+ return '<section class="area"><div class="cardHead"><div class="icon">📝</div><div><h3>Swarnim Samvad — Submit a Grievance</h3><small>View your grievance number and action status in this panel</small></div></div>'+
+ (regions.length?'':'<div class="notice error">The region list could not be loaded. Refresh the page and try again.</div>')+
+ '<form id="samvadMemberForm" class="family-form"><fieldset><legend>Grievance / Public Dialogue Details</legend><div class="form-grid">'+
+ '<div><label>Name *</label><input name="citizen_name" required maxlength="120" value="'+esc(profile?.full_name||'')+'"></div>'+
+ '<div><label>Mobile Number</label><input name="citizen_mobile" inputmode="tel" maxlength="15" value="'+esc(profile?.mobile||'')+'"></div>'+
+ '<div><label>Email</label><input name="citizen_email" type="email" maxlength="160" value="'+esc(profile?.email||'')+'"></div>'+
+ '<div><label>PIN Code *</label><input name="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required value="'+esc(profile?.pincode||'')+'"></div>'+
+ '<div><label>Region / District *</label><select name="region_id" required><option value="">Select Region</option>'+regionOptions+'</select></div>'+
+ '<div><label>Grievance Category</label><select name="category"><option>Civic Services</option><option>सरकारी Scheme</option><option>Local Issue</option><option>Education</option><option>Healthcare</option><option>Environment</option><option>Other</option></select></div>'+
+ '<div><label>Priority</label><select name="urgency"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>'+
+ '<div><label>Address</label><input name="citizen_address" maxlength="250" value="'+esc(profile?.address||'')+'"></div>'+
+ '<div style="grid-column:1/-1"><label>Subject *</label><input name="subject" required minlength="3" maxlength="180"></div>'+
+ '<div style="grid-column:1/-1"><label>Description *</label><textarea name="description" required minlength="10" maxlength="3000" placeholder="Clearly describe the issue, location, and assistance required"></textarea></div>'+
+ '</div><button id="samvadSubmitBtn" class="primary" type="submit">Submit Grievance Securely</button><div id="samvadSubmitMsg" aria-live="polite"></div></fieldset></form>'+
+ '<div class="notice">ध्यान दें: अभी Active पिन-कोड अधिकारी मैपिंग उपलब्ध नहीं मिली। शिकायत क्षेत्र के आधार पर दर्ज होगी; अधिकारी आवंटन एडमिन व्यवस्था उपलब्ध होने पर होगा।</div></section>'+
+ '<section class="area"><h3 style="color:var(--maroon)">My Grievances and Actions</h3><div id="samvadHistory"><div class="empty">Loading records…</div></div></section>';
 }
 async function submitSamvadMemberComplaint(event){
  event.preventDefault();
@@ -664,68 +664,68 @@ async function submitSamvadMemberComplaint(event){
  if(!form.reportValidity())return;
  const val=n=>form.elements[n]?.value?.trim()||'';
  const pin=val('pincode');
- if(!/^[0-9]{6}$/.test(pin)){msg.innerHTML='<div class="notice error">सही 6 अंकों का पिन कोड भरें।</div>';return}
- btn.disabled=true;btn.textContent='शिकायत जमा हो रही है…';
+ if(!/^[0-9]{6}$/.test(pin)){msg.innerHTML='<div class="notice error">Enter a valid 6-digit PIN Code.</div>';return}
+ btn.disabled=true;btn.textContent='Submitting grievance…';
  try{
   const result=await rpc('submit_samvad_complaint',{
    p_citizen_name:val('citizen_name'),p_citizen_mobile:val('citizen_mobile')||null,p_citizen_email:val('citizen_email')||null,
    p_citizen_address:val('citizen_address')||null,p_subject:val('subject'),p_description:val('description'),
-   p_category:val('category')||'अन्य',p_urgency:val('urgency')||'normal',p_region_id:Number(val('region_id')),
+   p_category:val('category')||'Other',p_urgency:val('urgency')||'normal',p_region_id:Number(val('region_id')),
    p_source:'member_panel',p_pincode:pin
   });
   const item=Array.isArray(result)?result[0]:result;
-  msg.innerHTML='<div class="notice success"><b>शिकायत दर्ज हो गई।</b><br>शिकायत संख्या: <b>'+esc(item?.complaint_no||'दर्ज')+'</b><br>Status: '+esc(item?.assigned_officer?'अधिकारी को भेजी गई':'जमा हुई; अधिकारी आवंटन लंबित')+'</div>';
+  msg.innerHTML='<div class="notice success"><b>Grievance submitted.</b><br>Grievance Number: <b>'+esc(item?.complaint_no||'दर्ज')+'</b><br>Status: '+esc(item?.assigned_officer?'Forwarded to Officer':'जमा हुई; अधिकारी आवंटन Pending')+'</div>';
   form.reset();if(form.elements.citizen_name)form.elements.citizen_name.value=profile?.full_name||'';
   if(form.elements.citizen_mobile)form.elements.citizen_mobile.value=profile?.mobile||'';
   if(form.elements.citizen_email)form.elements.citizen_email.value=profile?.email||'';
   if(form.elements.citizen_address)form.elements.citizen_address.value=profile?.address||'';
   if(form.elements.pincode)form.elements.pincode.value=profile?.pincode||'';
   await loadSamvadMemberHistory();
- }catch(error){msg.innerHTML='<div class="notice error">शिकायत जमा नहीं हुई: '+esc(error.message)+'</div>'}
- finally{btn.disabled=false;btn.textContent='शिकायत Secure रूप से जमा करें'}
+ }catch(error){msg.innerHTML='<div class="notice error">Grievance submission failed: '+esc(error.message)+'</div>'}
+ finally{btn.disabled=false;btn.textContent='Submit Grievance Securely'}
 }
 async function loadSamvadMemberHistory(){
  const box=$('samvadHistory');if(!box)return;
  try{
   const rows=await rpc('get_my_samvad_complaints');
   const list=Array.isArray(rows)?rows:[];
-  if(!list.length){box.innerHTML='<div class="empty">अभी कोई शिकायत दर्ज नहीं है।</div>';return}
-  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>श्रेणी: '+esc(x.category||'—')+' • प्राथमिकता: '+esc(x.urgency||'सामान्य')+'</p><p>जिम्मेदार टीम: '+esc(x.government_officer_name||x.department_name||'आवंटन लंबित')+'</p><p>अंतिम अपडेट: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('hi-IN'):'अभी नहीं')+'</p>'+(x.resolution_summary?'<p><b>परिणाम:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">कार्रवाई का इतिहास देखें</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
- }catch(error){box.innerHTML='<div class="notice error">शिकायत इतिहास नहीं खुला: '+esc(error.message)+'</div>'}
+  if(!list.length){box.innerHTML='<div class="empty">अभी कोई शिकायत Not provided है।</div>';return}
+  box.innerHTML=list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.complaint_no)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><p>श्रेणी: '+esc(x.category||'—')+' • Priority: '+esc(x.urgency||'Normal')+'</p><p>जिम्मेदार टीम: '+esc(x.government_officer_name||x.department_name||'आवंटन Pending')+'</p><p>अंतिम अपडेट: '+esc(x.last_action_at?new Date(x.last_action_at).toLocaleString('hi-IN'):'अभी नहीं')+'</p>'+(x.resolution_summary?'<p><b>परिणाम:</b> '+esc(x.resolution_summary)+'</p>':'')+'<button class="back" type="button" onclick="showSamvadMemberActions('+Number(x.id)+')">View Action History</button><div id="samvadActions-'+Number(x.id)+'"></div></article>').join('');
+ }catch(error){box.innerHTML='<div class="notice error">Could not load grievance history: '+esc(error.message)+'</div>'}
 }
 async function showSamvadMemberActions(id){
- const box=$('samvadActions-'+Number(id));if(!box)return;box.innerHTML='<div class="empty">कार्रवाई लोड हो रही है…</div>';
+ const box=$('samvadActions-'+Number(id));if(!box)return;box.innerHTML='<div class="empty">Loading actions…</div>';
  try{const rows=await rpc('get_my_samvad_actions',{p_complaint_id:Number(id)});const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'कार्रवाई')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('hi-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF टीम')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>संदर्भ: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">अभी कार्रवाई दर्ज नहीं है।</div>';
- }catch(error){box.innerHTML='<div class="notice error">इतिहास नहीं खुला: '+esc(error.message)+'</div>'}
+  box.innerHTML=list.length?list.map(a=>'<div class="notice" style="margin:6px 0;background:#fff"><b>'+esc(a.summary||a.action_type||'Action')+'</b><br><small>'+esc(a.action_date?new Date(a.action_date).toLocaleString('hi-IN'):'—')+' • '+esc(a.officer_name||a.department_name||'SBPF Team')+'</small>'+(a.details?'<p>'+esc(a.details)+'</p>':'')+(a.reference_no?'<small>Reference: '+esc(a.reference_no)+'</small>':'')+'</div>').join(''):'<div class="empty">अभी Action Not provided है।</div>';
+ }catch(error){box.innerHTML='<div class="notice error">Could not load history: '+esc(error.message)+'</div>'}
 }
 async function generalCampaignWorkflowMarkup(campaign){
  const isSipahi=campaign.slug==='swarnim-sipahi',isPrahar=campaign.slug==='swarnim-prahar';
- const heading=isSipahi?'स्वर्णिम सिपाही — स्वयंसेवक पंजीकरण':isPrahar?'स्वर्णिम प्रहार — गतिविधि / जागरूकता रिपोर्ट':'अभियान में सहभागिता / सहायता अनुरोध';
- const desc=isSipahi?'स्वयंसेवा में रुचि, कौशल और उपलब्धता दर्ज करें। टीम समीक्षा के बाद आगे की जिम्मेदारी दी जाएगी.':isPrahar?'जागरूकता गतिविधि, स्थानीय पहल या अभियान सहायता का विवरण जमा करें।':'इस अभियान से संबंधित अपना अनुरोध दर्ज करें।';
- return '<section class="area"><div class="cardHead"><div class="icon">'+(isSipahi?'🛡️':isPrahar?'📣':'📝')+'</div><div><h3>'+heading+'</h3><small>आपका अनुरोध सदस्य खाते से जोड़ा जाएगा</small></div></div><p>'+desc+'</p>'+
- '<form id="campaignRequestForm" class="family-form"><fieldset><legend>विवरण भरें</legend>'+
- '<label>विषय *</label><input name="subject" required minlength="3" maxlength="160" placeholder="'+(isSipahi?'स्वयंसेवक के रूप में जुड़ना':isPrahar?'जागरूकता गतिविधि / रिपोर्ट':'सहभागिता अनुरोध')+'">'+
- '<label>'+(isSipahi?'आपके कौशल और अनुभव *':'गतिविधि / अनुरोध का विवरण *')+'</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="'+(isSipahi?'अपने कौशल, क्षेत्र और उपलब्ध समय के बारे में लिखें':isPrahar?'गतिविधि, स्थान, तिथि और परिणाम लिखें':'अपनी आवश्यकता स्पष्ट लिखें')+'"></textarea>'+
- '<label>राज्य</label><input name="state" maxlength="100" value="'+esc(profile?.state||'Uttar Pradesh')+'">'+
- '<label>जिला</label><input name="district" maxlength="100" value="'+esc(profile?.district||'')+'">'+
- '<button id="campaignRequestBtn" class="primary" type="submit">'+(isSipahi?'स्वयंसेवक अनुरोध भेजें':isPrahar?'गतिविधि रिपोर्ट जमा करें':'अनुरोध जमा करें')+'</button><div id="campaignRequestMsg" aria-live="polite"></div></fieldset></form>'+
- '<div class="notice">जमा करने के बाद स्थिति नीचे दिखाई देगी। टीम की समीक्षा/स्वीकृति अलग चरण है; अनुरोध जमा होने से स्वतः नियुक्ति नहीं होती।</div></section>'+
- '<section class="area"><h3 style="color:var(--maroon)">मेरे अनुरोध और स्थिति</h3><div id="campaignRequestHistory"><div class="empty">रिकॉर्ड लोड हो रहे हैं…</div></div></section>';
+ const heading=isSipahi?'Swarnim Sipahi — Volunteer Registration':isPrahar?'Swarnim Prahar — Activity / Awareness Report':'Campaign Participation / Assistance Request';
+ const desc=isSipahi?'Share your interest in volunteering, skills, and availability. Responsibilities will be assigned after team review.':isPrahar?'Submit details of an awareness activity, local initiative, or campaign support.':'Submit your request related to this campaign.';
+ return '<section class="area"><div class="cardHead"><div class="icon">'+(isSipahi?'🛡️':isPrahar?'📣':'📝')+'</div><div><h3>'+heading+'</h3><small>Your request will be linked to your member account</small></div></div><p>'+desc+'</p>'+
+ '<form id="campaignRequestForm" class="family-form"><fieldset><legend>Enter Details</legend>'+
+ '<label>Subject *</label><input name="subject" required minlength="3" maxlength="160" placeholder="'+(isSipahi?'Join as a Volunteer':isPrahar?'Awareness Activity / Report':'Participation Request')+'">'+
+ '<label>'+(isSipahi?'Your Skills and Experience *':'गतिविधि / अनुरोध का Description *')+'</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="'+(isSipahi?'Describe your skills, area, and availability':isPrahar?'Describe the activity, location, date, and outcome':'Clearly describe your requirement')+'"></textarea>'+
+ '<label>State</label><input name="state" maxlength="100" value="'+esc(profile?.state||'Uttar Pradesh')+'">'+
+ '<label>District</label><input name="district" maxlength="100" value="'+esc(profile?.district||'')+'">'+
+ '<button id="campaignRequestBtn" class="primary" type="submit">'+(isSipahi?'Submit Volunteer Request':isPrahar?'Submit Activity Report':'Submit Request')+'</button><div id="campaignRequestMsg" aria-live="polite"></div></fieldset></form>'+
+ '<div class="notice">जमा करने के बाद स्थिति नीचे दिखाई देगी। टीम की समीक्षा/Approvedि अलग चरण है; अनुरोध जमा होने से स्वतः नियुक्ति नहीं होती।</div></section>'+
+ '<section class="area"><h3 style="color:var(--maroon)">My Requests and Status</h3><div id="campaignRequestHistory"><div class="empty">Loading records…</div></div></section>';
 }
 async function submitCampaignRequest(event,campaign){
  event.preventDefault();const form=$('campaignRequestForm'),btn=$('campaignRequestBtn'),msg=$('campaignRequestMsg');
  if(!form.reportValidity())return;
  const val=n=>form.elements[n]?.value?.trim()||'';
- btn.disabled=true;btn.textContent='Supabase में जमा हो रहा है…';
+ btn.disabled=true;btn.textContent='Submitting to Supabase…';
  try{
   const requestType=campaign.slug==='swarnim-sipahi'?'volunteer':'member_request';
   const id=await rpc('submit_work_area_request',{p_work_area:campaign.name,p_request_type:requestType,p_subject:val('subject'),p_description:val('description'),p_state:val('state')||null,p_district:val('district')||null});
-  msg.innerHTML='<div class="notice success"><b>अनुरोध जमा हो गया।</b><br>संदर्भ संख्या: '+esc(id||'दर्ज')+'</div>';
+  msg.innerHTML='<div class="notice success"><b>Request submitted.</b><br>Reference Number: '+esc(id||'दर्ज')+'</div>';
   form.reset();if(form.elements.state)form.elements.state.value=profile?.state||'Uttar Pradesh';if(form.elements.district)form.elements.district.value=profile?.district||'';
   await loadCampaignRequestHistory(campaign);
- }catch(error){msg.innerHTML='<div class="notice error">अनुरोध जमा नहीं हुआ: '+esc(error.message)+'</div>'}
- finally{btn.disabled=false;btn.textContent=campaign.slug==='swarnim-sipahi'?'स्वयंसेवक अनुरोध भेजें':campaign.slug==='swarnim-prahar'?'गतिविधि रिपोर्ट जमा करें':'अनुरोध जमा करें'}
+ }catch(error){msg.innerHTML='<div class="notice error">Request submission failed: '+esc(error.message)+'</div>'}
+ finally{btn.disabled=false;btn.textContent=campaign.slug==='swarnim-sipahi'?'Submit Volunteer Request':campaign.slug==='swarnim-prahar'?'Submit Activity Report':'Submit Request'}
 }
 async function loadCampaignRequestHistory(campaign){
  const box=$('campaignRequestHistory');if(!box)return;
@@ -733,8 +733,8 @@ async function loadCampaignRequestHistory(campaign){
   const user=await api('/auth/v1/user');
   const rows=await api('/rest/v1/work_area_requests?user_id=eq.'+encodeURIComponent(user.id)+'&work_area=eq.'+encodeURIComponent(campaign.name)+'&select=id,request_type,subject,description,status,admin_note,created_at,updated_at&order=created_at.desc&limit=30');
   const list=Array.isArray(rows)?rows:[];
-  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('hi-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>टीम की टिप्पणी:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">अभी कोई अनुरोध दर्ज नहीं है।</div>';
- }catch(error){box.innerHTML='<div class="notice error">स्थिति नहीं खुली: '+esc(error.message)+'</div>'}
+  box.innerHTML=list.length?list.map(x=>'<article class="notice" style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>#'+Number(x.id)+' — '+esc(x.subject)+'</b><span class="badge">'+esc(workflowStatusLabel(x.status))+'</span></div><small>'+esc(x.request_type)+' • '+esc(x.created_at?new Date(x.created_at).toLocaleString('hi-IN'):'—')+'</small><p style="white-space:pre-wrap">'+esc(x.description||'')+'</p>'+(x.admin_note?'<p><b>Team Note:</b> '+esc(x.admin_note)+'</p>':'')+'</article>').join(''):'<div class="empty">अभी कोई अनुरोध Not provided है।</div>';
+ }catch(error){box.innerHTML='<div class="notice error">Could not load status: '+esc(error.message)+'</div>'}
 }
 
 let activeFocusAreas=[];
@@ -743,11 +743,11 @@ async function loadFocusAreas(){
  try{
   const rows=await api('/rest/v1/focus_areas?is_active=eq.true&select=id,name,slug,description&order=id.asc');
   activeFocusAreas=Array.isArray(rows)?rows:[];
-  if(!activeFocusAreas.length){message.textContent='वर्तमान में कोई सक्रिय कार्यक्षेत्र उपलब्ध नहीं है।';grid.innerHTML='';return}
-  message.textContent='कुल सक्रिय कार्यक्षेत्र: '+activeFocusAreas.length+' • किसी क्षेत्र को खोलकर विवरण या आवेदन भेजें।';
-  grid.innerHTML=activeFocusAreas.map(area=>'<article class="focusAreaCard"><div class="focusIcon">'+(focusAreaIcons[Number(area.id)]||'🧭')+'</div><h4>'+esc(area.name)+'</h4><p>'+esc(area.description||'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।')+'</p><button type="button" onclick="openView(\'area-'+Number(area.id)+'\')">विवरण / आवेदन →</button></article>').join('');
+  if(!activeFocusAreas.length){message.textContent='वर्तमान में कोई Active कार्यक्षेत्र उपलब्ध नहीं है।';grid.innerHTML='';return}
+  message.textContent='कुल Active कार्यक्षेत्र: '+activeFocusAreas.length+' • Open a work area to view details or submit an application.';
+  grid.innerHTML=activeFocusAreas.map(area=>'<article class="focusAreaCard"><div class="focusIcon">'+(focusAreaIcons[Number(area.id)]||'🧭')+'</div><h4>'+esc(area.name)+'</h4><p>'+esc(area.description||'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।')+'</p><button type="button" onclick="openView(\'area-'+Number(area.id)+'\')">Details / Apply →</button></article>').join('');
  }catch(error){
-  message.innerHTML='कार्य क्षेत्र सूची लोड नहीं हुई: '+esc(error.message)+'<br><small>पुराने कार्ड अभी उपलब्ध हैं; कृपया कुछ देर बाद फिर प्रयास करें।</small>';
+  message.innerHTML='Could not load work area list: '+esc(error.message)+'<br><small>Existing cards are still available; please try again later.</small>';
   grid.innerHTML='';
  }
 }
@@ -760,7 +760,7 @@ async function dynamicWorkAreaView(key){
   const rows=await api('/rest/v1/focus_areas?id=eq.'+areaId+'&is_active=eq.true&select=id,name,slug,description&limit=1');
   area=Array.isArray(rows)?rows[0]:null;
  }
- if(!area)throw new Error('यह कार्यक्षेत्र अब सक्रिय नहीं है।');
+ if(!area)throw new Error('यह कार्यक्षेत्र अब Active नहीं है।');
  $('viewTitle').textContent=area.name;
  const selected=Number(profile.work_area_id||0)===areaId;
  let contentRows=[],requestRows=[];
@@ -769,21 +769,21 @@ async function dynamicWorkAreaView(key){
  const contentFilter=contentKeys.map(v=>encodeURIComponent('"'+String(v)+'"')).join(',');
  try{contentRows=await api('/rest/v1/work_area_content?work_area=in.('+contentFilter+')&is_active=eq.true&select=id,title,description,image_url,link_url,link_label,content,sort_order&order=sort_order.asc,created_at.desc&limit=100')||[]}catch(e){console.warn('Work-area content could not be loaded',e)}
  try{requestRows=await api('/rest/v1/work_area_requests?user_id=eq.'+encodeURIComponent(currentUser.id)+'&work_area=eq.'+encodeURIComponent(area.name)+'&select=id,request_type,subject,status,admin_note,created_at,updated_at&order=created_at.desc&limit=20')||[]}catch(e){console.warn('Work-area request history could not be loaded',e)}
- const contentHtml=contentRows.length?'<section class="panel"><h3>इस कार्यक्षेत्र की जानकारी और संसाधन</h3>'+contentRows.map(item=>'<article class="notice">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" loading="lazy" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:8px">':'')+'<b>'+esc(item.title)+'</b>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(item.link_url?'<p><a href="'+esc(item.link_url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.link_label||'संसाधन खोलें')+'</a></p>':'')+'</article>').join('')+'</section>':'<div class="panel empty">इस कार्यक्षेत्र के लिए अभी कोई प्रकाशित सामग्री उपलब्ध नहीं है।</div>';
+ const contentHtml=contentRows.length?'<section class="panel"><h3>इस कार्यक्षेत्र की जानकारी और संसाधन</h3>'+contentRows.map(item=>'<article class="notice">'+(item.image_url?'<img src="'+esc(item.image_url)+'" alt="" loading="lazy" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:8px">':'')+'<b>'+esc(item.title)+'</b>'+(item.description?'<p>'+esc(item.description)+'</p>':'')+(item.link_url?'<p><a href="'+esc(item.link_url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.link_label||'संसाधन खोलें')+'</a></p>':'')+'</article>').join('')+'</section>':'<div class="panel empty">इस कार्यक्षेत्र के लिए No published content is currently available.</div>';
  const requestHtml='<section class="panel"><h3>मेरे आवेदन की स्थिति</h3>'+(requestRows.length?requestRows.map(item=>'<article class="notice"><b>संदर्भ #'+Number(item.id)+' — '+esc(item.subject)+'</b><br><small>प्रकार: '+esc(item.request_type)+' • Status: '+esc(item.status)+' • दिनांक: '+esc(item.created_at?new Date(item.created_at).toLocaleDateString('hi-IN'):'—')+'</small>'+(item.admin_note?'<p>एडमिन टिप्पणी: '+esc(item.admin_note)+'</p>':'')+'</article>').join(''):'<p class="empty">इस कार्यक्षेत्र में आपका कोई आवेदन रिकॉर्ड नहीं मिला।</p>')+'</section>';
- $('viewBody').innerHTML='<div class="panel"><div class="cardHead"><div class="icon">'+(focusAreaIcons[areaId]||'🧭')+'</div><div><h3>'+esc(area.name)+'</h3><small>SBPF सक्रिय कार्यक्षेत्र</small></div></div><p style="line-height:1.65;margin:12px 0">'+esc(area.description||'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।')+'</p>'+
+ $('viewBody').innerHTML='<div class="panel"><div class="cardHead"><div class="icon">'+(focusAreaIcons[areaId]||'🧭')+'</div><div><h3>'+esc(area.name)+'</h3><small>SBPF Active कार्यक्षेत्र</small></div></div><p style="line-height:1.65;margin:12px 0">'+esc(area.description||'इस कार्यक्षेत्र की जानकारी शीघ्र उपलब्ध होगी।')+'</p>'+
  '<div class="notice">'+(selected?'यह कार्यक्षेत्र आपकी प्रोफ़ाइल में चुना हुआ है।':'यदि आप इस क्षेत्र से औपचारिक रूप से जुड़ना चाहते हैं, तो अपनी प्रोफ़ाइल में इसे Select।')+'</div>'+
- (selected?'':'<button type="button" class="primary" onclick="openView(\'profile-edit\')">मेरी प्रोफ़ाइल में यह कार्यक्षेत्र Select</button>')+
+ (selected?'':'<button type="button" class="primary" onclick="openView(\'profile-edit\')">मेरी प्रोफ़ाइल में यह कार्यSelect Region</button>')+
  '</div>'+contentHtml+
  '<div class="panel"><form id="areaRequestForm" class="areaRequestForm"><fieldset><legend>इस कार्यक्षेत्र से आवेदन / सहायता अनुरोध</legend>'+
- '<label>अनुरोध का प्रकार *</label><select name="request_type" required><option value="member_request">सामान्य अनुरोध</option><option value="assistance">सहायता चाहिए</option><option value="volunteer">स्वयंसेवा से जुड़ना</option><option value="information">जानकारी / मार्गदर्शन</option><option value="issue">समस्या बतानी है</option></select>'+
- '<label>विषय *</label><input name="subject" required minlength="3" maxlength="160" placeholder="संक्षेप में विषय लिखें">'+
- '<label>विवरण *</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="अपनी आवश्यकता या आवेदन का विवरण लिखें"></textarea>'+
+ '<label>अनुरोध का प्रकार *</label><select name="request_type" required><option value="member_request">Normal अनुरोध</option><option value="assistance">सहायता चाहिए</option><option value="volunteer">स्वयंसेवा से जुड़ना</option><option value="information">जानकारी / मार्गदर्शन</option><option value="issue">समस्या बतानी है</option></select>'+
+ '<label>Subject *</label><input name="subject" required minlength="3" maxlength="160" placeholder="संक्षेप में विषय लिखें">'+
+ '<label>Description *</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="अपनी आवश्यकता या आवेदन का विवरण लिखें"></textarea>'+
  '<button id="submitAreaRequestBtn" class="primary" type="submit">Secure आवेदन भेजें</button><div id="areaRequestMsg" aria-live="polite"></div></fieldset></form>'+
- '<div class="notice">आवेदन Supabase में Secure रिकॉर्ड होगा। आगे की कार्रवाई/स्वीकृति संबंधित SBPF टीम की समीक्षा पर निर्भर है।</div></div>'+requestHtml;
+ '<div class="notice">आवेदन Supabase में Secure रिकॉर्ड होगा। आगे की Action/Approvedि संबंधित SBPF Team की समीक्षा पर निर्भर है।</div></div>'+requestHtml;
  $('areaRequestForm').addEventListener('submit',e=>submitDynamicWorkAreaRequest(e,area));
 }
-function workAreaView(k){const map={'work-education':'Education','work-health':'Healthcare','work-employment':'Employment and Skills','work-women':'Women’s Empowerment','work-child':'Child Development','work-public':'Public Service','work-samvad':'Grievance and Dialogue','work-civic':'कानूनी / Civic Assistance','work-environment':'पर्यावरण एवं सामाजिक सेवा','work-activities':'Work and Service Activities'};const area=map[k];$('viewBody').innerHTML='<div class="panel"><div class="notice"><b>'+esc(area)+'</b><br><small>इस कार्य-क्षेत्र की Member Servicesएँ और आवेदन यहाँ अलग tab में उपलब्ध होंगे।</small></div><div class="items"><button onclick="workRequest('+JSON.stringify(area)+')">➕ नया आवेदन भेजें</button><button onclick="showActivitiesNotice()">📋 मेरी गतिविधियाँ</button></div></div>'}
+function workAreaView(k){const map={'work-education':'Education','work-health':'Healthcare','work-employment':'Employment and Skills','work-women':'Women’s Empowerment','work-child':'Child Development','work-public':'Public Service','work-samvad':'Grievance and Dialogue','work-civic':'कानूनी / Civic Assistance','work-environment':'Environment एवं Community Service','work-activities':'Work and Service Activities'};const area=map[k];$('viewBody').innerHTML='<div class="panel"><div class="notice"><b>'+esc(area)+'</b><br><small>इस कार्य-क्षेत्र की Member Servicesएँ और आवेदन यहाँ अलग tab में उपलब्ध होंगे।</small></div><div class="items"><button onclick="workRequest('+JSON.stringify(area)+')">➕ नया आवेदन भेजें</button><button onclick="showActivitiesNotice()">📋 मेरी गतिविधियाँ</button></div></div>'}
 function showActivitiesNotice(){alert('इस कार्य-क्षेत्र की गतिविधि/इतिहास स्क्रीन अगले चरण में जोड़ी जाएगी।')}
 async function workRequest(area){const subject=prompt(area+' — विषय लिखें:');if(!subject)return;const description=prompt('अपनी आवश्यकता / विवरण लिखें:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('आवेदन सफलतापूर्वक भेज दिया गया।');}catch(e){alert('आवेदन नहीं भेजा जा सका: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('My Referred Members',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>My Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>My Network</b><div class="empty">Network tree data Secure backend से उपलब्ध है। कुल records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
 async function updatesView(){const [news,videos]=await Promise.all([api('/rest/v1/news?published=eq.true&select=title,content,created_at&order=created_at.desc&limit=10'),api('/rest/v1/videos?published=eq.true&select=title,video_url,description,created_at&order=created_at.desc&limit=10')]);let h='';(news||[]).forEach(x=>h+='<div class="panel"><b>'+esc(x.title)+'</b><p style="font-size:13px">'+esc(x.content)+'</p></div>');(videos||[]).forEach(x=>h+='<div class="panel"><b>🎥 '+esc(x.title)+'</b><p style="font-size:12px">'+esc(x.description)+'</p><a target="_blank" href="'+esc(x.video_url)+'">वीडियो देखें</a></div>');$('viewBody').innerHTML=h||'<div class="panel empty">अभी कोई update उपलब्ध नहीं है।</div>'}
