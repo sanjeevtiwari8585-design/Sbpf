@@ -674,7 +674,7 @@ async function submitSamvadMemberComplaint(event){
    p_source:'member_panel',p_pincode:pin
   });
   const item=Array.isArray(result)?result[0]:result;
-  msg.innerHTML='<div class="notice success"><b>Grievance submitted.</b><br>Grievance Number: <b>'+esc(item?.complaint_no||'दर्ज')+'</b><br>Status: '+esc(item?.assigned_officer?'Forwarded to Officer':'Submitted; Officer Assignment Pending')+'</div>';
+  msg.innerHTML='<div class="notice success"><b>Grievance submitted.</b><br>Grievance Number: <b>'+esc(item?.complaint_no||'Recorded')+'</b><br>Status: '+esc(item?.assigned_officer?'Forwarded to Officer':'Submitted; Officer Assignment Pending')+'</div>';
   form.reset();if(form.elements.citizen_name)form.elements.citizen_name.value=profile?.full_name||'';
   if(form.elements.citizen_mobile)form.elements.citizen_mobile.value=profile?.mobile||'';
   if(form.elements.citizen_email)form.elements.citizen_email.value=profile?.email||'';
@@ -721,7 +721,7 @@ async function submitCampaignRequest(event,campaign){
  try{
   const requestType=campaign.slug==='swarnim-sipahi'?'volunteer':'member_request';
   const id=await rpc('submit_work_area_request',{p_work_area:campaign.name,p_request_type:requestType,p_subject:val('subject'),p_description:val('description'),p_state:val('state')||null,p_district:val('district')||null});
-  msg.innerHTML='<div class="notice success"><b>Request submitted.</b><br>Reference Number: '+esc(id||'दर्ज')+'</div>';
+  msg.innerHTML='<div class="notice success"><b>Request submitted.</b><br>Reference Number: '+esc(id||'Recorded')+'</div>';
   form.reset();if(form.elements.state)form.elements.state.value=profile?.state||'Uttar Pradesh';if(form.elements.district)form.elements.district.value=profile?.district||'';
   await loadCampaignRequestHistory(campaign);
  }catch(error){msg.innerHTML='<div class="notice error">Request submission failed: '+esc(error.message)+'</div>'}
@@ -743,8 +743,8 @@ async function loadFocusAreas(){
  try{
   const rows=await api('/rest/v1/focus_areas?is_active=eq.true&select=id,name,slug,description&order=id.asc');
   activeFocusAreas=Array.isArray(rows)?rows:[];
-  if(!activeFocusAreas.length){message.textContent='वर्तमान में कोई Active कार्यक्षेत्र उपलब्ध नहीं है।';grid.innerHTML='';return}
-  message.textContent='कुल Active कार्यक्षेत्र: '+activeFocusAreas.length+' • Open a work area to view details or submit an application.';
+  if(!activeFocusAreas.length){message.textContent='No active work areas are currently available.';grid.innerHTML='';return}
+  message.textContent='Active work areas: '+activeFocusAreas.length+' • Open a work area to view details or submit an application.';
   grid.innerHTML=activeFocusAreas.map(area=>'<article class="focusAreaCard"><div class="focusIcon">'+(focusAreaIcons[Number(area.id)]||'🧭')+'</div><h4>'+esc(area.name)+'</h4><p>'+esc(area.description||'Information for this work area will be available soon.')+'</p><button type="button" onclick="openView(\'area-'+Number(area.id)+'\')">Details / Apply →</button></article>').join('');
  }catch(error){
   message.innerHTML='Could not load work area list: '+esc(error.message)+'<br><small>Existing cards are still available; please try again later.</small>';
@@ -776,7 +776,7 @@ async function dynamicWorkAreaView(key){
  (selected?'':'<button type="button" class="primary" onclick="openView(\'profile-edit\')">Select This Work Area in My Profile</button>')+
  '</div>'+contentHtml+
  '<div class="panel"><form id="areaRequestForm" class="areaRequestForm"><fieldset><legend>Application / Assistance Request for This Work Area</legend>'+
- '<label>अनुरोध का प्रकार *</label><select name="request_type" required><option value="member_request">General Request</option><option value="assistance">Assistance Needed</option><option value="volunteer">Volunteer</option><option value="information">Information / Guidance</option><option value="issue">Report an Issue</option></select>'+
+ '<label>Request Type *</label><select name="request_type" required><option value="member_request">General Request</option><option value="assistance">Assistance Needed</option><option value="volunteer">Volunteer</option><option value="information">Information / Guidance</option><option value="issue">Report an Issue</option></select>'+
  '<label>Subject *</label><input name="subject" required minlength="3" maxlength="160" placeholder="Enter a brief subject">'+
  '<label>Description *</label><textarea name="description" required minlength="10" maxlength="2500" placeholder="Describe your requirement or application"></textarea>'+
  '<button id="submitAreaRequestBtn" class="primary" type="submit">Submit Request Securely</button><div id="areaRequestMsg" aria-live="polite"></div></fieldset></form>'+
