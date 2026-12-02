@@ -306,14 +306,14 @@ footer {display:none!important}
 </div>
 <div class="section-title"><h2>Activities</h2></div>
  <div id="rewardCategoriesMemberGrid" class="grid reward-categories-grid"><div class="card">Loading…</div></div>
-<div class="section-title"><h2>🎡 SBPF Spin & Win</h2><span class="tag">हर 3 घंटे में 1 मौका · 24 घंटे में अधिकतम 8</span></div>
+<div class="section-title"><h2>🎡 SBPF Spin & Win</h2><span class="tag">1 free spin every 24 hours</span></div>
 <div class="panel" id="memberSpinPanel">
- <p class="spin-info">एक ही SBPF Spin Wheel में 12 अलग-अलग Coin इनाम हैं। हर खंड में एक इनाम है। इनाम मिलने की संभावना नीचे स्पष्ट दी गई है।</p>
+ <p class="spin-info">Each member receives one free spin every 24 hours. Each of the four prizes has an equal 25% chance. Spinning never deducts Coins or money.</p>
  <div class="spin-wheel-grid single-spin-wheel-grid">
-  <article class="spin-wheel-card single-spin-wheel-card"><div class="spin-wheel-heading"><b>🎡 SBPF Spin & Win</b><span>12 Coin खंड</span></div><div class="spin-wheel-wrap" id="memberSpinWrap1"><button class="spin-zoom-close" data-spin-close="1" type="button" aria-label="Disable">×</button><div class="spin-pointer"></div><div id="memberSpinWheel1" class="spin-wheel twelve wheel-theme-1"></div></div><button class="spin-action" type="button" data-spin-wheel="1">🎡 Spin करें</button><div class="spin-result" id="memberSpinResult1" aria-live="polite">Spin के लिए तैयार</div><div class="spin-prize-odds" id="memberSpinPrizeOdds"></div></article>
+  <article class="spin-wheel-card single-spin-wheel-card"><div class="spin-wheel-heading"><b>🎡 SBPF Spin & Win</b><span>4 equal prize sections</span></div><div class="spin-wheel-wrap" id="memberSpinWrap1"><button class="spin-zoom-close" data-spin-close="1" type="button" aria-label="Close enlarged wheel">×</button><div class="spin-pointer"></div><div id="memberSpinWheel1" class="spin-wheel four wheel-theme-1"></div></div><button class="spin-action" type="button" data-spin-wheel="1">🎡 Spin Now</button><div class="spin-result" id="memberSpinResult1" aria-live="polite">Ready to spin</div><div class="spin-prize-odds" id="memberSpinPrizeOdds"></div></article>
  </div>
- <div class="spin-timer-panel"><b>⏳ अगला Spin कब मिलेगा?</b><strong id="memberSpinCountdown">Member Verification के बाद समय दिखेगा</strong><span id="memberSpinCountLeft">आज के बाकी मौके: 8 / 8</span></div>
- <p class="spin-info" id="memberSpinStatus">हर सदस्य को 24 घंटे में अधिकतम 8 Spin मिलेंगे। सभी तीन Wheels के Spin एक ही सीमा में गिने जाएँगे।</p>
+ <div class="spin-timer-panel"><b>⏳ Next free spin</b><strong id="memberSpinCountdown">Complete member verification to check availability</strong><span id="memberSpinCountLeft">1 free spin per 24-hour period</span></div>
+ <p class="spin-info" id="memberSpinStatus">One free spin is available in each rolling 24-hour period. No Coins or money are deducted.</p>
 </div>
 <div class="section-title"><h2>Available Tasks Today</h2><span class="tag">Admin-approved</span></div>
 <div id="tasks" class="grid"><div class="card">Loading tasks…</div></div>
@@ -739,22 +739,22 @@ if(spinButton&&spinWheel){
   },4100);
  });
 }
-const spinPrizeList=[11,21,51,101,251,551,1100,2100,5100,11000,21000,51000];
-const spinPrizeOdds=[30,25,20,10,7,4,2,1,.5,.3,.15,.05];
+const spinPrizeList=[10,40,50,100];
+const spinPrizeOdds=[25,25,25,25];
 const spinButtons=[...document.querySelectorAll('[data-spin-wheel]')];
 const spinTimers={busy:false,rotation:{1:0},countdown:null};
 {
  const face=$('memberSpinWheel1'),wrap=$('memberSpinWrap1');
  if(face&&wrap){
-  const palette=['#8d1728','#e7c66f','#145a3b','#f3e5b8','#a92c3d','#d9ae45','#235f91','#9b3b16','#6d8c2e','#f2d68a','#542a70','#c65a36'];
+  const palette=['#8d1728','#e7c66f','#145a3b','#d9ae45'];
   let cursor=0;const stops=spinPrizeOdds.map(v=>{const start=cursor;cursor+=v*3.6;return start.toFixed(4)+'deg '+cursor.toFixed(4)+'deg';});
   face.style.background='conic-gradient('+spinPrizeOdds.map((v,i)=>palette[i]+' '+stops[i]).join(',')+')';
-  const labels=document.createElement('div');labels.className='spin-wheel-labels spin-wheel-labels-12';
+  const labels=document.createElement('div');labels.className='spin-wheel-labels spin-wheel-labels-4';
   let prizeAngle=0;spinPrizeList.forEach((prize,index)=>{const label=document.createElement('span');label.textContent=prize.toLocaleString('en-IN');const angle=prizeAngle+(spinPrizeOdds[index]*3.6/2);prizeAngle+=spinPrizeOdds[index]*3.6;label.style.transform='rotate('+angle+'deg) translateY(-'+(wrap.clientWidth*.355)+'px) rotate(-'+angle+'deg)';labels.appendChild(label)});
   face.appendChild(labels);
   const odds=$('memberSpinPrizeOdds');if(odds){odds.innerHTML=spinPrizeList.map((p,i)=>'<span><b>'+p.toLocaleString('en-IN')+'</b><small>'+spinPrizeOdds[i]+'%</small></span>').join('');}
   const open=()=>{if(spinTimers.busy)return;document.body.classList.add('spin-zoom-open');wrap.classList.add('zoomed');};
-  face.setAttribute('role','button');face.setAttribute('tabindex','0');face.setAttribute('aria-label','12 Coin खंड वाला Spin Wheel बड़ा करके देखें');
+  face.setAttribute('role','button');face.setAttribute('tabindex','0');face.setAttribute('aria-label','Enlarge the four-prize Spin Wheel');
   face.addEventListener('click',open);face.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  }
 }
@@ -791,7 +791,7 @@ spinButtons.forEach(button=>button.addEventListener('click',async()=>{
  if(!token||!user?.id){$('memberSpinStatus').textContent='पहले Member Verification पूरा करें।';return;}
  const wheelNo=1;
  spinTimers.busy=true;spinButtons.forEach(b=>b.disabled=true);
- $('memberSpinResult'+wheelNo).textContent='आपका Spin सुरक्षित रूप से दर्ज हो रहा है…';
+ $('memberSpinResult'+wheelNo).textContent='Recording your spin securely…';
  try{
   const result=await api('/rest/v1/rpc/sbpf_spin_wheel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_wheel_no:wheelNo})});
   const prize=Number(result?.prize_coins),idx=spinPrizeList.indexOf(prize);
@@ -802,16 +802,16 @@ spinButtons.forEach(button=>button.addEventListener('click',async()=>{
   const currentAngle=((spinTimers.rotation[wheelNo]%360)+360)%360;
   spinTimers.rotation[wheelNo]+=1800+((targetAngle-currentAngle+360)%360);
   face.style.transform='rotate('+spinTimers.rotation[wheelNo]+'deg)';
-  $('memberSpinResult'+wheelNo).textContent='व्हील घूम रहा है…';
+  $('memberSpinResult'+wheelNo).textContent='The wheel is spinning…';
   window.setTimeout(async()=>{
-   $('memberSpinResult'+wheelNo).textContent='🎉 बधाई! '+prize.toLocaleString('en-IN')+' SBPF Coin जीते।';
-   $('memberSpinStatus').textContent='इनाम आपके SBPF Wallet Ledger में दर्ज हुआ। अगला Spin 3 घंटे बाद।';
+   $('memberSpinResult'+wheelNo).textContent='🎉 Congratulations! You won '+prize.toLocaleString('en-IN')+' SBPF Coins.';
+   $('memberSpinStatus').textContent='Your prize has been recorded in your SBPF Wallet Ledger. Your next free spin is available after 24 hours.';
    spinTimers.busy=false;await Promise.all([loadWallet(),refreshSpinStatus()]);
   },4200);
  }catch(e){
   spinTimers.busy=false;
   const msg=e.message||'Spin अभी Not available है।';
-  $('memberSpinResult'+wheelNo).textContent=msg.includes('SPIN_COOLDOWN_ACTIVE')?'अगला Spin 3 घंटे बाद मिलेगा।':msg.includes('DAILY_SPIN_LIMIT_REACHED')?'24 घंटे के 8 Spin पूरे हो चुके हैं।':msg.includes('REWARDS_NOT_LAUNCHED')?'Rewards Zone अभी Admin द्वारा लॉन्च नहीं किया गया है।':msg.includes('LOGIN_REQUIRED')?'पहले Member Verification पूरा करें।':msg.includes('VERIFIED_ACTIVE_MEMBER_REQUIRED')?'Active और Verified सदस्य ही Spin कर सकते हैं।':msg.includes('ANNUAL_VERIFICATION_REQUIRED')?'इस वर्ष का Member Verification आवश्यक है।':msg.includes('REWARDS_ZONE_ACCESS_REQUIRED')?'आपके सदस्य ID for Rewards Zone अनुमति Active नहीं है।':msg;
+  $('memberSpinResult'+wheelNo).textContent=msg.includes('SPIN_COOLDOWN_ACTIVE')?'Your next free spin is available after 24 hours.':msg.includes('DAILY_SPIN_LIMIT_REACHED')?'You have already used your free spin in the last 24 hours.':msg.includes('REWARDS_NOT_LAUNCHED')?'The Rewards Zone has not yet been launched by the administrator.':msg.includes('LOGIN_REQUIRED')?'Please complete member verification first.':msg.includes('VERIFIED_ACTIVE_MEMBER_REQUIRED')?'Only active and verified members can spin.':msg.includes('ANNUAL_VERIFICATION_REQUIRED')?'Annual member verification is required.':msg.includes('REWARDS_ZONE_ACCESS_REQUIRED')?'Your Member ID does not currently have Rewards Zone access.':msg;
   await refreshSpinStatus().catch(()=>{});
  }
 }));
