@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#781626">
+<title>SBPF Rewards • Telegram</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:light;--wine:#781626;--gold:#d7b34b;--ink:#28232a;--muted:#6d6268}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(150deg,#fff8e8,#fff 55%,#f7eeee);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;display:grid;place-items:center;padding:20px}
+main{width:min(100%,460px)}.card{background:#fff;border:1px solid #eadfc9;border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 14px 45px #32101a12}
+.logo{width:76px;height:76px;object-fit:contain;margin:0 auto 12px}h1{font-size:27px;line-height:1.2;color:var(--wine);margin:0} .sub{color:var(--muted);margin:10px 0 20px}
+.coins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}.tile{background:#fff9ed;border:1px solid #f0dfb5;border-radius:13px;padding:12px 5px}.tile b{display:block;color:var(--wine);font-size:18px}.tile small{color:var(--muted);font-size:11px}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:var(--wine);color:#fff;font:inherit;font-weight:800;cursor:pointer}.note{font-size:12px;color:var(--muted);margin:14px 0 0}.status{font-size:12px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<main><section class="card">
+<img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF logo" onerror="this.style.display='none'">
+<h1>SBPF Rewards Hub</h1>
+<p class="sub">स्वर्णिम भारत परिवार फाउंडेशन के Rewards Zone में आपका स्वागत है। अपने सत्यापित SBPF सदस्य खाते से सुरक्षित प्रवेश करें।</p>
+<div class="coins">
+<div class="tile"><b>Watch & Earn</b><small>वीडियो गतिविधियाँ</small></div>
+<div class="tile"><b>Spin Wheel</b><small>दैनिक मुफ्त स्पिन</small></div>
+<div class="tile"><b>My Wallet</b><small>मौजूदा Coin बैलेंस</small></div>
+</div>
+<button id="openRewards" type="button">मौजूदा Rewards Zone खोलें</button>
+<p class="note">आपका Wallet और Coin Ledger मौजूदा SBPF सिस्टम में ही रहेंगे। यह पेज कोई नया Coin या Wallet नहीं बनाता।</p>
+<div class="status" id="status">Telegram Mini App तैयार है।</div>
+</section></main>
+<script>
+(function(){
+ const tg=window.Telegram?.WebApp;
+ if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#781626');tg.setBackgroundColor('#fff8e8')}catch{}}
+ const status=document.getElementById('status');
+ if(tg?.initDataUnsafe?.user?.first_name){status.textContent='नमस्ते, '+tg.initDataUnsafe.user.first_name+' • सुरक्षित सदस्य लॉगिन आवश्यक है।'}
+ document.getElementById('openRewards').addEventListener('click',function(){
+   // Use the existing SBPF Member ID/password flow; Telegram identity is not treated as verified here.
+   const target=new URL('../rewards-login.html?source=telegram',window.location.href);
+   window.location.assign(target.href);
+ });
+})();
+</script>
+</body></html>
