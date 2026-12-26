@@ -124,6 +124,11 @@ Deno.serve(async (req: Request) => {
       if (walletError && walletError.code !== "23505") throw walletError;
     }
 
+    const { error: walletError } = await admin.from("sbpf_reward_wallets").upsert(
+      { member_profile_id: userId, wallet_status: "active" }, { onConflict: "member_profile_id", ignoreDuplicates: true },
+    );
+    if (walletError) throw walletError;
+
     const { data: userData, error: userError } = await admin.auth.admin.getUserById(userId);
     if (userError || !userData.user?.email) throw userError ?? new Error("Guest auth account unavailable");
     const { data: magic, error: magicError } = await admin.auth.admin.generateLink({ type: "magiclink", email: userData.user.email });
