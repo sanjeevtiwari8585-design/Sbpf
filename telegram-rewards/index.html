@@ -100,12 +100,18 @@ button:active{transform:translateY(1px)}
 </div>
 <div id="loginPanel"><div class="login-card"><h2>SBPF Rewards Account</h2><p>Create your guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
  const PROJECT_URL="https://dxowhzghrdghfzoggorx.supabase.co";
  const ANON_KEY="sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo";
- const tg=window.Telegram?.WebApp;
- const supa=window.supabase?.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
  const $=id=>document.getElementById(id);
+ const showBootError=msg=>{const e=$("bootError");if(e){e.style.display="block";e.textContent=msg;}};
+ const deadline=Date.now()+10000;
+ while(!window.supabase?.createClient && Date.now()<deadline) await new Promise(r=>setTimeout(r,150));
+ if(!window.supabase?.createClient){showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");return;}
+ const tg=window.Telegram?.WebApp;
+ let supa;
+ try{supa=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
+ catch(err){showBootError("Wallet service could not initialize. Please reopen the Mini App.");return;}
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#781626");tg.setBackgroundColor("#f7f4f3")}catch{}}
  const tgUser=tg?.initDataUnsafe?.user;
  if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
