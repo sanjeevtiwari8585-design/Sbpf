@@ -19,7 +19,7 @@ const hex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, "0")).
 const fromHex = (s: string) => new Uint8Array((s.match(/.{2}/g) ?? []).map(x => parseInt(x, 16)));
 
 async function hmac(key: Uint8Array, value: string) {
-  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const k = await crypto.subtle.importKey("raw", new Uint8Array(key).buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(value)));
 }
 async function verifyTelegram(initData: string) {
