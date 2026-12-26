@@ -136,11 +136,12 @@ button:active{transform:translateY(1px)}
    const {data:{session}}=await supa.auth.getSession();
    if(!session){$("balance").textContent="—";$("walletNote").textContent="Sign in to load your wallet";$("walletStatus").textContent="Not linked";$("logout").classList.add("hidden");return;}
    $("walletStatus").textContent="Loading…";$("memberStatus").textContent="Checking secure member session";
-   const [{data:wallet,error:walletError},{data:categories,error:categoryError},{data:ledger,error:ledgerError}]=await Promise.all([
-     supa.rpc("sbpf_wallet_balance"),
-     supa.from("sbpf_reward_categories").select("slug,title,is_enabled,action_label,destination_url").order("display_order"),
-     supa.from("sbpf_reward_wallet_ledger").select("entry_type,points_delta,description,created_at").order("created_at",{ascending:false}).limit(8)
+   const [{data:wallet,error:walletError},{data:categories,error:categoryError}]=await Promise.all([
+     supa.rpc("sbpf_telegram_guest_wallet_snapshot"),
+     supa.from("sbpf_reward_categories").select("slug,title,is_enabled,action_label,destination_url").order("display_order")
    ]);
+   const ledger=wallet?.ledger||[];
+   const ledgerError=walletError;
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
    $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
