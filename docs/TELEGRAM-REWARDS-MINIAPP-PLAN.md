@@ -32,6 +32,11 @@ Expose the existing SBPF Rewards Zone inside Telegram as a Telegram Mini App. Th
 6. The Mini App receives a short-lived app session or narrowly scoped access token. It never receives the service-role key.
 7. The gateway reads wallet balance/history and invokes existing task, spin, and watch RPCs on behalf of the linked user. All rewards remain in the original SBPF wallet and ledger.
 
+## First-release approach
+- Open the existing `rewards.html` page as the Telegram Mini App rather than cloning the Rewards Zone or creating a second wallet UI.
+- The Rewards page now includes the Telegram Web Apps SDK and calls `ready()` / `expand()` when opened inside Telegram. It remains a normal web page outside Telegram.
+- Existing Supabase member authentication remains the identity source. Telegram `initData` is not treated as a member login token. A separate account-linking feature is optional and must use a verified, short-lived challenge if added later.
+
 ## UI scope
 - Overview: current coin balance and recent activity.
 - Earn & Play: existing published reward tasks.
@@ -43,7 +48,7 @@ Expose the existing SBPF Rewards Zone inside Telegram as a Telegram Mini App. Th
 
 ## Rule reconciliation blocker — Spin Wheel
 The user's previously approved rule is: prizes 10, 40, 50, and 100 Coins, each with 25% probability; one free spin per 24 hours; missed spins do not accumulate; no coin or money is deducted.
-The live row in `public.sbpf_spin_wheel_config` is currently `draft` and contains a different legacy configuration (prize groups 10/25/50, 100/200/500, 750/1000/2000, 5000/10000 with group probabilities 50%, 47%, 2.99%, 0.01%). Do not activate or silently overwrite this production row as part of the Telegram UI work. Before enabling Spin Wheel in Telegram, reconcile the database config and the existing `sbpf_spin_wheel` RPC in a sandbox/test project, then apply the approved rule through a reviewed migration and explicit production release approval.
+The live row in `public.sbpf_spin_wheel_config` is currently `draft` and contains a different legacy configuration (prize groups 10/25/50, 100/200/500, 750/1000/2000, 5000/10000 with group probabilities 50%, 47%, 2.99%, 0.01%). More importantly, the current `public.sbpf_spin_wheel(smallint)` RPC does not read that config: it hardcodes 12 legacy prize outcomes, allows up to 8 spins in 24 hours, and enforces a 3-hour cooldown. This conflicts with the approved four prizes and one free spin every 24 hours. Do not expose or activate Spin Wheel in Telegram until both the config and RPC are reconciled and tested in a sandbox, then applied through a reviewed migration and explicit production release approval.
 
 ## Current audit findings
 - The rewards schema and server-side reward RPCs exist.
@@ -64,4 +69,4 @@ The live row in `public.sbpf_spin_wheel_config` is currently `draft` and contain
 9. Review and merge to production only after explicit release approval.
 
 ## Current status
-Planning branch created. No production database changes, reward writes, live bot settings, or deployments have been made.
+Planning branch created and Rewards page Telegram SDK shell added. No production database changes, reward writes, live bot settings, or deployments have been made.
