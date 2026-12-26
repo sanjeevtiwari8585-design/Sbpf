@@ -95,7 +95,7 @@ button:active{transform:translateY(1px)}
 @keyframes orbit-spin{to{transform:rotate(336deg)}}
 @keyframes globe-shine{50%{transform:translateX(100%)}100%{transform:translateX(100%)}}
 @keyframes loader-progress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
-@media(prefers-reduced-motion:reduce){#globalLoader *,#globalLoader *:before,#globalLoader *:after{animation:none!important}}
+/* Keep the requested loader animation active on Telegram WebViews. */
 
 /* 3D world network: golden data waves and luminous global connections */
 #globalLoader .globe-scene{width:min(84vw,330px);height:min(84vw,330px);transform-style:preserve-3d}
@@ -118,7 +118,7 @@ button:active{transform:translateY(1px)}
 @keyframes sparks-orbit{to{transform:rotate(360deg)}}
 @keyframes spark-pulse{to{opacity:.25;filter:blur(1px)}}
 @media(max-width:380px){#globalLoader .network-sparks i{--r:112px}}
-@media(prefers-reduced-motion:reduce){#globalLoader .routes path,#globalLoader .wave-lines,#globalLoader .nodes circle,#globalLoader .globe-halo,#globalLoader .network-sparks,#globalLoader .network-sparks i{animation:none!important}}
+
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
@@ -134,7 +134,7 @@ button:active{transform:translateY(1px)}
 <g class="routes" fill="none" stroke="#ffe29a" stroke-width="1.15" filter="url(#goldGlow)">
 <path d="M36 57 Q79 4 123 53"/><path d="M36 57 Q88 98 130 108"/><path d="M123 53 Q151 77 130 108"/><path d="M123 53 Q176 76 168 148"/><path d="M130 108 Q95 151 66 128"/><path d="M66 128 Q111 181 168 148"/><path d="M36 57 Q22 104 66 128"/><path d="M123 53 Q99 83 66 128"/><path d="M130 108 Q153 119 168 148"/><path d="M36 57 Q99 42 168 148"/></g>
 <g class="nodes" fill="#fff8d9" stroke="#f4bd55" stroke-width="1.5" filter="url(#goldGlow)"><circle cx="36" cy="57" r="3.5"/><circle cx="123" cy="53" r="4"/><circle cx="130" cy="108" r="3.8"/><circle cx="66" cy="128" r="3.5"/><circle cx="168" cy="148" r="3.6"/><circle cx="94" cy="87" r="2.5"/><circle cx="151" cy="75" r="2.5"/><circle cx="83" cy="151" r="2.2"/></g>
-<g class="wave-lines" fill="none" stroke="#f7c85f" stroke-width="1.1" opacity=".9"><path d="M8 90 Q53 20 100 88 T192 90"/><path d="M8 108 Q53 38 100 106 T192 108"/><path d="M8 126 Q53 56 100 124 T192 126"/></g></svg><div class="globe-halo"></div></div><div class="network-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="network-label">SBPF • Global Network</div><div class="loader-title">Connecting the World</div><div class="loader-sub">Preparing your secure rewards experience…</div><div class="loader-track"></div></div></div>
+<g class="wave-lines" fill="none" stroke="#f7c85f" stroke-width="1.1" opacity=".9"><path d="M8 90 Q53 20 100 88 T192 90"/><path d="M8 108 Q53 38 100 106 T192 108"/><path d="M8 126 Q53 56 100 124 T192 126"/></g></svg><div class="globe-halo"></div></div><div class="network-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="network-label">SBPF • Global Network</div><div class="loader-title">Connecting the World</div><div class="loader-sub">Preparing your secure rewards experience…</div><div class="loader-track"></div><div id="loaderNotice" role="status" style="display:none;margin:16px auto 0;max-width:300px;color:#ffe6a0;font-size:12px;line-height:1.5"></div></div></div>
 <div id="bootError" role="status" style="display:none;margin:12px;padding:12px;border:1px solid #e6c8ce;border-radius:12px;background:#fff;color:#781626;font:14px/1.5 system-ui">The app could not finish loading. Check your connection, then close and reopen this Mini App.</div><div class="app">
 <header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">TELEGRAM MINI APP</span></header>
 <section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
@@ -162,7 +162,7 @@ button:active{transform:translateY(1px)}
 <div id="loginPanel"><div class="login-card"><h2>SBPF Rewards Account</h2><p>Create your guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
 <script>
 /* Telegram WebView failsafe: never leave a blank screen if a remote SDK or startup event stalls. */
-(function(){var started=false;document.addEventListener("DOMContentLoaded",function(){started=true;});setTimeout(function(){var loader=document.getElementById("globalLoader");if(loader&&!loader.classList.contains("is-hidden")){loader.classList.add("is-hidden");var e=document.getElementById("bootError");if(e){e.style.display="block";e.textContent="The app is taking longer than expected to start. Close this Mini App and reopen it. If the problem continues, check your Telegram connection.";} }},12000);})();
+(function(){setTimeout(function(){var n=document.getElementById("loaderNotice");if(n){n.style.display="block";n.textContent="Still connecting securely… Please keep this screen open. If this continues, close and reopen the Mini App.";}},12000);})();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
@@ -170,7 +170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  const ANON_KEY="sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo";
  const $=id=>document.getElementById(id);
  const hideLoader=()=> $("globalLoader")?.classList.add("is-hidden");
- const showBootError=msg=>{const e=$("bootError");if(e){e.style.display="block";e.textContent=msg;}hideLoader();};
+ const showBootError=msg=>{const e=$("loaderNotice");if(e){e.style.display="block";e.textContent=msg+" The animated globe will remain visible while you retry.";}const b=$("bootError");if(b){b.style.display="block";b.textContent=msg;}};
  const deadline=Date.now()+10000;
  while(!window.supabase?.createClient && Date.now()<deadline) await new Promise(r=>setTimeout(r,150));
  if(!window.supabase?.createClient){showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");return;}
