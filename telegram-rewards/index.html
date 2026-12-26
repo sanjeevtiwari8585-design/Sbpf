@@ -96,6 +96,22 @@ button:active{transform:translateY(1px)}
 @keyframes globe-shine{50%{transform:translateX(100%)}100%{transform:translateX(100%)}}
 @keyframes loader-progress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 /* Keep the requested loader animation active on Telegram WebViews. */
+/* Telegram Android WebView-safe loader fallback */
+#globalLoader{background:#1b0910!important;min-height:100vh;min-height:100dvh}
+#globalLoader .loader-inner{position:relative;z-index:2;display:block!important;visibility:visible!important;opacity:1!important}
+#globalLoader .globe-scene{display:block!important;position:relative!important;margin:0 auto 26px!important;width:min(84vw,320px)!important;height:min(84vw,320px)!important;perspective:none!important}
+#globalLoader .globe{position:absolute!important;left:12%!important;top:12%!important;width:76%!important;height:76%!important;display:block!important;border-radius:50%!important;overflow:hidden!important;background:radial-gradient(circle at 32% 27%,#fff0b5 0%,#d6a449 13%,#713044 48%,#160d22 82%)!important;box-shadow:0 0 24px #f5c75d,0 0 65px #d6a44999!important;animation:sbpf-safe-spin 12s linear infinite!important}
+#globalLoader .continent{display:block!important;visibility:visible!important;opacity:1!important;position:absolute!important;inset:9%!important;width:82%!important;height:82%!important;animation:sbpf-safe-pulse 3s ease-in-out infinite alternate!important}
+#globalLoader .orbit,#globalLoader .orbit.two{display:block!important;visibility:visible!important;opacity:1!important;animation:sbpf-safe-orbit 8s linear infinite!important}
+#globalLoader .network-sparks{display:block!important;visibility:visible!important;opacity:1!important;animation:sbpf-safe-orbit 14s linear infinite!important}
+#globalLoader .network-label,#globalLoader .loader-title,#globalLoader .loader-sub,#globalLoader .loader-track{display:block!important;visibility:visible!important;opacity:1!important;color:#ffe6a0!important}
+#globalLoader .loader-title{font-size:22px!important;color:#fff!important}
+#globalLoader .loader-track{height:4px!important;background:#ffffff33!important}
+#globalLoader .loader-track:after{display:block!important;content:" "!important}
+@keyframes sbpf-safe-spin{to{transform:rotate(360deg)}}
+@keyframes sbpf-safe-pulse{from{opacity:.65}to{opacity:1}}
+@keyframes sbpf-safe-orbit{to{transform:rotate(360deg)}}
+
 
 /* 3D world network: golden data waves and luminous global connections */
 #globalLoader .globe-scene{width:min(84vw,330px);height:min(84vw,330px);transform-style:preserve-3d}
