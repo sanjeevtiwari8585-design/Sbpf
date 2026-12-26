@@ -96,9 +96,45 @@ button:active{transform:translateY(1px)}
 @keyframes globe-shine{50%{transform:translateX(100%)}100%{transform:translateX(100%)}}
 @keyframes loader-progress{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}
 @media(prefers-reduced-motion:reduce){#globalLoader *,#globalLoader *:before,#globalLoader *:after{animation:none!important}}
+
+/* 3D world network: golden data waves and luminous global connections */
+#globalLoader .globe-scene{width:min(84vw,330px);height:min(84vw,330px);transform-style:preserve-3d}
+#globalLoader .globe{width:76%;height:76%;border:1px solid #f5d58a88;box-shadow:inset -26px -16px 42px #07040d, inset 10px 9px 24px #fff0a966,0 0 36px #e5b64d88,0 0 100px #d18d3d55,0 0 150px #9d2a4c33}
+#globalLoader .continent{z-index:2;overflow:visible;filter:drop-shadow(0 0 8px #f5c75d99)}
+#globalLoader .routes path{stroke-dasharray:5 5;animation:route-flow 2.4s linear infinite}
+#globalLoader .routes path:nth-child(2n){animation-delay:-1.2s;animation-duration:3.2s}
+#globalLoader .wave-lines{transform-origin:center;animation:wave-pulse 3.8s ease-in-out infinite}
+#globalLoader .wave-lines path{stroke-dasharray:9 7;animation:route-flow 3s linear infinite}
+#globalLoader .nodes circle{animation:node-pulse 1.7s ease-in-out infinite alternate}
+#globalLoader .nodes circle:nth-child(2n){animation-delay:.7s}
+#globalLoader .globe-halo{position:absolute;inset:-12%;border:1px solid #eac36b55;border-radius:50%;box-shadow:0 0 0 10px #eac36b0c,0 0 0 25px #eac36b09;pointer-events:none;animation:halo-breathe 4s ease-in-out infinite}
+#globalLoader .network-sparks{position:absolute;inset:-8%;pointer-events:none;transform-style:preserve-3d;animation:sparks-orbit 13s linear infinite}
+#globalLoader .network-sparks i{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff1b8;box-shadow:0 0 9px 3px #f2bd55;left:50%;top:50%;transform:rotate(var(--a)) translateX(var(--r));animation:spark-pulse 1.4s ease-in-out infinite alternate}
+#globalLoader .network-sparks i:nth-child(1){--a:0deg;--r:145px}#globalLoader .network-sparks i:nth-child(2){--a:30deg;--r:125px}#globalLoader .network-sparks i:nth-child(3){--a:60deg;--r:150px}#globalLoader .network-sparks i:nth-child(4){--a:90deg;--r:132px}#globalLoader .network-sparks i:nth-child(5){--a:120deg;--r:148px}#globalLoader .network-sparks i:nth-child(6){--a:150deg;--r:126px}#globalLoader .network-sparks i:nth-child(7){--a:180deg;--r:145px}#globalLoader .network-sparks i:nth-child(8){--a:210deg;--r:130px}#globalLoader .network-sparks i:nth-child(9){--a:240deg;--r:150px}#globalLoader .network-sparks i:nth-child(10){--a:270deg;--r:128px}#globalLoader .network-sparks i:nth-child(11){--a:300deg;--r:148px}#globalLoader .network-sparks i:nth-child(12){--a:330deg;--r:132px}
+@keyframes route-flow{to{stroke-dashoffset:-40}}
+@keyframes node-pulse{from{opacity:.45;transform:scale(.78)}to{opacity:1;transform:scale(1.22)}}
+@keyframes wave-pulse{0%,100%{opacity:.35;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes halo-breathe{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.06);opacity:1}}
+@keyframes sparks-orbit{to{transform:rotate(360deg)}}
+@keyframes spark-pulse{to{opacity:.25;filter:blur(1px)}}
+@media(max-width:380px){#globalLoader .network-sparks i{--r:112px}}
+@media(prefers-reduced-motion:reduce){#globalLoader .routes path,#globalLoader .wave-lines,#globalLoader .nodes circle,#globalLoader .globe-halo,#globalLoader .network-sparks,#globalLoader .network-sparks i{animation:none!important}}
 </style></head>
 <body>
-<div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true"><g fill="#d5b06a" stroke="#f8dfa0" stroke-width="1.1"><path d="M23 45 39 30 58 34 65 47 58 57 62 70 51 78 44 96 32 91 28 74 17 65Z"/><path d="M62 102 78 111 84 130 77 151 68 169 58 148 55 126Z"/><path d="M94 38 111 29 128 35 134 47 151 49 164 65 154 79 137 76 127 88 111 81 99 66 88 57Z"/><path d="M110 89 129 86 143 98 139 119 127 137 117 128 108 109Z"/><path d="M151 139 169 132 181 143 176 158 158 163 146 153Z"/></g><g fill="#fff0bd"><circle cx="43" cy="56" r="2.4"/><circle cx="68" cy="124" r="2"/><circle cx="122" cy="57" r="2.4"/><circle cx="133" cy="108" r="2"/><circle cx="163" cy="148" r="2"/></g><g stroke="#ffe5a0" stroke-width="1.35" opacity=".95" fill="none"><path d="M43 56 122 57 133 108 68 124 43 56M122 57 163 148M68 124 133 108M43 56Q84 13 122 57M68 124Q99 168 133 108M122 57Q167 78 163 148"/></g><g fill="#fff4c7" stroke="#f4c96a" stroke-width="1.2"><circle cx="43" cy="56" r="4"/><circle cx="122" cy="57" r="4"/><circle cx="133" cy="108" r="4"/><circle cx="68" cy="124" r="4"/><circle cx="163" cy="148" r="4"/><circle cx="91" cy="87" r="2.8"/></g></svg></div></div><div class="network-label">SBPF • Global Network</div><div class="loader-title">Connecting the World</div><div class="loader-sub">Preparing your secure rewards experience…</div><div class="loader-track"></div></div></div>
+<div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
+<defs><linearGradient id="landGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".5" stop-color="#d6a449"/><stop offset="1" stop-color="#8f5c2b"/></linearGradient><filter id="goldGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g fill="url(#landGold)" stroke="#ffe8a8" stroke-width=".8" opacity=".92">
+<path d="M18 43 31 27 49 24 60 32 74 31 82 42 76 55 66 61 63 76 50 82 45 98 34 94 28 78 17 67Z"/>
+<path d="M57 103 71 107 83 121 82 139 73 158 65 176 55 157 52 137 47 119Z"/>
+<path d="M88 38 102 27 119 29 132 37 147 39 164 52 177 68 167 82 151 78 141 88 127 82 117 92 104 80 94 66 83 57Z"/>
+<path d="M112 91 127 87 143 96 148 111 139 127 132 143 120 133 113 115 105 104Z"/>
+<path d="M151 139 165 130 180 137 185 151 174 164 158 160 148 150Z"/>
+<path d="M82 20 91 15 97 21 92 29Z"/>
+</g>
+<g class="routes" fill="none" stroke="#ffe29a" stroke-width="1.15" filter="url(#goldGlow)">
+<path d="M36 57 Q79 4 123 53"/><path d="M36 57 Q88 98 130 108"/><path d="M123 53 Q151 77 130 108"/><path d="M123 53 Q176 76 168 148"/><path d="M130 108 Q95 151 66 128"/><path d="M66 128 Q111 181 168 148"/><path d="M36 57 Q22 104 66 128"/><path d="M123 53 Q99 83 66 128"/><path d="M130 108 Q153 119 168 148"/><path d="M36 57 Q99 42 168 148"/></g>
+<g class="nodes" fill="#fff8d9" stroke="#f4bd55" stroke-width="1.5" filter="url(#goldGlow)"><circle cx="36" cy="57" r="3.5"/><circle cx="123" cy="53" r="4"/><circle cx="130" cy="108" r="3.8"/><circle cx="66" cy="128" r="3.5"/><circle cx="168" cy="148" r="3.6"/><circle cx="94" cy="87" r="2.5"/><circle cx="151" cy="75" r="2.5"/><circle cx="83" cy="151" r="2.2"/></g>
+<g class="wave-lines" fill="none" stroke="#f7c85f" stroke-width="1.1" opacity=".9"><path d="M8 90 Q53 20 100 88 T192 90"/><path d="M8 108 Q53 38 100 106 T192 108"/><path d="M8 126 Q53 56 100 124 T192 126"/></g></svg><div class="globe-halo"></div></div><div class="network-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="network-label">SBPF • Global Network</div><div class="loader-title">Connecting the World</div><div class="loader-sub">Preparing your secure rewards experience…</div><div class="loader-track"></div></div></div>
 <div id="bootError" role="status" style="display:none;margin:12px;padding:12px;border:1px solid #e6c8ce;border-radius:12px;background:#fff;color:#781626;font:14px/1.5 system-ui">The app could not finish loading. Check your connection, then close and reopen this Mini App.</div><div class="app">
 <header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">TELEGRAM MINI APP</span></header>
 <section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
