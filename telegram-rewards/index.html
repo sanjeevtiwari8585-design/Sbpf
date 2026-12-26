@@ -76,9 +76,9 @@ button:active{transform:translateY(1px)}
 <body>
 <div class="app">
 <header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">TELEGRAM MINI APP</span></header>
-<section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Earn, participate and explore all reward programs through your existing SBPF member account.</p><div class="hero-actions"><button class="primary" id="connect">Connect SBPF Account</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
+<section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
 <div class="section-head"><h2>My Wallet</h2><small>Live SBPF account data</small></div>
-<section class="wallet"><div class="wallet-card"><span class="label">Available Coins</span><strong id="balance">—</strong><small id="walletNote">Sign in to load your wallet</small></div><div class="wallet-card"><span class="label">Wallet Status</span><strong id="walletStatus" style="font-size:15px">Not linked</strong><small id="memberStatus">Secure member login required</small></div></section>
+<section class="wallet"><div class="wallet-card"><span class="label">Available Coins</span><strong id="balance">—</strong><small id="walletNote">Register or sign in to view your wallet</small></div><div class="wallet-card"><span class="label">Wallet Status</span><strong id="walletStatus" style="font-size:15px">Not linked</strong><small id="memberStatus">Telegram guest account</small></div></section>
 <div class="section-head"><h2>All Reward Programs</h2><small>10 programs • live availability</small></div>
 <section class="grid" id="rewards">
 <button class="reward" data-reward="watch-earn"><span class="icon">🎬</span><strong>Earn &amp; Play</strong><small>Watch eligible SBPF videos.</small><span class="status">Checking availability</span></button>
@@ -95,10 +95,10 @@ button:active{transform:translateY(1px)}
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
 <div class="section-head"><h2>My Dashboard</h2><small>Member services</small></div>
 <section class="modules"><div class="module">🏆 Reward Activity</div><div class="module">👤 Member Profile</div><div class="module">🌱 Referral Dashboard</div><div class="module">🔔 Notifications</div><div class="module">💬 Help &amp; Support</div><div class="module">🧾 Coin History</div></section>
-<div class="notice"><strong>Account security:</strong> Telegram identity is verified by Telegram's signed Mini App data. SBPF Member ID and your existing 4-digit Member PIN are required to link your account. Coins and reward rules remain in the existing SBPF system.</div>
+<div class="notice"><strong>Account security:</strong> Telegram identity is verified by signed Mini App data. Mobile is unverified without OTP. SBPF Member ID + existing Member PIN will be required separately at redemption. Coins remain in the existing SBPF wallet and ledger.</div>
 <footer class="footer">SBPF Rewards • Secure member experience</footer>
 </div>
-<div id="loginPanel"><div class="login-card"><h2>Link your SBPF account</h2><p>Verify your existing membership with your Member ID and 4-digit Member PIN. Your Telegram account will be securely linked.</p><form id="loginForm"><label for="memberId">SBPF Member ID</label><input id="memberId" maxlength="80" autocomplete="username" autocapitalize="characters" placeholder="Enter your Member ID" required><label for="pin">4-digit Member PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter Member PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Verify &amp; Link</button></div></form></div></div>
+<div id="loginPanel"><div class="login-card"><h2>SBPF Rewards Account</h2><p>Create your guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" maxlength="16" autocomplete="tel" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter Member PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Verify &amp; Link</button></div></form></div></div>
 <script>
 (() => {
  const PROJECT_URL="https://dxowhzghrdghfzoggorx.supabase.co";
@@ -119,14 +119,14 @@ button:active{transform:translateY(1px)}
    try{
      if(!supa)throw new Error("Secure login service is unavailable. Reload the Mini App.");
      if(!tg?.initData)throw new Error("Open this page inside Telegram.");
-     const member_id=$("memberId").value.trim().toUpperCase(),pin=$("pin").value;
-     if(!/^[A-Z0-9-]{3,80}$/.test(member_id)||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid Member ID and 4-digit Member PIN.");
-     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,member_id,pin})});
+     const mobile=$("memberId").value.trim(),pin=$("pin").value;
+     if(!/^\\+?[0-9]{10,15}$/.test(mobile.replace(/[\\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
+     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
-     $("pin").value="";panel.classList.remove("show");$("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram + SBPF member verified";$("logout").classList.remove("hidden");
+     $("pin").value="";panel.classList.remove("show");$("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
      await loadDashboard();
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
    finally{submit.disabled=false;submit.textContent="Verify & Link";}
@@ -143,7 +143,7 @@ button:active{transform:translateY(1px)}
    ]);
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
-   $("memberStatus").textContent=walletError?"Member session needs attention":"Verified SBPF member";
+   $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
    $("logout").classList.remove("hidden");
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
    document.querySelectorAll("[data-reward]").forEach(card=>{
