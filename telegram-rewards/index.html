@@ -120,7 +120,7 @@ button:active{transform:translateY(1px)}
      if(!supa)throw new Error("Secure login service is unavailable. Reload the Mini App.");
      if(!tg?.initData)throw new Error("Open this page inside Telegram.");
      const mobile=$("memberId").value.trim(),pin=$("pin").value;
-     if(!/^\\+?[0-9]{10,15}$/.test(mobile.replace(/[\\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
+     if(!/^\+?[0-9]{10,15}$/.test(mobile.replace(/[\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
      const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
