@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#781626"><title>SBPF Rewards | Telegram</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://telegram.org/js/telegram-web-app.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--wine:#781626;--wine2:#4e101d;--gold:#d7b34b;--ink:#211d22;--muted:#746b70;--line:#eee4e5;--paper:#fff;--soft:#fff8ed;--bg:#f7f4f3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.app{width:min(100%,760px);margin:auto;padding:16px 15px 34px}
@@ -74,7 +74,7 @@ button:active{transform:translateY(1px)}
 
 </style></head>
 <body>
-<div class="app">
+<div id="bootError" role="status" style="display:none;margin:12px;padding:12px;border:1px solid #e6c8ce;border-radius:12px;background:#fff;color:#781626;font:14px/1.5 system-ui">The app could not finish loading. Check your connection, then close and reopen this Mini App.</div><div class="app">
 <header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">TELEGRAM MINI APP</span></header>
 <section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
 <div class="section-head"><h2>My Wallet</h2><small>Live SBPF account data</small></div>
