@@ -18,6 +18,60 @@ button{font:inherit;cursor:pointer}.primary,.secondary{border:0;border-radius:10
 .panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}.row:last-child{border:0}.muted{color:var(--muted)}.notice{margin-top:14px;padding:12px;background:#fff9ed;border:1px solid #f0dfb5;border-radius:12px;color:#65542e;font-size:10px}
 #loginPanel{position:fixed;inset:0;background:#160d10a8;display:none;align-items:end;justify-content:center;padding:12px;z-index:10}#loginPanel.show{display:flex}.login-card{width:min(100%,470px);background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0004}.login-card h2{margin:0;color:var(--wine);font-size:20px}.login-card p{font-size:12px;color:var(--muted);margin:5px 0 13px}.login-card label{display:block;font-size:11px;font-weight:800;margin:10px 0 5px}.login-card input{width:100%;border:1px solid #ded4d6;border-radius:10px;padding:12px;font:inherit;font-size:14px}.login-actions{display:flex;gap:8px;margin-top:14px}.login-actions button{flex:1}.error{color:#b42335;font-size:11px;min-height:17px;margin-top:8px}.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:18px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}#loginPanel{align-items:center}}
+
+/* Professional product polish — SBPF Rewards */
+:root{--wine:#681323;--wine2:#8d2038;--gold:#c69a43;--ink:#251c20;--muted:#766b70;--line:#eadfe2;--surface:#fff;--canvas:#f5f1f2}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(198,154,67,.13),transparent 32%),linear-gradient(180deg,#f8f4f5 0%,#f4eff1 100%);color:var(--ink);letter-spacing:.005em}
+.app{max-width:980px;padding:18px 16px 34px}
+.top{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:16px 18px;background:linear-gradient(115deg,#4d0d1b 0%,#74182b 56%,#9b3444 100%);box-shadow:0 12px 30px rgba(76,15,29,.18)}
+.top:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-58px;top:-92px;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025)}
+.brand strong{color:#fff;letter-spacing:.11em;font-size:14px}
+.brand small{color:rgba(255,255,255,.74)}
+.logo{filter:drop-shadow(0 2px 5px rgba(0,0,0,.2))}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;backdrop-filter:blur(8px)}
+.hero{position:relative;overflow:hidden;margin-top:14px;border-radius:22px;padding:25px 22px;background:linear-gradient(125deg,#fff 0%,#fffaf3 100%);border:1px solid #eee2df;box-shadow:0 10px 26px rgba(64,30,38,.055)}
+.hero:after{content:"";position:absolute;right:-42px;bottom:-82px;width:220px;height:220px;border:1px solid rgba(198,154,67,.22);border-radius:50%;box-shadow:0 0 0 22px rgba(198,154,67,.045),0 0 0 44px rgba(198,154,67,.03);pointer-events:none}
+.eyebrow{color:#9a7131;font-weight:800;letter-spacing:.13em;text-transform:uppercase;font-size:10px}
+.hero h1{max-width:620px;color:#581323;font-size:clamp(25px,5vw,36px);line-height:1.12;letter-spacing:-.035em}
+.hero p{max-width:590px;color:#71636a;font-size:13px;line-height:1.7}
+.hero-actions{position:relative;z-index:1;flex-wrap:wrap}
+button{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+button:active{transform:translateY(1px)}
+.primary{background:linear-gradient(135deg,#74182b,#9b2b40);box-shadow:0 6px 15px rgba(116,24,43,.2)}
+.primary:hover{box-shadow:0 9px 20px rgba(116,24,43,.26)}
+.secondary{background:#fff;border:1px solid #e7dadd;color:#651426}
+.section-head{margin:25px 2px 11px;align-items:end}
+.section-head h2{font-size:16px;letter-spacing:-.02em;color:#3b242c}
+.section-head small{color:#8c7d83}
+.wallet{gap:12px}
+.wallet-card{border:1px solid #eadde0;border-radius:17px;padding:17px 18px;background:linear-gradient(145deg,#fff,#fffafb);box-shadow:0 7px 20px rgba(61,28,38,.045)}
+.wallet-card:first-child{background:linear-gradient(135deg,#5b1020,#812238);border-color:#761a2d;color:#fff}
+.wallet-card:first-child .label,.wallet-card:first-child small{color:rgba(255,255,255,.76)}
+.wallet-card:first-child strong{color:#fff;font-size:31px}
+.wallet-card strong{letter-spacing:-.035em}
+.grid{gap:12px}
+.reward{position:relative;min-height:142px;padding:16px 14px;border:1px solid #eadfe2;border-radius:17px;background:linear-gradient(155deg,#fff,#fffdfd);box-shadow:0 5px 15px rgba(62,31,39,.035);text-align:left}
+.reward:not(:disabled):hover{transform:translateY(-2px);border-color:#d8bd9a;box-shadow:0 10px 22px rgba(62,31,39,.09)}
+.reward:disabled{opacity:.78;background:#fcfafb}
+.reward .icon{display:grid;place-items:center;width:37px;height:37px;margin-bottom:12px;border-radius:12px;background:#f8eff0;font-size:19px}
+.reward strong{display:block;color:#44242d;font-size:13px;line-height:1.35}
+.reward small{display:block;margin-top:5px;color:#81757a;font-size:11px;line-height:1.45}
+.reward .status{display:inline-block;margin-top:11px;padding:4px 8px;border-radius:20px;background:#f7f1e7;color:#8a682c!important;font-size:9px;font-weight:800;letter-spacing:.035em}
+.panel{border:1px solid #eadfe2;border-radius:17px;background:#fff;box-shadow:0 5px 16px rgba(62,31,39,.035)}
+.row{padding:12px 14px;border-bottom:1px solid #f1e9eb}
+.row:last-child{border-bottom:0}
+.modules{gap:10px}
+.module{padding:14px;border:1px solid #eadfe2;border-radius:14px;background:#fff;color:#5b3741;font-size:12px;font-weight:750;box-shadow:0 4px 12px rgba(62,31,39,.03)}
+.notice{border:1px solid #eadfc9;border-radius:14px;background:#fbf7ef;color:#74613d;line-height:1.65}
+.footer{padding:18px 0 4px;color:#9a8d92}
+#loginPanel{backdrop-filter:blur(8px);background:rgba(35,16,22,.48)}
+.login-card{border:1px solid #eadfe2;border-radius:21px;box-shadow:0 24px 70px rgba(35,10,18,.28)}
+.login-card h2{letter-spacing:-.025em}
+.login-card input:focus{outline:3px solid rgba(141,32,56,.12);border-color:#9b3444}
+@media(min-width:760px){.app{padding-top:24px}.hero{padding:32px 30px}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}.wallet{grid-template-columns:1.2fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
 </style></head>
 <body>
 <div class="app">
