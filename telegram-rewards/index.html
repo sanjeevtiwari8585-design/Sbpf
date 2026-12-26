@@ -100,7 +100,7 @@ button:active{transform:translateY(1px)}
 </div>
 <div id="loginPanel"><div class="login-card"><h2>SBPF Rewards Account</h2><p>Create your guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
 <script>
-(() => {
+document.addEventListener("DOMContentLoaded", () => {
  const PROJECT_URL="https://dxowhzghrdghfzoggorx.supabase.co";
  const ANON_KEY="sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo";
  const tg=window.Telegram?.WebApp;
@@ -164,6 +164,6 @@ button:active{transform:translateY(1px)}
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  $("refresh").addEventListener("click",async()=>{if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred("light");await loadDashboard();});
  $("logout").addEventListener("click",async()=>{await supa?.auth.signOut();$("balance").textContent="—";$("walletStatus").textContent="Not linked";$("memberStatus").textContent="Secure member login required";$("walletNote").textContent="Sign in to load your wallet";$("transactions").textContent="Sign in to view your transaction history.";$("logout").classList.add("hidden");document.querySelectorAll(".status").forEach(s=>s.textContent="Sign in to check");});
- loadDashboard().catch(()=>{});
-})();
+ loadDashboard().catch(()=>{const e=$("bootError");if(e){e.style.display="block";e.textContent="Wallet data could not load. Please reopen the Mini App or tap Refresh Wallet.";}});
+});
 </script></body></html>
