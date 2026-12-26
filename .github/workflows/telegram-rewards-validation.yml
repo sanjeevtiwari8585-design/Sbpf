@@ -112,4 +112,8 @@ jobs:
           grep -q 'iterations: 310000' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'sbpf_telegram_guest_wallet_snapshot' telegram-rewards/index.html
+          grep -q 'sbpf_telegram_guest_accounts' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          grep -q 'auth.sessions' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          grep -q 'grant execute on function public.sbpf_telegram_guest_wallet_snapshot() to authenticated' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
 
