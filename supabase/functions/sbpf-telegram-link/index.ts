@@ -8,10 +8,7 @@ const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const encoder = new TextEncoder();
 
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
-  });
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 function hex(bytes: ArrayBuffer) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -31,8 +28,9 @@ async function validateInitData(initData: string) {
   if (age < -30 || age > 300) return null;
   params.delete("hash");
   const dataCheckString = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
-  const secretKey = await hmac(encoder.encode(BOT_TOKEN), "WebAppData");
-  const expected = hex(await crypto.subtle.sign("HMAC", await crypto.subtle.importKey("raw", secretKey, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]), encoder.encode(dataCheckString)));
+  // Telegram Web Apps: secret_key = HMAC_SHA256(key="WebAppData", data=bot_token)
+  const secretKey = await hmac(encoder.encode("WebAppData"), BOT_TOKEN);
+  const expected = hex(await hmac(secretKey, dataCheckString).then(bytes => bytes.buffer));
   if (expected.toLowerCase() !== suppliedHash.toLowerCase()) return null;
   try {
     const user = JSON.parse(userRaw);
@@ -59,15 +57,10 @@ Deno.serve(async (req) => {
   const { data: existingMember } = await admin.from("sbpf_telegram_member_links").select("telegram_user_id").eq("user_id", authData.user.id).maybeSingle();
   if (existingMember && Number(existingMember.telegram_user_id) !== tgUser.id) return json({ error: "An SBPF member can link only one Telegram account. Contact support to change it." }, 409);
   const { error } = await admin.from("sbpf_telegram_member_links").upsert({
-    user_id: authData.user.id,
-    telegram_user_id: tgUser.id,
-    telegram_username: tgUser.username ?? null,
-    telegram_first_name: tgUser.first_name ?? null,
+    user_id: authData.user.id, telegram_user_id: tgUser.id,
+    telegram_username: tgUser.username ?? null, telegram_first_name: tgUser.first_name ?? null,
     last_verified_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
-  if (error) {
-    console.error("telegram link failed", error.message);
-    return json({ error: "Could not link Telegram account" }, 500);
-  }
+  if (error) { console.error("telegram link failed", error.message); return json({ error: "Could not link Telegram account" }, 500); }
   return json({ ok: true, linked: true, message: "Telegram account linked to your existing SBPF member." });
 });
