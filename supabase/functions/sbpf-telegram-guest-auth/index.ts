@@ -38,7 +38,23 @@ async function verifyTelegram(initData: string): Promise<{ user: { id: number; f
   const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join("\n");
   const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
   const expected = hex(await hmac(secret, check));
-  if (expected.toLowerCase() !== hash.toLowerCase()) return { user: null, reason: "hash_mismatch" };
+  if (expected.toLowerCase() !== hash.toLowerCase()) {
+    // Temporary safe diagnostic: verify which bot the configured token belongs to.
+    // Never log or return the token or the initData/hash.
+    try {
+      const identityResponse = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getMe`);
+      const identity = await identityResponse.json();
+      console.warn("telegram_bot_identity_check", {
+        api_ok: identityResponse.ok && identity?.ok === true,
+        bot_id: identity?.result?.id ?? null,
+        bot_username: identity?.result?.username ?? null,
+        expected_username: "MyRewardHub2026Bot"
+      });
+    } catch {
+      console.warn("telegram_bot_identity_check", { api_ok: false });
+    }
+    return { user: null, reason: "hash_mismatch" };
+  }
   try {
     const u = JSON.parse(rawUser);
     return Number.isSafeInteger(u.id) && u.id > 0
