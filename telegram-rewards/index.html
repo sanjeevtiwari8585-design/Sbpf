@@ -274,6 +274,17 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <button class="reward" data-reward="campaign-participation"><span class="icon">🎯</span><strong>Campaign Participation</strong><small>Participate in SBPF campaigns.</small><span class="status">Checking availability</span></button>
 <button class="reward" data-reward="volunteer-service"><span class="icon">🤝</span><strong>Volunteer Service</strong><small>Contribute through verified service.</small><span class="status">Checking availability</span></button>
 </section>
+
+<div class="section-head"><h2>Direct Referral Rewards</h2><small>50 SBPF Coins per qualified referral</small></div>
+<section class="panel" id="referralPanel" hidden>
+ <div class="row"><span><strong>Your Referral Code</strong></span><strong id="referralCode">—</strong></div>
+ <div class="row"><span><strong>Qualified Direct Referrals</strong></span><strong id="referralCount">0</strong></div>
+ <div class="row"><span><strong>Coins Earned from Referrals</strong></span><strong id="referralCoins">0</strong></div>
+ <label for="referralLink" style="display:block;font-size:11px;margin:12px 0 5px;color:#e8d8b4">Your personal referral link</label>
+ <input id="referralLink" readonly style="width:100%;padding:11px;border-radius:9px;border:1px solid #c69a4355;background:#080f1d;color:#fff;font-size:12px">
+ <button class="primary" id="copyReferral" type="button" style="margin-top:10px">Copy Referral Link</button>
+ <p id="referralNote" class="muted" style="font-size:10px;margin:9px 0 0">50 Coins are credited once after the referred member completes registration, verification and membership payment.</p>
+</section>
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
 <div class="section-head"><h2>My Dashboard</h2><small>Member services</small></div>
 <section class="modules"><div class="module">🏆 Reward Activity</div><div class="module">👤 Member Profile</div><div class="module">🌱 Referral Dashboard</div><div class="module">🔔 Notifications</div><div class="module">💬 Help &amp; Support</div><div class="module">🧾 Coin History</div></section>
@@ -324,6 +335,26 @@ document.addEventListener("DOMContentLoaded", async () => {
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
    finally{submit.disabled=false;submit.textContent="Create Account / Login";}
  });
+ async function loadReferralDashboard(){
+   const {data:{session}}=await supa.auth.getSession();
+   if(!session){$("referralNote").textContent="Please sign in to view your personal referral link.";openLogin();return;}
+   $("referralNote").textContent="Loading your referral details…";
+   const {data,error}=await supa.rpc("sbpf_direct_referral_dashboard");
+   if(error||!data){$("referralNote").textContent=error?.message||"Referral details are unavailable.";return;}
+   $("referralCode").textContent=data.referral_code||"—";
+   $("referralCount").textContent=Number(data.qualified_direct_referrals||0).toLocaleString("en-US");
+   $("referralCoins").textContent=Number(data.coins_earned||0).toLocaleString("en-US")+" Coins";
+   $("referralLink").value=data.referral_link||"";
+   $("referralPanel").hidden=false;
+   $("referralPanel").scrollIntoView({behavior:"smooth",block:"center"});
+   $("referralNote").textContent="50 Coins are credited once after the new member completes registration, verification and membership payment. Self-referrals and duplicate referrals do not qualify.";
+ }
+ $("copyReferral").addEventListener("click",async()=>{
+   const value=$("referralLink").value;if(!value)return;
+   try{await navigator.clipboard.writeText(value);$("copyReferral").textContent="Copied!";}
+   catch{$("referralLink").focus();$("referralLink").select();$("referralNote").textContent="Select and copy the referral link.";}
+   setTimeout(()=>{$("copyReferral").textContent="Copy Referral Link";},1800);
+ });
  async function loadDashboard(){
    if(!supa)return;
    const {data:{session}}=await supa.auth.getSession();
@@ -346,7 +377,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      status.style.color=item?.is_enabled?"#176b42":"#987124";
      card.disabled=!item?.is_enabled;
      card.setAttribute("aria-label",card.querySelector("strong").textContent+" - "+status.textContent);
-     card.onclick=()=>{if(item?.is_enabled&&item.destination_url){const target=new URL(item.destination_url,location.origin);if(target.origin===location.origin)location.href=target.href;}};
+     card.onclick=async()=>{if(!item?.is_enabled)return;if(card.dataset.reward==="referral-invite"){await loadReferralDashboard();return;}if(item.destination_url){const target=new URL(item.destination_url,location.origin);if(target.origin===location.origin)location.href=target.href;}};
    });
    if(categoryError)document.querySelectorAll(".status").forEach(s=>s.textContent="Status unavailable");
    const box=$("transactions");
