@@ -25,7 +25,7 @@ begin
   select count(*) into v_required
   from public.sbpf_reward_tasks t
   where t.status = 'published'
-    and t.starts_at <= v_guest.created_at
+    and coalesce(t.starts_at, t.created_at) <= v_guest.created_at
     and (t.ends_at is null or t.ends_at >= v_guest.created_at);
 
   -- Fail closed: no configured tasks must never qualify an account.
@@ -38,7 +38,7 @@ begin
     and s.submission_date = (v_guest.created_at at time zone 'Asia/Kolkata')::date
     and s.status = 'approved'
     and t.status = 'published'
-    and t.starts_at <= v_guest.created_at
+    and coalesce(t.starts_at, t.created_at) <= v_guest.created_at
     and (t.ends_at is null or t.ends_at >= v_guest.created_at);
 
   if v_approved < v_required then return false; end if;
@@ -141,7 +141,7 @@ begin
 
   select count(*) into v_required
   from public.sbpf_reward_tasks t
-  where t.status = 'published' and t.starts_at <= now()
+  where t.status = 'published' and coalesce(t.starts_at, t.created_at) <= now()
     and (t.ends_at is null or t.ends_at >= now());
 
   select count(distinct s.task_id) into v_approved
@@ -149,7 +149,7 @@ begin
   join public.sbpf_reward_tasks t on t.id = s.task_id
   where s.member_profile_id = v_uid and s.submission_date = current_date
     and s.status = 'approved' and t.status = 'published'
-    and t.starts_at <= now() and (t.ends_at is null or t.ends_at >= now());
+    and coalesce(t.starts_at, t.created_at) <= now() and (t.ends_at is null or t.ends_at >= now());
 
   select coalesce(sum(coins),0) into v_rewards
   from public.sbpf_telegram_referral_rewards where beneficiary_guest_id = v_guest.id;
