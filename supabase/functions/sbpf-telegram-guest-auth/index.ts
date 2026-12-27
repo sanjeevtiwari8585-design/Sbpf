@@ -138,9 +138,12 @@ Deno.serve(async (req: Request) => {
           return reply({ error: "Referral link is invalid. Ask your inviter for a fresh link." }, 400);
         }
         const { data: inviter, error: inviterError } = await admin.from("sbpf_telegram_guest_accounts")
-          .select("id").eq("referral_code", requestedReferralCode).maybeSingle();
+          .select("id,first_day_qualified_at").eq("referral_code", requestedReferralCode).maybeSingle();
         if (inviterError) throw inviterError;
         if (!inviter) return reply({ error: "Referral link is not valid." }, 400);
+        if (!inviter.first_day_qualified_at) {
+          return reply({ error: "This referral link is not active yet. The inviter must complete all required tasks first." }, 403);
+        }
         referredByGuestId = inviter.id;
       }
       const salt = randomHex(16);
