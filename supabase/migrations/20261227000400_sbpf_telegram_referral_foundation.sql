@@ -10,7 +10,7 @@ alter table public.sbpf_telegram_guest_accounts
   add column if not exists first_day_qualified_at timestamptz;
 
 update public.sbpf_telegram_guest_accounts
-set referral_code = upper(substr(encode(gen_random_bytes(8), 'hex'), 1, 12))
+set referral_code = upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12))
 where referral_code is null;
 
 alter table public.sbpf_telegram_guest_accounts
