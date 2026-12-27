@@ -404,7 +404,24 @@ document.addEventListener("DOMContentLoaded", async () => {
      return '<article class="tg-task"><div class="tg-meta">'+escapeHtml(t.task_type.replaceAll("_"," "))+' · '+Number(t.points_reward)+' Coins · '+(t.evidence_required?'Proof required':'Proof optional')+'</div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p><b>'+escapeHtml(t.title)+'</b></p><p>'+escapeHtml(t.description)+'</p><p class="tg-meta">Start: '+escapeHtml(t.starts_at?new Date(t.starts_at).toLocaleString():"—")+' · End: '+escapeHtml(t.ends_at?new Date(t.ends_at).toLocaleString():"—")+'</p>'+(url?'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">↗ Open task link</a>':'')+'<p><b>My status:</b> '+escapeHtml(status)+(latest?.review_note?' · '+escapeHtml(latest.review_note):'')+'</p>'+(locked?'':('<form class="tg-submit" data-task-submit="'+escapeHtml(t.id)+'"><textarea name="proof" maxlength="1000" required placeholder="Write what you completed / proof details"></textarea>'+(t.evidence_required?'<input name="evidence" type="url" required placeholder="Proof URL (https://...)">':'<input name="evidence" type="url" placeholder="Optional proof URL">')+'<button class="primary" type="submit">Submit for Admin Approval</button></form>'))+'</article>';
    }).join("");
  }
- $("refreshTelegramTasks").addEventListener("click",loadTelegramTasks);
+ // Keep the Telegram Mini App task feed synchronized with Admin publishes and pauses.
+ // Only the authenticated guest RPC is polled; no direct table access is exposed.
+ let taskRefreshBusy=false,lastTaskRefresh=0;
+ async function refreshLiveTelegramTasks(){
+   if(taskRefreshBusy||document.hidden)return;
+   const {data:{session}}=await supa.auth.getSession();
+   if(!session)return;
+   taskRefreshBusy=true;
+   try{await loadTelegramTasks();lastTaskRefresh=Date.now();}
+   finally{taskRefreshBusy=false;}
+ }
+ $("refreshTelegramTasks").addEventListener("click",refreshLiveTelegramTasks);
+ // 5-second polling keeps published tasks near-live without widening table permissions.
+ setInterval(refreshLiveTelegramTasks,5000);
+ document.addEventListener("visibilitychange",()=>{
+   if(!document.hidden && Date.now()-lastTaskRefresh>1500) refreshLiveTelegramTasks();
+ });
+
  $("telegramTasksList").addEventListener("submit",async e=>{
    const form=e.target.closest("[data-task-submit]");if(!form)return;e.preventDefault();
    const button=form.querySelector("button");button.disabled=true;button.textContent="Submitting…";
