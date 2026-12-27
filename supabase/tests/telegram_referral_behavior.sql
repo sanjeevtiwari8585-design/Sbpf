@@ -42,7 +42,10 @@ cross join referral_test_guests g
 where g.level_no = 6;
 
 update public.sbpf_reward_submissions
-set status = 'approved'
+set status = 'approved',
+    points_awarded = 0,
+    reviewed_by = (select auth_id from referral_test_guests where level_no = 5),
+    reviewed_at = now()
 where member_profile_id = (select auth_id from referral_test_guests where level_no = 6);
 
 do $$
