@@ -10,6 +10,7 @@ on:
       - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
       - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
       - "supabase/migrations/20261227000900_telegram_reward_categories.sql"
+      - "supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql"
       - "supabase/functions/sbpf-telegram-guest-auth/**"
       - "supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql"
       - "supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql"
@@ -123,6 +124,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
 
       - name: Run database security contract checks
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
