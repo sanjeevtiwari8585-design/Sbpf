@@ -22,22 +22,29 @@ async function hmac(key: Uint8Array, value: string) {
   const k = await crypto.subtle.importKey("raw", new Uint8Array(key).buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(value)));
 }
-async function verifyTelegram(initData: string) {
-  if (!BOT_TOKEN || !initData || initData.length > 8192) return null;
+async function verifyTelegram(initData: string): Promise<{ user: { id: number; first_name: string } | null; reason: string }> {
+  if (!BOT_TOKEN) return { user: null, reason: "missing_bot_token" };
+  if (!initData) return { user: null, reason: "missing_init_data" };
+  if (initData.length > 8192) return { user: null, reason: "init_data_too_large" };
   const p = new URLSearchParams(initData);
   const hash = p.get("hash"), authDate = Number(p.get("auth_date")), rawUser = p.get("user");
-  if (!hash || !/^[a-f0-9]{64}$/i.test(hash) || !rawUser || !Number.isFinite(authDate)) return null;
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return { user: null, reason: "missing_or_invalid_hash" };
+  if (!rawUser) return { user: null, reason: "missing_user" };
+  if (!Number.isFinite(authDate)) return { user: null, reason: "invalid_auth_date" };
   const age = Math.floor(Date.now() / 1000) - authDate;
-  if (age < -30 || age > 300) return null;
+  if (age < -30) return { user: null, reason: "auth_date_in_future" };
+  if (age > 300) return { user: null, reason: "expired_auth_date" };
   p.delete("hash");
-  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join("\n");
+  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => \`\${k}=\${v}\`).join("\n");
   const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
   const expected = hex(await hmac(secret, check));
-  if (expected.toLowerCase() !== hash.toLowerCase()) return null;
+  if (expected.toLowerCase() !== hash.toLowerCase()) return { user: null, reason: "hash_mismatch" };
   try {
     const u = JSON.parse(rawUser);
-    return Number.isSafeInteger(u.id) && u.id > 0 ? { id: u.id, first_name: String(u.first_name ?? "") } : null;
-  } catch { return null; }
+    return Number.isSafeInteger(u.id) && u.id > 0
+      ? { user: { id: u.id, first_name: String(u.first_name ?? "") }, reason: "ok" }
+      : { user: null, reason: "invalid_user_id" };
+  } catch { return { user: null, reason: "invalid_user_json" }; }
 }
 async function derivePin(pin: string, saltHex: string) {
   const key = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveBits"]);
@@ -64,8 +71,12 @@ Deno.serve(async (req: Request) => {
   let createdUserId: string | null = null;
   try {
     const body = await req.json();
-    const telegram = await verifyTelegram(String(body.initData ?? ""));
-    if (!telegram) return reply({ error: "Telegram verification failed. Reopen the Mini App." }, 401);
+    const verification = await verifyTelegram(String(body.initData ?? ""));
+    if (!verification.user) {
+      console.warn("telegram_init_data_rejected", { reason: verification.reason });
+      return reply({ error: "Telegram verification failed. Reopen the Mini App.", code: verification.reason }, 401);
+    }
+    const telegram = verification.user;
     const mobile = String(body.mobile ?? "").replace(/[\s-]/g, "");
     const pin = String(body.pin ?? "");
     if (!/^\+?[0-9]{10,15}$/.test(mobile) || !/^[0-9]{4}$/.test(pin)) {
