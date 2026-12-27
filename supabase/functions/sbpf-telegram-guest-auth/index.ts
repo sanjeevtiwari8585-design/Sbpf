@@ -126,8 +126,21 @@ Deno.serve(async (req: Request) => {
       }).eq("id", existing.id);
       if (error) throw error;
     } else {
+      const requestedReferralCode = String(body.startParam ?? "").trim().toUpperCase();
+      let referredByGuestId: string | null = null;
+      if (requestedReferralCode) {
+        if (!/^[A-F0-9]{6,16}$/.test(requestedReferralCode)) {
+          return reply({ error: "Referral link is invalid. Ask your inviter for a fresh link." }, 400);
+        }
+        const { data: inviter, error: inviterError } = await admin.from("sbpf_telegram_guest_accounts")
+          .select("id").eq("referral_code", requestedReferralCode).maybeSingle();
+        if (inviterError) throw inviterError;
+        if (!inviter) return reply({ error: "Referral link is not valid." }, 400);
+        referredByGuestId = inviter.id;
+      }
       const salt = randomHex(16);
       const pinHash = await derivePin(pin, salt);
+      const referralCode = randomHex(6).toUpperCase();
       const email = `telegram-${telegram.id}@telegram.sbpf.invalid`;
       const randomPassword = randomHex(32) + "aA1!";
       const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -139,7 +152,9 @@ Deno.serve(async (req: Request) => {
       createdUserId = userId;
       const { error: insertError } = await admin.from("sbpf_telegram_guest_accounts").insert({
         telegram_user_id: telegram.id, auth_user_id: userId, mobile,
-        mobile_verified: false, pin_salt: salt, pin_hash: pinHash, last_login_at: new Date().toISOString(),
+        mobile_verified: false, pin_salt: salt, pin_hash: pinHash,
+        referral_code: referralCode, referred_by_guest_id: referredByGuestId,
+        last_login_at: new Date().toISOString(),
       });
       if (insertError) {
         await admin.auth.admin.deleteUser(userId);
