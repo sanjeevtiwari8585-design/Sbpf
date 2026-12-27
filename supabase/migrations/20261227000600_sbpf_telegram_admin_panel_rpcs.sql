@@ -51,7 +51,7 @@ begin
     ) x),
     'tasks',(select coalesce(jsonb_agg(x order by x.created_at desc),'[]'::jsonb) from (
       select id,task_code,title,description,task_type,points_reward,evidence_required,status,starts_at,ends_at,created_at
-      from public.sbpf_reward_tasks
+      from public.sbpf_reward_tasks where task_code like 'TG-%'
     ) x),
     'submissions',(select coalesce(jsonb_agg(x order by x.created_at asc),'[]'::jsonb) from (
       select s.id,s.task_id,s.member_profile_id,s.submission_date,s.proof_note,s.evidence_url,s.status,
@@ -98,7 +98,7 @@ as $$
 begin
   if auth.uid() is null or not public.is_telegram_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
   if p_status not in ('draft','published','paused','archived') then raise exception 'INVALID_TASK_STATUS'; end if;
-  update public.sbpf_reward_tasks set status=p_status,updated_at=now() where id=p_task_id;
+  update public.sbpf_reward_tasks set status=p_status,updated_at=now() where id=p_task_id and task_code like 'TG-%';
   if not found then raise exception 'TASK_NOT_FOUND'; end if;
   return true;
 end;
