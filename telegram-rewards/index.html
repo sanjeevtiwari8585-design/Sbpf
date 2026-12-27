@@ -324,12 +324,6 @@ document.addEventListener("DOMContentLoaded", async () => {
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
      $("pin").value="";panel.classList.remove("show");
-     if(data.referral_code){
-       const referralUrl="https://t.me/MyRewardHub2026Bot?start=ref_"+data.referral_code;
-       $("telegramReferralLink").textContent=referralUrl;
-       $("shareTelegramReferral").disabled=false;
-       $("shareTelegramReferral").onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on SBPF Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
-     }
      $("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
      await loadDashboard();
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
@@ -346,6 +340,31 @@ document.addEventListener("DOMContentLoaded", async () => {
    ]);
    const ledger=wallet?.ledger||[];
    const ledgerError=walletError;
+   const {data:referral,error:referralError}=await supa.rpc("sbpf_telegram_referral_status");
+   const referralButton=$("shareTelegramReferral");
+   const referralText=$("telegramReferralLink");
+   if(referralError||!referral){
+     referralText.textContent="Referral status unavailable. Please try again later.";
+     referralButton.disabled=true;
+     referralButton.onclick=null;
+   }else{
+     const referralUrl="https://t.me/MyRewardHub2026Bot?start=ref_"+referral.referral_code;
+     if(referral.eligible){
+       referralText.textContent=referralUrl;
+       referralButton.disabled=false;
+       referralButton.onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on SBPF Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
+     }else{
+       referralText.textContent="Complete all required tasks and get them approved to activate your referral link.";
+       referralButton.disabled=true;
+       referralButton.onclick=null;
+     }
+     const panel=$("telegramReferralPanel");
+     let status=$("telegramReferralStatus");
+     if(!status){status=document.createElement("div");status.id="telegramReferralStatus";status.className="muted";panel.appendChild(status);}
+     status.textContent=referral.eligible
+       ? "Referral active • Team reward: "+Number(referral.referral_coins||0).toLocaleString("en-US")+" Coins"
+       : "Referral locked • Approved tasks: "+referral.approved_tasks+"/"+referral.required_tasks;
+   }
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
    $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
