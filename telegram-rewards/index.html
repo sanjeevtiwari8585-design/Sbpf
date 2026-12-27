@@ -158,6 +158,60 @@ button:active{transform:translateY(1px)}
 @keyframes reward-aura{to{transform:rotate(360deg)}}
 @media(max-width:380px){#rewards{gap:9px}#rewards .reward{padding:13px 11px;min-height:166px}#rewards .reward .icon{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){#rewards .reward,#rewards .reward:before,#rewards .reward .icon{animation:none!important;transition:none!important}}
+
+/* SBPF Premium Dark 3D — individual identity for all ten reward programs */
+:root{--sbpf-night:#080d1b;--sbpf-gold:#f1c66b;--sbpf-ivory:#fff6e7}
+html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(ellipse at 50% -12%,#28304d 0%,#10182a 42%,#080d1b 78%);min-height:100vh}
+.app{max-width:760px;padding:14px 13px 30px}
+.top{background:linear-gradient(120deg,#080d1b,#17243d 60%,#251a2b);border:1px solid #c69a4355;box-shadow:0 12px 32px #0008,inset 0 1px #ffffff18}
+.brand strong{color:#fff;letter-spacing:.13em}.brand small{color:#d6c8aa}.logo{border:1px solid #e6c16d;background:#fff}
+.pill{color:#ffe5a3;background:#6b4b1c55;border:1px solid #e6bd64aa;box-shadow:0 0 18px #d8a94c22}
+.hero{background:radial-gradient(circle at 90% 0%,#5a3a2b66,transparent 40%),linear-gradient(135deg,#18233a,#0c1425 72%);border:1px solid #d4a84f66;box-shadow:0 16px 36px #0007,inset 0 1px #fff2}
+.hero:after{border-color:#e8c16a55;box-shadow:0 0 0 22px #d6a4490c,0 0 0 44px #d6a44908}
+.eyebrow{color:#f2cc79}.hero h1{color:#fff4dc}.hero p{color:#d6d8e2}
+.primary{background:linear-gradient(135deg,#f7d98b,#b77d2c);color:#241708;box-shadow:0 7px 20px #d49a3d40}
+.secondary{background:#ffffff0d;color:#f7e8c6;border-color:#d7b66a77}
+.section-head h2{color:#fff1d4}.section-head small{color:#b9b4c2}
+.wallet-card{background:linear-gradient(145deg,#17243a,#0d1527);border:1px solid #c69a4355;box-shadow:0 10px 24px #0005,inset 0 1px #fff1}
+.wallet-card .label,.wallet-card small{color:#c6c5d1}.wallet-card strong{color:#ffdf91}
+.wallet-card:first-child{background:linear-gradient(145deg,#49301d,#171b2b 75%);border-color:#edc36d}
+.wallet-card:first-child .label,.wallet-card:first-child small{color:#f4dca9}.wallet-card:first-child strong{color:#ffe39a}
+#rewards{perspective:1200px;gap:13px}
+#rewards .reward{--accent:#e8bd68;position:relative;isolation:isolate;overflow:hidden;min-height:176px;padding:15px 14px 14px;border:1px solid var(--accent);border-radius:19px;background:linear-gradient(145deg,#1a2942,#0c1425 76%);color:#fff4df;box-shadow:0 12px 24px #0006,inset 0 1px #ffffff22,inset 0 -12px 24px #0003;transform-style:preserve-3d;will-change:transform;animation:sbpf-card-float 5.8s ease-in-out infinite;transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s}
+#rewards .reward:nth-child(1){--accent:#e8bd68;background:linear-gradient(145deg,#48301e,#171b2b 78%)}
+#rewards .reward:nth-child(2){--accent:#f0a94c;background:linear-gradient(145deg,#512b1b,#1b1423 78%)}
+#rewards .reward:nth-child(3){--accent:#83baff;background:linear-gradient(145deg,#183b5d,#10172b 78%)}
+#rewards .reward:nth-child(4){--accent:#e78ad2;background:linear-gradient(145deg,#4b2050,#17152b 78%)}
+#rewards .reward:nth-child(5){--accent:#68d8b1;background:linear-gradient(145deg,#164b42,#101b2a 78%)}
+#rewards .reward:nth-child(6){--accent:#72baff;background:linear-gradient(145deg,#183d63,#11182b 78%)}
+#rewards .reward:nth-child(7){--accent:#f4c36b;background:linear-gradient(145deg,#59401d,#1b1a29 78%)}
+#rewards .reward:nth-child(8){--accent:#bd9aff;background:linear-gradient(145deg,#38275d,#17162d 78%)}
+#rewards .reward:nth-child(9){--accent:#ff8290;background:linear-gradient(145deg,#5a2034,#1c1428 78%)}
+#rewards .reward:nth-child(10){--accent:#69d6cf;background:linear-gradient(145deg,#174b50,#101a2b 78%)}
+#rewards .reward:before{content:"";position:absolute;z-index:-1;inset:-60%;background:conic-gradient(from 0deg,transparent 0 37%,color-mix(in srgb,var(--accent) 38%,transparent) 45%,transparent 54% 100%);animation:sbpf-card-aura 15s linear infinite;pointer-events:none}
+#rewards .reward:after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:18px;background:linear-gradient(145deg,#ffffff0b,#ffffff00 48%,#00000018);pointer-events:none}
+#rewards .reward .icon{position:relative;z-index:1;display:grid;place-items:center;width:58px;height:58px;margin:0 0 11px;border-radius:17px;font-size:31px;background:linear-gradient(145deg,#fff1c8,#bd8b3f 58%,#70471f);border:1px solid #fff0bd99;box-shadow:7px 9px 17px #0008,inset 2px 2px 5px #fff9,inset -3px -4px 8px #55320d88;transform:translateZ(28px);animation:sbpf-icon-float 3.8s ease-in-out infinite}
+#rewards .reward:nth-child(2n) .icon{animation-delay:-1.4s}
+#rewards .reward strong,#rewards .reward small,#rewards .reward .status{position:relative;z-index:1;transform:translateZ(16px)}
+#rewards .reward strong{color:#fff5e4;font-size:13px;line-height:1.35}
+#rewards .reward small{color:#d4d7e2;font-size:10.5px;line-height:1.45}
+#rewards .reward .status{align-self:flex-start;margin-top:5px;padding:4px 8px;border:1px solid var(--accent);border-radius:99px;background:#080d1b88;color:var(--accent)!important;font-size:8px;letter-spacing:.07em;box-shadow:0 3px 12px #0005}
+#rewards .reward:not(:disabled):hover{transform:translateY(-8px) rotateX(5deg) rotateY(-3deg) scale(1.018);border-color:var(--accent);box-shadow:0 20px 34px #0009,0 0 24px color-mix(in srgb,var(--accent) 25%,transparent),inset 0 1px #fff4}
+#rewards .reward:active{transform:translateY(-2px) scale(.99)}
+#rewards .reward:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.panel,.module{background:linear-gradient(145deg,#17243a,#0d1527);border-color:#c69a4344;color:#f8e9ca;box-shadow:0 8px 20px #0004}
+.row{border-color:#ffffff16;color:#e8e3ed}
+.notice{background:#2b2418;border-color:#9a763c;color:#f1dfb8}
+.footer{color:#a9a6b5}
+.login-card{background:#111a2c;border-color:#c69a4355;color:#fff1d5}
+.login-card h2{color:#f5d58e}.login-card p,.login-card label{color:#d2ccdc}
+.login-card input{background:#080f1d;color:#fff;border-color:#6c6170}
+#loginPanel{background:#030611c9}
+@keyframes sbpf-card-float{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-4px) rotateX(1deg)}}
+@keyframes sbpf-icon-float{0%,100%{transform:translateY(0) translateZ(28px) rotate(-3deg)}50%{transform:translateY(-5px) translateZ(34px) rotate(4deg)}}
+@keyframes sbpf-card-aura{to{transform:rotate(360deg)}}
+@media(max-width:420px){#rewards{gap:10px}#rewards .reward{min-height:170px;padding:13px 11px}#rewards .reward .icon{width:51px;height:51px;font-size:27px}#rewards .reward strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#rewards .reward,#rewards .reward:before,#rewards .reward .icon{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
