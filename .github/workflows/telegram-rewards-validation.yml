@@ -133,6 +133,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000400_sbpf_telegram_referral_foundation.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000500_sbpf_telegram_referral_qualification_rewards.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql
+      - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
 
   guest-function-static-check:
     runs-on: ubuntu-latest
