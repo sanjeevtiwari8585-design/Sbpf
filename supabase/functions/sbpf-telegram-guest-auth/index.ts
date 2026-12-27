@@ -35,7 +35,7 @@ async function verifyTelegram(initData: string): Promise<{ user: { id: number; f
   if (age < -30) return { user: null, reason: "auth_date_in_future" };
   if (age > 300) return { user: null, reason: "expired_auth_date" };
   p.delete("hash");
-  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => \`\${k}=\${v}\`).join("\n");
+  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join("\n");
   const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
   const expected = hex(await hmac(secret, check));
   if (expected.toLowerCase() !== hash.toLowerCase()) return { user: null, reason: "hash_mismatch" };
