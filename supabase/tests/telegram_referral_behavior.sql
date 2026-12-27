@@ -32,8 +32,8 @@ join referral_test_guests parent on parent.level_no = child.level_no - 1
 where g.id = child.guest_id;
 
 -- The sixth account is the new referral member; it must qualify only after task approval.
-insert into public.sbpf_reward_tasks(id, status, starts_at, ends_at, created_at)
-values (gen_random_uuid(), 'published', now() - interval '1 day', null, now() - interval '1 day');
+insert into public.sbpf_reward_tasks(id, task_code, title, task_type, status, starts_at, ends_at, created_at)
+values (gen_random_uuid(), 'TG-TEST-QUALIFY', 'Telegram qualification test', 'daily_task', 'published', now() - interval '1 day', null, now() - interval '1 day');
 
 insert into public.sbpf_reward_submissions(task_id, member_profile_id, submission_date, status)
 select t.id, g.auth_id, (now() at time zone 'Asia/Kolkata')::date, 'pending'
