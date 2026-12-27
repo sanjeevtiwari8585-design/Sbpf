@@ -274,6 +274,8 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <button class="reward" data-reward="campaign-participation"><span class="icon">🎯</span><strong>Campaign Participation</strong><small>Participate in SBPF campaigns.</small><span class="status">Checking availability</span></button>
 <button class="reward" data-reward="volunteer-service"><span class="icon">🤝</span><strong>Volunteer Service</strong><small>Contribute through verified service.</small><span class="status">Checking availability</span></button>
 </section>
+<div class="section-head"><h2>My Referral Team</h2><small>Telegram guest referrals</small></div>
+<section class="panel" id="telegramReferralPanel"><div class="row"><span><strong>Your referral link</strong><br><span class="muted" id="telegramReferralLink">Sign in to generate your personal link.</span></span></div><div class="hero-actions"><button class="primary" id="shareTelegramReferral" type="button" disabled>Share Referral Link</button></div><div class="muted" style="font-size:11px;margin-top:8px">Referral rewards are credited only after the invited account completes its first-day tasks.</div></section>
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
 <div class="section-head"><h2>My Dashboard</h2><small>Member services</small></div>
 <section class="modules"><div class="module">🏆 Reward Activity</div><div class="module">👤 Member Profile</div><div class="module">🌱 Referral Dashboard</div><div class="module">🔔 Notifications</div><div class="module">💬 Help &amp; Support</div><div class="module">🧾 Coin History</div></section>
@@ -313,13 +315,22 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(!supa)throw new Error("Secure login service is unavailable. Reload the Mini App.");
      if(!tg?.initData)throw new Error("Open this page inside Telegram.");
      const mobile=$("memberId").value.trim(),pin=$("pin").value;
+     const rawStartParam=String(tg?.initDataUnsafe?.start_param||"");
+     const startParam=rawStartParam.replace(/^ref_/i,"");
      if(!/^\+?[0-9]{10,15}$/.test(mobile.replace(/[\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
-     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin})});
+     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin,startParam})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
-     $("pin").value="";panel.classList.remove("show");$("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
+     $("pin").value="";panel.classList.remove("show");
+     if(data.referral_code){
+       const referralUrl="https://t.me/MyRewardHub2026Bot?start=ref_"+data.referral_code;
+       $("telegramReferralLink").textContent=referralUrl;
+       $("shareTelegramReferral").disabled=false;
+       $("shareTelegramReferral").onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on SBPF Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
+     }
+     $("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
      await loadDashboard();
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
    finally{submit.disabled=false;submit.textContent="Create Account / Login";}
