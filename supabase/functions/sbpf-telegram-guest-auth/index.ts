@@ -106,7 +106,12 @@ Deno.serve(async (req: Request) => {
     if (lookupError) throw lookupError;
 
     let userId: string;
+    let guestReferralCode: string | null = null;
     if (existing) {
+      const { data: guestIdentity, error: guestIdentityError } = await admin.from("sbpf_telegram_guest_accounts")
+        .select("referral_code").eq("id", existing.id).single();
+      if (guestIdentityError) throw guestIdentityError;
+      guestReferralCode = guestIdentity.referral_code;
       if (existing.locked_until && new Date(existing.locked_until).getTime() > Date.now()) {
         return reply({ error: "Too many incorrect attempts. Try again after 15 minutes." }, 429);
       }
@@ -141,6 +146,7 @@ Deno.serve(async (req: Request) => {
       const salt = randomHex(16);
       const pinHash = await derivePin(pin, salt);
       const referralCode = randomHex(6).toUpperCase();
+      guestReferralCode = referralCode;
       const email = `telegram-${telegram.id}@telegram.sbpf.invalid`;
       const randomPassword = randomHex(32) + "aA1!";
       const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -177,7 +183,7 @@ Deno.serve(async (req: Request) => {
     const tokenHash = magic?.properties?.hashed_token;
     if (magicError || !tokenHash) throw magicError ?? new Error("Guest login token unavailable");
     createdUserId = null;
-    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, mobile_verified: false });
+    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, mobile_verified: false, referral_code: guestReferralCode });
   } catch (error) {
     console.error("telegram guest auth failed", error instanceof Error ? error.message : "unknown");
     if (createdUserId) {
