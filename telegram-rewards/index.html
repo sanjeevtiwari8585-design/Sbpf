@@ -240,7 +240,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 @keyframes sbpf-helping-hands{0%,100%{transform:translateZ(28px) rotate(-4deg) scale(1)}50%{transform:translateZ(40px) rotate(5deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){#rewards .reward .icon,#rewards .reward .icon:after{animation:none!important}}
 
-</style></head>
+#telegramTasksPanel .tg-task{border:1px solid #eadfe2;border-radius:13px;padding:13px;margin:9px 0;background:#fff}#telegramTasksPanel .tg-task h3{margin:0 0 5px;color:#681323;font-size:14px}#telegramTasksPanel .tg-task p{font-size:11px;color:#766b70;margin:5px 0}#telegramTasksPanel .tg-task .tg-meta{font-size:10px;color:#987124;font-weight:800}#telegramTasksPanel .tg-task a{display:inline-block;margin:7px 0;color:#681323;font-weight:800;font-size:12px}#telegramTasksPanel .tg-submit{display:grid;gap:7px;margin-top:9px}#telegramTasksPanel textarea,#telegramTasksPanel input{width:100%;padding:10px;border:1px solid #ded4d6;border-radius:9px;font:inherit;font-size:12px;background:#fff;color:#251c20}#telegramTasksPanel textarea{min-height:62px;resize:vertical}#telegramTasksPanel button:disabled{opacity:.55}</style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
 <defs><linearGradient id="landGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".5" stop-color="#d6a449"/><stop offset="1" stop-color="#8f5c2b"/></linearGradient><filter id="goldGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -274,6 +274,10 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <button class="reward" data-reward="campaign-participation"><span class="icon">🎯</span><strong>Campaign Participation</strong><small>Participate in SBPF campaigns.</small><span class="status">Checking availability</span></button>
 <button class="reward" data-reward="volunteer-service"><span class="icon">🤝</span><strong>Volunteer Service</strong><small>Contribute through verified service.</small><span class="status">Checking availability</span></button>
 </section>
+<div class="section-head"><h2>Available Telegram Tasks</h2><small>Complete & submit for Admin review</small></div>
+<section class="panel" id="telegramTasksPanel"><div id="telegramTasksList" class="muted">Sign in to view available tasks.</div><button class="secondary" id="refreshTelegramTasks" type="button" style="margin-top:10px">Refresh Tasks</button></section>
+<div class="section-head"><h2>My Referral Team</h2><small>Telegram guest referrals</small></div>
+<section class="panel" id="telegramReferralPanel"><div class="row"><span><strong>Your referral link</strong><br><span class="muted" id="telegramReferralLink">Sign in to generate your personal link.</span></span></div><div class="hero-actions"><button class="primary" id="shareTelegramReferral" type="button" disabled>Share Referral Link</button></div><div class="muted" style="font-size:11px;margin-top:8px">Referral rewards are credited only after the invited account completes its first-day tasks.</div></section>
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
 <div class="section-head"><h2>My Dashboard</h2><small>Member services</small></div>
 <section class="modules"><div class="module">🏆 Reward Activity</div><div class="module">👤 Member Profile</div><div class="module">🌱 Referral Dashboard</div><div class="module">🔔 Notifications</div><div class="module">💬 Help &amp; Support</div><div class="module">🧾 Coin History</div></section>
@@ -313,13 +317,16 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(!supa)throw new Error("Secure login service is unavailable. Reload the Mini App.");
      if(!tg?.initData)throw new Error("Open this page inside Telegram.");
      const mobile=$("memberId").value.trim(),pin=$("pin").value;
+     const rawStartParam=String(tg?.initDataUnsafe?.start_param||"");
+     const startParam=rawStartParam.replace(/^ref_/i,"");
      if(!/^\+?[0-9]{10,15}$/.test(mobile.replace(/[\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
-     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin})});
+     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin,startParam})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
-     $("pin").value="";panel.classList.remove("show");$("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
+     $("pin").value="";panel.classList.remove("show");
+     $("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
      await loadDashboard();
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
    finally{submit.disabled=false;submit.textContent="Create Account / Login";}
@@ -335,9 +342,35 @@ document.addEventListener("DOMContentLoaded", async () => {
    ]);
    const ledger=wallet?.ledger||[];
    const ledgerError=walletError;
+   const {data:referral,error:referralError}=await supa.rpc("sbpf_telegram_referral_status");
+   const referralButton=$("shareTelegramReferral");
+   const referralText=$("telegramReferralLink");
+   if(referralError||!referral){
+     referralText.textContent="Referral status unavailable. Please try again later.";
+     referralButton.disabled=true;
+     referralButton.onclick=null;
+   }else{
+     const referralUrl="https://t.me/MyRewardHub2026Bot?start=ref_"+referral.referral_code;
+     if(referral.eligible){
+       referralText.textContent=referralUrl;
+       referralButton.disabled=false;
+       referralButton.onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on SBPF Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
+     }else{
+       referralText.textContent="Complete all required tasks and get them approved to activate your referral link.";
+       referralButton.disabled=true;
+       referralButton.onclick=null;
+     }
+     const panel=$("telegramReferralPanel");
+     let status=$("telegramReferralStatus");
+     if(!status){status=document.createElement("div");status.id="telegramReferralStatus";status.className="muted";panel.appendChild(status);}
+     status.textContent=referral.eligible
+       ? "Referral active • Team reward: "+Number(referral.referral_coins||0).toLocaleString("en-US")+" Coins"
+       : "Referral locked • Approved tasks: "+referral.approved_tasks+"/"+referral.required_tasks;
+   }
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
    $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
+   await loadTelegramTasks();
    $("logout").classList.remove("hidden");
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
    document.querySelectorAll("[data-reward]").forEach(card=>{
@@ -354,6 +387,53 @@ document.addEventListener("DOMContentLoaded", async () => {
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
+ async function loadTelegramTasks(){
+   const box=$("telegramTasksList");
+   const {data:{session}}=await supa.auth.getSession();
+   if(!session){box.textContent="Sign in to view Telegram tasks.";return;}
+   box.textContent="Loading published tasks…";
+   const {data:tasks,error}=await supa.rpc("sbpf_telegram_guest_list_tasks");
+   if(error){box.textContent="Tasks could not load: "+error.message;return;}
+   if(!tasks?.length){box.textContent="No published Telegram tasks are available right now.";return;}
+   box.innerHTML=tasks.map(t=>{
+     const submissions=t.my_submissions||[];
+     const latest=submissions[0];
+     const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
+     const status=latest?latest.status:"Not submitted";
+     const locked=latest&&["pending","approved"].includes(latest.status);
+     return '<article class="tg-task"><div class="tg-meta">'+escapeHtml(t.task_type.replaceAll("_"," "))+' · '+Number(t.points_reward)+' Coins · '+(t.evidence_required?'Proof required':'Proof optional')+'</div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p><b>'+escapeHtml(t.title)+'</b></p><p>'+escapeHtml(t.description)+'</p><p class="tg-meta">Start: '+escapeHtml(t.starts_at?new Date(t.starts_at).toLocaleString():"—")+' · End: '+escapeHtml(t.ends_at?new Date(t.ends_at).toLocaleString():"—")+'</p>'+(url?'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">↗ Open task link</a>':'')+'<p><b>My status:</b> '+escapeHtml(status)+(latest?.review_note?' · '+escapeHtml(latest.review_note):'')+'</p>'+(locked?'':('<form class="tg-submit" data-task-submit="'+escapeHtml(t.id)+'"><textarea name="proof" maxlength="1000" required placeholder="Write what you completed / proof details"></textarea>'+(t.evidence_required?'<input name="evidence" type="url" required placeholder="Proof URL (https://...)">':'<input name="evidence" type="url" placeholder="Optional proof URL">')+'<button class="primary" type="submit">Submit for Admin Approval</button></form>'))+'</article>';
+   }).join("");
+ }
+ // Keep the Telegram Mini App task feed synchronized with Admin publishes and pauses.
+ // Only the authenticated guest RPC is polled; no direct table access is exposed.
+ let taskRefreshBusy=false,lastTaskRefresh=0;
+ async function refreshLiveTelegramTasks(){
+   if(taskRefreshBusy||document.hidden)return;
+   const {data:{session}}=await supa.auth.getSession();
+   if(!session)return;
+   taskRefreshBusy=true;
+   try{await loadTelegramTasks();lastTaskRefresh=Date.now();}
+   finally{taskRefreshBusy=false;}
+ }
+ $("refreshTelegramTasks").addEventListener("click",refreshLiveTelegramTasks);
+ // 5-second polling keeps published tasks near-live without widening table permissions.
+ setInterval(refreshLiveTelegramTasks,5000);
+ document.addEventListener("visibilitychange",()=>{
+   if(!document.hidden && Date.now()-lastTaskRefresh>1500) refreshLiveTelegramTasks();
+ });
+
+ $("telegramTasksList").addEventListener("submit",async e=>{
+   const form=e.target.closest("[data-task-submit]");if(!form)return;e.preventDefault();
+   const button=form.querySelector("button");button.disabled=true;button.textContent="Submitting…";
+   try{
+     const proof=form.elements.proof.value.trim(),evidence=form.elements.evidence.value.trim()||null;
+     const {data,error}=await supa.rpc("sbpf_telegram_guest_submit_task",{p_task_id:form.dataset.taskSubmit,p_proof_note:proof,p_evidence_url:evidence});
+     if(error)throw error;
+     if(!data)throw new Error("Submission was not saved.");
+     await loadTelegramTasks();
+     if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+   }catch(err){button.disabled=false;button.textContent="Submit for Admin Approval";alert("Task submission failed: "+err.message);}
+ });
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  $("refresh").addEventListener("click",async()=>{if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred("light");await loadDashboard();});
  $("logout").addEventListener("click",async()=>{await supa?.auth.signOut();$("balance").textContent="—";$("walletStatus").textContent="Not linked";$("memberStatus").textContent="Secure member login required";$("walletNote").textContent="Sign in to load your wallet";$("transactions").textContent="Sign in to view your transaction history.";$("logout").classList.add("hidden");document.querySelectorAll(".status").forEach(s=>s.textContent="Sign in to check");});

@@ -5,19 +5,39 @@ on:
     branches: ["main"]
     paths:
       - "telegram-rewards/**"
+      - "telegram-admin/**"
+      - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
+      - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
+      - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
+      - "supabase/migrations/20261227000900_telegram_reward_categories.sql"
+      - "supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql"
+      - "supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql"
       - "supabase/functions/sbpf-telegram-guest-auth/**"
       - "supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql"
       - "supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql"
+      - "supabase/migrations/20261227000400_sbpf_telegram_referral_foundation.sql"
+      - "supabase/migrations/20261227000500_sbpf_telegram_referral_qualification_rewards.sql"
       - "supabase/tests/telegram_guest_accounts_contract.sql"
+      - "supabase/tests/telegram_referral_contract.sql"
+      - "supabase/tests/telegram_referral_behavior.sql"
       - ".github/workflows/telegram-rewards-validation.yml"
   push:
     branches: ["feature/**"]
     paths:
       - "telegram-rewards/**"
+      - "telegram-admin/**"
+      - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
+      - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
+      - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
+      - "supabase/migrations/20261227000900_telegram_reward_categories.sql"
       - "supabase/functions/sbpf-telegram-guest-auth/**"
       - "supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql"
       - "supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql"
+      - "supabase/migrations/20261227000400_sbpf_telegram_referral_foundation.sql"
+      - "supabase/migrations/20261227000500_sbpf_telegram_referral_qualification_rewards.sql"
       - "supabase/tests/telegram_guest_accounts_contract.sql"
+      - "supabase/tests/telegram_referral_contract.sql"
+      - "supabase/tests/telegram_referral_behavior.sql"
       - ".github/workflows/telegram-rewards-validation.yml"
   workflow_dispatch:
 
@@ -57,6 +77,7 @@ jobs:
           CREATE ROLE anon NOLOGIN;
           CREATE ROLE authenticated NOLOGIN;
           CREATE SCHEMA auth;
+          CREATE FUNCTION public.is_admin() RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
           CREATE TABLE auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
           CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id));
           CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
@@ -65,6 +86,21 @@ jobs:
             AS 'SELECT coalesce(nullif(current_setting(''request.jwt.claims'', true), '''')::jsonb, ''{}''::jsonb)';
           CREATE TABLE public.sbpf_reward_wallets (
             member_profile_id uuid PRIMARY KEY, wallet_status text, pin_hash text
+          );
+          CREATE TABLE public.sbpf_reward_tasks (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_code text NOT NULL UNIQUE,
+            task_name text, title text NOT NULL, description text NOT NULL DEFAULT '', task_type text NOT NULL,
+            points_reward integer NOT NULL DEFAULT 0, max_claims_per_member integer NOT NULL DEFAULT 1,
+            video_url text, evidence_required boolean NOT NULL DEFAULT true,
+            status text NOT NULL DEFAULT 'draft', starts_at timestamptz, ends_at timestamptz,
+            created_by uuid, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
+          );
+          CREATE TABLE public.sbpf_reward_submissions (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_id uuid NOT NULL REFERENCES public.sbpf_reward_tasks(id),
+            member_profile_id uuid NOT NULL, submission_date date NOT NULL DEFAULT current_date,
+            proof_note text NOT NULL DEFAULT '', evidence_url text, status text NOT NULL DEFAULT 'pending',
+            points_awarded integer NOT NULL DEFAULT 0, reviewed_by uuid, reviewed_at timestamptz, review_note text,
+            created_at timestamptz NOT NULL DEFAULT now()
           );
           CREATE TABLE public.sbpf_reward_wallet_ledger (
             member_profile_id uuid, points_delta integer, description text, entry_type text, created_at timestamptz DEFAULT now()
@@ -84,14 +120,32 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000400_sbpf_telegram_referral_foundation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000500_sbpf_telegram_referral_qualification_rewards.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
 
       - name: Run database security contract checks
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
+
+      - name: Run Telegram referral contract and behavior tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_referral_contract.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_referral_behavior.sql
 
       - name: Verify migrations are repeatable
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000400_sbpf_telegram_referral_foundation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000500_sbpf_telegram_referral_qualification_rewards.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
 
   guest-function-static-check:
     runs-on: ubuntu-latest

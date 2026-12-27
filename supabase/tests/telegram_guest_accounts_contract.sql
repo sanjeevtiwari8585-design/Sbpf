@@ -42,7 +42,8 @@ BEGIN
   SELECT count(*) INTO v_fk_constraints
   FROM pg_constraint
   WHERE conrelid = 'public.sbpf_telegram_guest_accounts'::regclass
-    AND contype = 'f';
+    AND contype = 'f'
+    AND confrelid = 'auth.users'::regclass;
   IF v_fk_constraints <> 1 THEN
     RAISE EXCEPTION 'Expected exactly one auth.users foreign key; found %', v_fk_constraints;
   END IF;

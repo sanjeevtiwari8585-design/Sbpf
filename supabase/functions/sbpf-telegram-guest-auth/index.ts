@@ -106,7 +106,12 @@ Deno.serve(async (req: Request) => {
     if (lookupError) throw lookupError;
 
     let userId: string;
+    let guestReferralCode: string | null = null;
     if (existing) {
+      const { data: guestIdentity, error: guestIdentityError } = await admin.from("sbpf_telegram_guest_accounts")
+        .select("referral_code").eq("id", existing.id).single();
+      if (guestIdentityError) throw guestIdentityError;
+      guestReferralCode = guestIdentity.referral_code;
       if (existing.locked_until && new Date(existing.locked_until).getTime() > Date.now()) {
         return reply({ error: "Too many incorrect attempts. Try again after 15 minutes." }, 429);
       }
@@ -126,8 +131,25 @@ Deno.serve(async (req: Request) => {
       }).eq("id", existing.id);
       if (error) throw error;
     } else {
+      const requestedReferralCode = String(body.startParam ?? "").trim().toUpperCase();
+      let referredByGuestId: string | null = null;
+      if (requestedReferralCode) {
+        if (!/^[A-F0-9]{6,16}$/.test(requestedReferralCode)) {
+          return reply({ error: "Referral link is invalid. Ask your inviter for a fresh link." }, 400);
+        }
+        const { data: inviter, error: inviterError } = await admin.from("sbpf_telegram_guest_accounts")
+          .select("id,first_day_qualified_at").eq("referral_code", requestedReferralCode).maybeSingle();
+        if (inviterError) throw inviterError;
+        if (!inviter) return reply({ error: "Referral link is not valid." }, 400);
+        if (!inviter.first_day_qualified_at) {
+          return reply({ error: "This referral link is not active yet. The inviter must complete all required tasks first." }, 403);
+        }
+        referredByGuestId = inviter.id;
+      }
       const salt = randomHex(16);
       const pinHash = await derivePin(pin, salt);
+      const referralCode = randomHex(6).toUpperCase();
+      guestReferralCode = referralCode;
       const email = `telegram-${telegram.id}@telegram.sbpf.invalid`;
       const randomPassword = randomHex(32) + "aA1!";
       const { data: created, error: createError } = await admin.auth.admin.createUser({
@@ -139,7 +161,9 @@ Deno.serve(async (req: Request) => {
       createdUserId = userId;
       const { error: insertError } = await admin.from("sbpf_telegram_guest_accounts").insert({
         telegram_user_id: telegram.id, auth_user_id: userId, mobile,
-        mobile_verified: false, pin_salt: salt, pin_hash: pinHash, last_login_at: new Date().toISOString(),
+        mobile_verified: false, pin_salt: salt, pin_hash: pinHash,
+        referral_code: referralCode, referred_by_guest_id: referredByGuestId,
+        last_login_at: new Date().toISOString(),
       });
       if (insertError) {
         await admin.auth.admin.deleteUser(userId);
@@ -162,7 +186,7 @@ Deno.serve(async (req: Request) => {
     const tokenHash = magic?.properties?.hashed_token;
     if (magicError || !tokenHash) throw magicError ?? new Error("Guest login token unavailable");
     createdUserId = null;
-    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, mobile_verified: false });
+    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, mobile_verified: false, referral_code: guestReferralCode });
   } catch (error) {
     console.error("telegram guest auth failed", error instanceof Error ? error.message : "unknown");
     if (createdUserId) {
