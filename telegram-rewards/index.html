@@ -212,6 +212,34 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 @keyframes sbpf-card-aura{to{transform:rotate(360deg)}}
 @media(max-width:420px){#rewards{gap:10px}#rewards .reward{min-height:170px;padding:13px 11px}#rewards .reward .icon{width:51px;height:51px;font-size:27px}#rewards .reward strong{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#rewards .reward,#rewards .reward:before,#rewards .reward .icon{animation:none!important;transition:none!important}}
+
+/* Individual animated 3D identity for each SBPF reward icon */
+#rewards .reward .icon{overflow:visible;transform-style:preserve-3d;will-change:transform;position:relative}
+#rewards .reward .icon:after{content:"";position:absolute;inset:-5px;border:1px solid color-mix(in srgb,var(--accent,#d7b34b) 55%,transparent);border-radius:20px;opacity:0;pointer-events:none;animation:sbpf-icon-ring 3.6s ease-in-out infinite}
+#rewards .reward:nth-child(1) .icon{animation:sbpf-play-pop 2.8s ease-in-out infinite}
+#rewards .reward:nth-child(2) .icon{animation:sbpf-wheel-spin 4.2s ease-in-out infinite}
+#rewards .reward:nth-child(3) .icon{animation:sbpf-star-twinkle 2.4s ease-in-out infinite}
+#rewards .reward:nth-child(4) .icon{animation:sbpf-bell-ring 2.8s ease-in-out infinite}
+#rewards .reward:nth-child(5) .icon{animation:sbpf-share-link 3s ease-in-out infinite}
+#rewards .reward:nth-child(6) .icon{animation:sbpf-task-check 2.6s ease-in-out infinite}
+#rewards .reward:nth-child(7) .icon{animation:sbpf-calendar-check 3.2s ease-in-out infinite}
+#rewards .reward:nth-child(8) .icon{animation:sbpf-referral-bounce 2.7s ease-in-out infinite}
+#rewards .reward:nth-child(9) .icon{animation:sbpf-target-hit 3s ease-in-out infinite}
+#rewards .reward:nth-child(10) .icon{animation:sbpf-helping-hands 3.1s ease-in-out infinite}
+#rewards .reward:nth-child(3n) .icon:after{animation-delay:.7s}
+@keyframes sbpf-icon-ring{0%,100%{transform:scale(.88) rotate(0);opacity:0}45%{transform:scale(1.12) rotate(12deg);opacity:.7}70%{opacity:0}}
+@keyframes sbpf-play-pop{0%,100%{transform:translateZ(28px) scale(1) rotate(-3deg)}48%{transform:translateZ(42px) scale(1.13) rotate(3deg)}}
+@keyframes sbpf-wheel-spin{0%,15%,100%{transform:translateZ(28px) rotate(0)}65%{transform:translateZ(38px) rotate(22deg)}}
+@keyframes sbpf-star-twinkle{0%,100%{transform:translateZ(28px) scale(1) rotate(-5deg);filter:drop-shadow(0 0 0 transparent)}50%{transform:translateZ(40px) scale(1.16) rotate(8deg);filter:drop-shadow(0 0 9px #ffe28b)}}
+@keyframes sbpf-bell-ring{0%,70%,100%{transform:translateZ(28px) rotate(0)}76%{transform:translateZ(38px) rotate(14deg)}82%{transform:translateZ(38px) rotate(-13deg)}88%{transform:translateZ(32px) rotate(8deg)}}
+@keyframes sbpf-share-link{0%,100%{transform:translateZ(28px) rotateY(0) scale(1)}50%{transform:translateZ(40px) rotateY(24deg) scale(1.1)}}
+@keyframes sbpf-task-check{0%,100%{transform:translateZ(28px) scale(1)}42%{transform:translateZ(38px) scale(1.12) rotate(-5deg)}58%{transform:translateZ(34px) scale(.97) rotate(4deg)}}
+@keyframes sbpf-calendar-check{0%,100%{transform:translateZ(28px) rotateX(0)}45%{transform:translateZ(40px) rotateX(22deg) scale(1.08)}}
+@keyframes sbpf-referral-bounce{0%,100%{transform:translateZ(28px) translateY(0)}35%{transform:translateZ(40px) translateY(-6px)}55%{transform:translateZ(30px) translateY(1px)}}
+@keyframes sbpf-target-hit{0%,65%,100%{transform:translateZ(28px) scale(1) rotate(0)}78%{transform:translateZ(42px) scale(1.16) rotate(8deg)}88%{transform:translateZ(32px) scale(.96) rotate(-4deg)}}
+@keyframes sbpf-helping-hands{0%,100%{transform:translateZ(28px) rotate(-4deg) scale(1)}50%{transform:translateZ(40px) rotate(5deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#rewards .reward .icon,#rewards .reward .icon:after{animation:none!important}}
+
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
