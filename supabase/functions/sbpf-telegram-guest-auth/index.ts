@@ -30,8 +30,8 @@ async function verifyTelegram(initData: string) {
   const age = Math.floor(Date.now() / 1000) - authDate;
   if (age < -30 || age > 300) return null;
   p.delete("hash");
-  const check = [...p.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k,v]) => `${k}=${v}`).join("\n");
-  const secret = await hmac(enc.encode(BOT_TOKEN), "WebAppData");
+  const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join("\n");
+  const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
   const expected = hex(await hmac(secret, check));
   if (expected.toLowerCase() !== hash.toLowerCase()) return null;
   try {
