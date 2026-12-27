@@ -135,6 +135,29 @@ button:active{transform:translateY(1px)}
 @keyframes spark-pulse{to{opacity:.25;filter:blur(1px)}}
 @media(max-width:380px){#globalLoader .network-sparks i{--r:112px}}
 
+
+/* SBPF Rewards — animated 3D reward showcase */
+#rewards{perspective:1100px;perspective-origin:50% 35%;gap:14px}
+#rewards .reward{isolation:isolate;overflow:hidden;position:relative;min-height:174px;padding:17px 15px 15px;transform-style:preserve-3d;will-change:transform;animation:reward-float 5.2s ease-in-out infinite;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+#rewards .reward:nth-child(2n){animation-delay:-1.1s}
+#rewards .reward:nth-child(3n){animation-delay:-2.2s}
+#rewards .reward:before{content:"";position:absolute;z-index:-2;inset:-45% -25%;background:conic-gradient(from 0deg,transparent 0 35%,rgba(211,174,91,.19) 42%,transparent 52% 100%);animation:reward-aura 12s linear infinite}
+#rewards .reward:after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fffaf5 58%,#f7edf0 100%);pointer-events:none}
+#rewards .reward .icon{position:relative;z-index:1;width:54px;height:54px;margin:0 0 12px;border-radius:17px;font-size:28px;background:linear-gradient(145deg,#fff8e9,#f0dba9);box-shadow:7px 8px 15px rgba(71,37,21,.13),inset 2px 2px 5px #fff;transform:translateZ(27px);animation:icon-hover 3.4s ease-in-out infinite}
+#rewards .reward:nth-child(2n) .icon{animation-delay:-.8s}
+#rewards .reward strong,#rewards .reward small,#rewards .reward .status{position:relative;z-index:1;transform:translateZ(15px)}
+#rewards .reward strong{font-size:13px}
+#rewards .reward .status{align-self:flex-start;box-shadow:0 3px 8px rgba(80,50,30,.07)}
+#rewards .reward:not(:disabled):hover{transform:translateY(-8px) rotateX(5deg) rotateY(-4deg) scale(1.025);box-shadow:0 22px 35px rgba(70,25,40,.16),0 5px 12px rgba(198,154,67,.12);border-color:#c69a43}
+#rewards .reward:nth-child(3n) .icon{background:linear-gradient(145deg,#f4e8ff,#ddc8f4)}
+#rewards .reward:nth-child(4n) .icon{background:linear-gradient(145deg,#e6f8f2,#b9e4d6)}
+#rewards .reward:nth-child(5n) .icon{background:linear-gradient(145deg,#fff0e4,#f5c9a9)}
+#rewards .reward:focus-visible{outline:3px solid #c69a43;outline-offset:3px}
+@keyframes reward-float{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-4px) rotateX(1.2deg)}}
+@keyframes icon-hover{0%,100%{transform:translateY(0) translateZ(27px) rotate(-3deg)}50%{transform:translateY(-5px) translateZ(32px) rotate(4deg)}}
+@keyframes reward-aura{to{transform:rotate(360deg)}}
+@media(max-width:380px){#rewards{gap:9px}#rewards .reward{padding:13px 11px;min-height:166px}#rewards .reward .icon{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){#rewards .reward,#rewards .reward:before,#rewards .reward .icon{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
@@ -152,7 +175,7 @@ button:active{transform:translateY(1px)}
 <g class="nodes" fill="#fff8d9" stroke="#f4bd55" stroke-width="1.5" filter="url(#goldGlow)"><circle cx="36" cy="57" r="3.5"/><circle cx="123" cy="53" r="4"/><circle cx="130" cy="108" r="3.8"/><circle cx="66" cy="128" r="3.5"/><circle cx="168" cy="148" r="3.6"/><circle cx="94" cy="87" r="2.5"/><circle cx="151" cy="75" r="2.5"/><circle cx="83" cy="151" r="2.2"/></g>
 <g class="wave-lines" fill="none" stroke="#f7c85f" stroke-width="1.1" opacity=".9"><path d="M8 90 Q53 20 100 88 T192 90"/><path d="M8 108 Q53 38 100 106 T192 108"/><path d="M8 126 Q53 56 100 124 T192 126"/></g></svg><div class="globe-halo"></div></div><div class="network-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="network-label">SBPF • Global Network</div><div class="loader-title">Connecting the World</div><div class="loader-sub">Preparing your secure rewards experience…</div><div class="loader-track"></div><div id="loaderNotice" role="status" style="display:none;margin:16px auto 0;max-width:300px;color:#ffe6a0;font-size:12px;line-height:1.5"></div></div></div>
 <div id="bootError" role="status" style="display:none;margin:12px;padding:12px;border:1px solid #e6c8ce;border-radius:12px;background:#fff;color:#781626;font:14px/1.5 system-ui">The app could not finish loading. Check your connection, then close and reopen this Mini App.</div><div class="app">
-<header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">TELEGRAM MINI APP</span></header>
+<header class="top"><div class="brand"><img class="logo" src="../public/assets/sbpf-logo.svg" alt="SBPF" onerror="this.style.display='none'"><div><strong>SBPF REWARDS</strong><small>Swarnim Bharat Parivar Foundation</small></div></div><span class="pill">LIVE REWARDS</span></header>
 <section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
 <div class="section-head"><h2>My Wallet</h2><small>Live SBPF account data</small></div>
 <section class="wallet"><div class="wallet-card"><span class="label">Available Coins</span><strong id="balance">—</strong><small id="walletNote">Register or sign in to view your wallet</small></div><div class="wallet-card"><span class="label">Wallet Status</span><strong id="walletStatus" style="font-size:15px">Not linked</strong><small id="memberStatus">Telegram guest account</small></div></section>
