@@ -56,7 +56,7 @@ jobs:
           grep -q 'value="link"' swarnim-book.html
           grep -q "type==='link'" swarnim-book.html
           test -s swarnim-media/index.html
-          grep -q 'SMLive News' swarnim-media/index.html
+          grep -q 'स्वर्णिम समाचार' swarnim-media/index.html
           grep -q 'swarnim-media/index.html' index.html
           grep -q 'swarnim_book_posts' swarnim-book.html
           grep -q 'swarnim_book_comments' swarnim-book.html
@@ -72,14 +72,14 @@ jobs:
           grep -q 'hms_create_diagnostic_order' hms.html
           test -s supabase/migrations/20261010130000_hms_secure_diagnostic_order_workflow.sql
           grep -q 'hms_create_diagnostic_order' supabase/migrations/20261010130000_hms_secure_diagnostic_order_workflow.sql
-          grep -q 'value="diagnostic_center"' hms.html
-          grep -q 'value="follow_up"' hms.html
+          grep -q '<option value="diagnostic_center">' hms.html
+          grep -q '<option value="follow_up">' hms.html
           grep -q 'value="emergency"' hms.html
           grep -q 'value="teleconsultation"' hms.html
           grep -q 'value="diagnosis"' hms.html
           grep -q 'value="discharge_summary"' hms.html
-          ! grep -q 'value="diagnostic_centre"' hms.html
-          ! grep -q 'value="Follow-up"' hms.html
+          ! grep -q '<option value="diagnostic_centre">' hms.html
+          ! grep -q '<option value="Follow-up">' hms.html
           grep -q 'value="bonafide"' ems-academics.html
           grep -q 'value="achievement"' ems-academics.html
 
