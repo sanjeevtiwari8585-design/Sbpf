@@ -107,6 +107,11 @@ jobs:
       - name: Run database security contract checks
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
 
+      - name: Run Telegram referral contract and behavior tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_referral_contract.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_referral_behavior.sql
+
       - name: Verify migrations are repeatable
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql
