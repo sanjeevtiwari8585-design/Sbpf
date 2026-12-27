@@ -1,3 +1,30 @@
+-- Telegram-only Admin Panel RPCs. Isolated from the main SBPF admin role.
+begin;
+
+create table if not exists public.sbpf_telegram_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null default 'telegram_admin' check (role = 'telegram_admin'),
+  created_at timestamptz not null default now()
+);
+
+alter table public.sbpf_telegram_admins enable row level security;
+revoke all on table public.sbpf_telegram_admins from public, anon, authenticated;
+
+create or replace function public.is_telegram_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.sbpf_telegram_admins a
+    where a.user_id = auth.uid() and a.role = 'telegram_admin'
+  );
+$$;
+revoke all on function public.is_telegram_admin() from public, anon;
+grant execute on function public.is_telegram_admin() to authenticated;
+
 -- Telegram-only Admin Panel RPCs. All reads/writes are isolated to Telegram guest accounts.
 begin;
 
@@ -6,7 +33,7 @@ returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare v_result jsonb;
 begin
-  if auth.uid() is null or not public.is_admin() then
+  if auth.uid() is null or not public.is_telegram_admin() then
     raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501';
   end if;
   select jsonb_build_object(
@@ -54,7 +81,7 @@ create or replace function public.sbpf_telegram_admin_create_task(
 as $$
 declare v_id uuid;
 begin
-  if auth.uid() is null or not public.is_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
+  if auth.uid() is null or not public.is_telegram_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
   if length(trim(coalesce(p_title,''))) not between 3 and 140 then raise exception 'INVALID_TASK_TITLE'; end if;
   if p_task_type not in ('video_watch','daily_task','team_service') then raise exception 'INVALID_TASK_TYPE'; end if;
   if p_points_reward < 1 or p_points_reward > 10000 then raise exception 'INVALID_TASK_REWARD'; end if;
@@ -69,7 +96,7 @@ create or replace function public.sbpf_telegram_admin_set_task_status(p_task_id 
 returns boolean language plpgsql security definer set search_path = ''
 as $$
 begin
-  if auth.uid() is null or not public.is_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
+  if auth.uid() is null or not public.is_telegram_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
   if p_status not in ('draft','published','paused','archived') then raise exception 'INVALID_TASK_STATUS'; end if;
   update public.sbpf_reward_tasks set status=p_status,updated_at=now() where id=p_task_id;
   if not found then raise exception 'TASK_NOT_FOUND'; end if;
@@ -83,7 +110,7 @@ create or replace function public.sbpf_telegram_admin_review_submission(
 as $$
 declare v_submission public.sbpf_reward_submissions%rowtype; v_guest_id uuid;
 begin
-  if auth.uid() is null or not public.is_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
+  if auth.uid() is null or not public.is_telegram_admin() then raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501'; end if;
   if p_decision not in ('approved','rejected') then raise exception 'INVALID_REVIEW_DECISION'; end if;
   select s.* into v_submission from public.sbpf_reward_submissions s
   join public.sbpf_telegram_guest_accounts g on g.auth_user_id=s.member_profile_id
