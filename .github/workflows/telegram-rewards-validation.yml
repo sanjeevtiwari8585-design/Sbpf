@@ -127,6 +127,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
 
       - name: Run database security contract checks
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
