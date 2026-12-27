@@ -67,18 +67,7 @@ begin
     return new;
   end if;
 
-  -- Unique referred_member_row_id makes retries and repeated updates idempotent.
-  insert into public.sbpf_direct_referral_rewards
-    (referred_member_row_id, referrer_member_row_id, referrer_user_id, coins_awarded)
-  values (new.id, v_referrer.id, v_referrer.user_id, 50)
-  on conflict (referred_member_row_id) do nothing
-  returning id into v_reward_id;
-
-  if v_reward_id is null then
-    return new;
-  end if;
-
-  -- Create only an empty wallet shell if this eligible referrer does not yet have one.
+  -- Ensure a wallet shell exists, but never credit a locked or closed wallet.
   insert into public.sbpf_reward_wallets(member_profile_id)
   values (v_referrer.user_id)
   on conflict (member_profile_id) do nothing;
@@ -88,10 +77,17 @@ begin
   where w.member_profile_id = v_referrer.user_id;
 
   if v_wallet_status is distinct from 'active' then
-    -- Keep the reward pending for admin review instead of crediting a locked/closed wallet.
-    update public.sbpf_direct_referral_rewards
-      set status = 'credited'
-      where id = v_reward_id;
+    return new;
+  end if;
+
+  -- Unique referred_member_row_id makes retries and repeated updates idempotent.
+  insert into public.sbpf_direct_referral_rewards
+    (referred_member_row_id, referrer_member_row_id, referrer_user_id, coins_awarded)
+  values (new.id, v_referrer.id, v_referrer.user_id, 50)
+  on conflict (referred_member_row_id) do nothing
+  returning id into v_reward_id;
+
+  if v_reward_id is null then
     return new;
   end if;
 
