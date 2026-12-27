@@ -16,9 +16,10 @@ insert into auth.users(id)
 select auth_id from referral_test_guests;
 
 insert into public.sbpf_telegram_guest_accounts
-  (id, telegram_user_id, auth_user_id, mobile, pin_salt, pin_hash, created_at, updated_at)
+  (id, telegram_user_id, auth_user_id, mobile, referral_code, pin_salt, pin_hash, created_at, updated_at)
 select guest_id, 900000000000 + level_no, auth_id,
        '+9199000000' || lpad(level_no::text,2,'0'),
+       'TST' || lpad(level_no::text, 9, '0'),
        'test-salt', 'test-hash', now(), now()
 from referral_test_guests;
 
