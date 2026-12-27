@@ -1,0 +1,118 @@
+name: SBPF Telegram Rewards validation
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "telegram-rewards/**"
+      - "supabase/functions/sbpf-telegram-guest-auth/**"
+      - "supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql"
+      - "supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql"
+      - "supabase/tests/telegram_guest_accounts_contract.sql"
+      - ".github/workflows/telegram-rewards-validation.yml"
+  push:
+    branches: ["feature/**"]
+    paths:
+      - "telegram-rewards/**"
+      - "supabase/functions/sbpf-telegram-guest-auth/**"
+      - "supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql"
+      - "supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql"
+      - "supabase/tests/telegram_guest_accounts_contract.sql"
+      - ".github/workflows/telegram-rewards-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guest-database-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: telegram_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d telegram_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: telegram_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare isolated Supabase auth schema
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE anon NOLOGIN;
+          CREATE ROLE authenticated NOLOGIN;
+          CREATE SCHEMA auth;
+          CREATE TABLE auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id));
+          CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
+            AS 'SELECT nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
+          CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE
+            AS 'SELECT coalesce(nullif(current_setting(''request.jwt.claims'', true), '''')::jsonb, ''{}''::jsonb)';
+          CREATE TABLE public.sbpf_reward_wallets (
+            member_profile_id uuid PRIMARY KEY, wallet_status text, pin_hash text
+          );
+          CREATE TABLE public.sbpf_reward_wallet_ledger (
+            member_profile_id uuid, points_delta integer, description text, entry_type text, created_at timestamptz DEFAULT now()
+          );
+          CREATE TABLE public.sbpf_reward_wallet_transfers (
+            sender_profile_id uuid, amount integer, status text
+          );
+          CREATE TABLE public.sbpf_reward_redemptions (
+            member_profile_id uuid, points_requested integer, status text
+          );
+          CREATE TABLE public.sbpf_reward_product_orders (
+            member_profile_id uuid, coins_cost integer, status text
+          );
+          SQL
+
+      - name: Apply Telegram guest migration
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+
+      - name: Run database security contract checks
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
+
+      - name: Verify migrations are repeatable
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000200_sbpf_telegram_guest_accounts.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+
+  guest-function-static-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Telegram guest auth function
+        run: deno check supabase/functions/sbpf-telegram-guest-auth/index.ts
+      - name: Verify key security controls are present
+        run: |
+          grep -q 'verifyTelegram' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'hmac(enc.encode(BOT_TOKEN), "WebAppData")' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'iterations: 310000' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'failed_attempts' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'mobile_verified: false' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'sbpf_telegram_guest_wallet_snapshot' telegram-rewards/index.html
+          grep -q 'sbpf_telegram_guest_accounts' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          grep -q 'auth.sessions' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+          grep -q 'grant execute on function public.sbpf_telegram_guest_wallet_snapshot() to authenticated' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
+
