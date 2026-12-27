@@ -107,7 +107,7 @@ jobs:
       - name: Verify key security controls are present
         run: |
           grep -q 'verifyTelegram' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'hmac(enc.encode(BOT_TOKEN), "WebAppData")' supabase/functions/sbpf-telegram-guest-auth/index.ts
+          grep -q 'hmac(enc.encode("WebAppData"), BOT_TOKEN)' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'iterations: 310000' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/sbpf-telegram-guest-auth/index.ts
