@@ -154,6 +154,35 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO auth.users(id,raw_user_meta_data) VALUES
+            ('11111111-1111-4111-8111-111111111111','{"display_name":"Telegram Test Guest"}'::jsonb),
+            ('22222222-2222-4222-8222-222222222222','{"display_name":"Telegram Test Admin"}'::jsonb);
+          INSERT INTO public.sbpf_telegram_guest_accounts(
+            id,telegram_user_id,auth_user_id,mobile,mobile_verified,pin_salt,pin_hash,
+            failed_attempts,created_at,updated_at,last_login_at,referral_code
+          ) VALUES (
+            'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',123456789,
+            '11111111-1111-4111-8111-111111111111','919876543210',false,'salt-test','hash-test',
+            0,now()-interval '30 minutes',now()-interval '30 minutes',now()-interval '5 minutes','ABCDEF123456'
+          );
+          INSERT INTO public.sbpf_telegram_admins(user_id,role)
+          VALUES ('22222222-2222-4222-8222-222222222222','telegram_admin');
+          INSERT INTO public.sbpf_reward_categories(slug,title,description,icon,reward_label,reward_mode,action_label,is_enabled,display_order)
+          VALUES ('daily-task','Daily Task','Telegram test category','🎯','10 Coins','fixed','Start',true,1);
+          INSERT INTO public.sbpf_reward_tasks(
+            task_code,task_name,title,description,task_type,points_reward,max_claims_per_member,
+            video_url,evidence_required,status,starts_at,ends_at,created_by,created_at,updated_at
+          ) VALUES
+            ('TG-TEST-001','First Task','First Task Title','First task description','daily_task',10,1,
+             null,true,'published',now()-interval '2 hours',null,'22222222-2222-4222-8222-222222222222',now()-interval '3 hours',now()),
+            ('TG-TEST-002','Second Task','Second Task Title','Second task description','daily_task',10,1,
+             null,true,'published',now()-interval '2 hours',null,'22222222-2222-4222-8222-222222222222',now()-interval '3 hours',now());
+          INSERT INTO public.sbpf_reward_wallets(member_profile_id,wallet_status)
+          VALUES ('11111111-1111-4111-8111-111111111111','active');
+          INSERT INTO public.sbpf_reward_wallet_ledger(member_profile_id,points_delta,description,entry_type)
+          VALUES ('11111111-1111-4111-8111-111111111111',500,'Legacy SBPF-only test points','legacy_test');
+          SQL
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_telegram_guest_data_backfill.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000300_telegram_admin_rpcs.sql
