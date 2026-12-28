@@ -479,10 +479,10 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
 <div class="section-head"><h2>My Dashboard</h2><small>Member services</small></div>
 <section class="modules"><div class="module">🏆 Reward Activity</div><div class="module">👤 Member Profile</div><div class="module">🌱 Referral Dashboard</div><div class="module">🔔 Notifications</div><div class="module">💬 Help &amp; Support</div><div class="module">🧾 Coin History</div></section>
-<div class="notice"><strong>Account security:</strong> Telegram identity is verified by signed Mini App data. Mobile is unverified until OTP verification. Telegram Coins are maintained in a separate Telegram Rewards wallet and ledger; they do not change your SBPF Member Wallet or SBPF Rewards balance.</div>
+<div class="notice">Telegram Coins are maintained in a separate Telegram Rewards wallet and ledger; they do not change your SBPF Member Wallet or SBPF Rewards balance.</div>
 <footer class="footer">SBPF Rewards • Secure member experience</footer>
 </div>
-<div id="loginPanel"><div class="login-card"><h2>Telegram Rewards Account</h2><p>Create your Telegram guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
+<div id="loginPanel"><div class="login-card"><h2>Telegram Rewards Account</h2><p>Sign in or create your account using only your mobile number and 4-digit PIN.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
 <script>
 /* Telegram WebView failsafe: never leave a blank screen if a remote SDK or startup event stalls. */
 (function(){setTimeout(function(){var n=document.getElementById("loaderNotice");if(n){n.style.display="block";n.textContent="Still connecting securely… Please keep this screen open. If this continues, close and reopen the Mini App.";}},12000);setTimeout(function(){var loader=document.getElementById("globalLoader");if(loader&&!loader.classList.contains("is-hidden")){loader.classList.add("is-hidden");}},18000);})();
@@ -531,7 +531,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  $("connect")?.addEventListener("click",()=>{
    const telegramApp=window.Telegram?.WebApp;
    if(!telegramApp?.initData){
-     $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";
+     $("loginError").textContent="Open this page inside Telegram to continue.";
      panel.classList.add("show");
      return;
    }
@@ -562,7 +562,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(!session){
        box.innerHTML='<div class="tg-task-empty"><strong>Login required</strong>Sign in to see published tasks in this category.</div>';
        $("loginPanel").classList.add("show");
-       $("loginError").textContent=window.Telegram?.WebApp?.initData?"Please sign in to load your reward tasks.":"Open this page inside Telegram to verify your Telegram account.";
+       $("loginError").textContent=window.Telegram?.WebApp?.initData?"Please sign in to load your reward tasks.":"Open this page inside Telegram to continue.";
        return;
      }
      await refreshLiveTelegramTasks();
@@ -618,7 +618,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  document.querySelectorAll("[data-close-task-modal]").forEach(el=>el.addEventListener("click",closeTelegramTaskModal));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTelegramTaskModal();});
 
- const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
+ const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to continue.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
  $("cancelLogin").addEventListener("click",()=>panel.classList.remove("show"));
  $("loginForm").addEventListener("submit",async e=>{
    e.preventDefault();$("loginError").textContent="";
@@ -632,14 +632,14 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(!/^\+?[0-9]{10,15}$/.test(mobile.replace(/[\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
      const res=await fetch(PROJECT_URL+"/functions/v1/tg-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin,startParam})});
      const data=await res.json().catch(()=>({}));
-     if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
-     const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
+     if(!res.ok||!data.session?.access_token||!data.session?.refresh_token)throw new Error(data.error||"Mobile number or PIN login failed.");
+     const {data:auth,error}=await supa.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
      $("pin").value="";panel.classList.remove("show");
      $("connect").classList.add("hidden");$("logout").classList.remove("hidden");
      $("guestProfile").style.display="block";
      $("guestProfileMessage").textContent="Login successful. Refreshing your rewards dashboard…";
-     setWalletStatus("Linked");$("memberStatus").textContent="Telegram guest account • mobile unverified";
+     setWalletStatus("Linked");$("memberStatus").textContent="Telegram guest account";
      // The SIGNED_IN listener below refreshes the dashboard exactly once.
      // Keep login success separate from any later dashboard loading problem.
    }catch(err){
@@ -718,13 +718,13 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
  // Keep the visible app synchronized with Supabase auth changes. Supabase emits
- // SIGNED_IN after verifyOtp; schedule the dashboard refresh outside its callback.
+ // SIGNED_IN after setSession; schedule the dashboard refresh outside its callback.
  supa.auth.onAuthStateChange((event,session)=>{
    if(event==="SIGNED_IN"&&session){
      $("connect").classList.add("hidden");
      $("logout").classList.remove("hidden");
      setWalletStatus("Linked");
-     $("memberStatus").textContent="Telegram guest account • mobile unverified";
+     $("memberStatus").textContent="Telegram guest account";
      Promise.resolve().then(()=>loadDashboard()).catch(err=>{
        $("guestProfileMessage").textContent="Login successful, but the dashboard did not refresh. Tap Refresh to retry.";
        console.error("SBPF auth-state dashboard refresh failed",err);
