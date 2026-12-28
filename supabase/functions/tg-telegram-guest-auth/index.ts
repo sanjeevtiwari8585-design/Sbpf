@@ -1,10 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
-const URL = Deno.env.get("SUPABASE_URL")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN")!;
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -22,7 +18,7 @@ async function hmac(key: Uint8Array, value: string) {
   const k = await crypto.subtle.importKey("raw", new Uint8Array(key).buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(value)));
 }
-export async function verifyTelegram(initData: string, botToken = BOT_TOKEN, nowMs = Date.now()): Promise<{ user: { id: number; first_name: string } | null; reason: string }> {
+export async function verifyTelegram(initData: string, botToken = "", nowMs = Date.now()): Promise<{ user: { id: number; first_name: string } | null; reason: string }> {
   if (!botToken) return { user: null, reason: "missing_bot_token" };
   if (!initData) return { user: null, reason: "missing_init_data" };
   if (initData.length > 8192) return { user: null, reason: "init_data_too_large" };
@@ -68,6 +64,10 @@ const randomHex = (n: number) => {
 };
 
 if (import.meta.main) Deno.serve(async (req: Request) => {
+  const URL = Deno.env.get("SUPABASE_URL") ?? "";
+  const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+  const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   if (!URL || !ANON || !SERVICE || !BOT_TOKEN) return reply({ error: "Server configuration incomplete" }, 503);
