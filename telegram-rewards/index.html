@@ -437,7 +437,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 }
 @media(prefers-reduced-motion:reduce){.tg-task-spinner{animation:none!important}}
 
-</style></head>
+.guest-profile{padding:14px}.guest-profile-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.guest-profile-row>img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#f4e8e9;border:2px solid #e3c78d}.guest-profile-info{display:flex;flex:1;min-width:145px;flex-direction:column;gap:3px}.guest-profile-info strong{color:#5b1020}.guest-profile-info span{font-size:11px;color:#766b70;overflow-wrap:anywhere}.guest-profile-info button,.guest-photo-button{font-size:10px;padding:7px 10px;cursor:pointer}.guest-photo-button{display:inline-flex;align-items:center;border:1px solid #e7dadd;border-radius:10px;color:#651426;background:#fff;font-weight:800}\n</style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
 <defs><linearGradient id="landGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".5" stop-color="#d6a449"/><stop offset="1" stop-color="#8f5c2b"/></linearGradient><filter id="goldGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -458,7 +458,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <section class="hero"><div class="eyebrow">One community • One rewards system</div><h1 id="welcome">Welcome to SBPF Rewards</h1><p>Register or sign in with your mobile number and a 4-digit PIN. Verify your SBPF Member ID only when you are ready to redeem.</p><div class="hero-actions"><button class="primary" id="connect">Start / Sign In</button><button class="secondary" id="refresh">Refresh Wallet</button><button class="secondary hidden" id="logout">Sign Out</button></div></section>
 <div class="section-head"><h2>My Wallet</h2><small>Live SBPF account data</small></div>
 <section class="wallet"><div class="wallet-card"><span class="label">Available Coins</span><strong id="balance">—</strong><small id="walletNote">Register or sign in to view your wallet</small></div><div class="wallet-card"><span class="label">Wallet Status</span><strong id="walletStatus" style="font-size:15px">Not linked</strong><small id="memberStatus">Telegram guest account</small></div></section>
-<div class="section-head"><h2>All Reward Programs</h2><small>10 programs • live availability</small></div>
+<section class="panel guest-profile" id="guestProfile" style="display:none;margin-top:12px"><div class="guest-profile-row"><img id="guestAvatar" alt="Guest profile photo" src="" /><div class="guest-profile-info"><strong>Guest Profile</strong><span>Guest ID: <b id="guestId">—</b></span><button type="button" class="secondary" id="copyGuestId">Copy Guest ID</button></div><label class="secondary guest-photo-button" for="guestPhotoInput">Add / Change Photo</label><input id="guestPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden></div><div id="guestProfileMessage" class="muted" style="font-size:11px;margin-top:8px">Your profile photo is private to your guest account.</div></section>\n<div class="section-head"><h2>All Reward Programs</h2><small>10 programs • live availability</small></div>
 <section class="grid" id="rewards">
 <button class="reward" data-reward="watch-earn"><span class="icon">🎬</span><strong>Earn &amp; Play</strong><small>Watch eligible SBPF videos.</small><span class="status">Checking availability</span></button>
 <button class="reward" data-reward="spin-wheel"><span class="icon">🎡</span><strong>Spin Wheel</strong><small>View your spin eligibility.</small><span class="status">Checking availability</span></button>
@@ -505,7 +505,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  const panel=$("loginPanel");
  // Bind reward-card navigation immediately, before login/dashboard calls.
  // Every card opens the live Telegram task feed; task visibility remains server-controlled.
- let selectedTelegramTaskType=null;
+ let selectedTelegramTaskType=null;\n let currentGuestId=null;
  const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
  const telegramCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
  function openTelegramTaskModal(){
@@ -546,7 +546,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
      $("pin").value="";panel.classList.remove("show");
-     $("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("logout").classList.remove("hidden");
+     $("walletStatus").textContent="Linked";$("memberStatus").textContent="Telegram guest account • mobile unverified";$("connect").classList.add("hidden");$("logout").classList.remove("hidden");
      await loadDashboard();
    }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
    finally{submit.disabled=false;submit.textContent="Create Account / Login";}
@@ -554,7 +554,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  async function loadDashboard(){
    if(!supa)return;
    const {data:{session}}=await supa.auth.getSession();
-   if(!session){$("balance").textContent="—";$("walletNote").textContent="Sign in to load your wallet";$("walletStatus").textContent="Not linked";$("logout").classList.add("hidden");return;}
+   if(!session){$("balance").textContent="—";$("walletNote").textContent="Sign in to load your wallet";$("walletStatus").textContent="Not linked";$("connect").classList.remove("hidden");$("guestProfile").style.display="none";$("logout").classList.add("hidden");return;}
    $("walletStatus").textContent="Loading…";$("memberStatus").textContent="Checking secure member session";
    const [{data:wallet,error:walletError},{data:categories,error:categoryError}]=await Promise.all([
      supa.rpc("sbpf_telegram_guest_wallet_snapshot"),
@@ -589,7 +589,7 @@ document.addEventListener("DOMContentLoaded", async () => {
    }
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
-   $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
+   $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";\n   await loadGuestProfile(session);
    await loadTelegramTasks();
    $("logout").classList.remove("hidden");
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
@@ -610,7 +610,26 @@ document.addEventListener("DOMContentLoaded", async () => {
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
- function renderTelegramTaskFeed(tasks){
+  async function loadGuestProfile(session){
+   const {data:profile,error}=await supa.rpc("sbpf_telegram_guest_profile");
+   if(error||!profile?.guest_id){$("guestProfileMessage").textContent="Guest profile is temporarily unavailable.";return;}
+   currentGuestId=profile.guest_id;$("guestId").textContent=currentGuestId;$("guestProfile").style.display="block";
+   const {data:photo}=await supa.storage.from("sbpf-telegram-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
+   if(photo?.signedUrl){$("guestAvatar").src=photo.signedUrl;$("guestAvatar").alt="Guest profile photo";}
+   else{$("guestAvatar").removeAttribute("src");$("guestAvatar").alt="No profile photo added";}
+ }
+ $("copyGuestId").addEventListener("click",async()=>{if(!currentGuestId)return;try{await navigator.clipboard.writeText(currentGuestId);$("guestProfileMessage").textContent="Guest ID copied.";}catch{$("guestProfileMessage").textContent="Copy this Guest ID: "+currentGuestId;}});
+ $("guestPhotoInput").addEventListener("change",async event=>{
+   const file=event.target.files?.[0];if(!file)return;
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){$("guestProfileMessage").textContent="Choose JPG, PNG or WEBP image up to 3 MB.";event.target.value="";return;}
+   const {data:{session}}=await supa.auth.getSession();if(!session){$("guestProfileMessage").textContent="Please sign in again.";return;}
+   $("guestProfileMessage").textContent="Uploading profile photo…";
+   const {error}=await supa.storage.from("sbpf-telegram-guest-avatars").upload(session.user.id+"/avatar",file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+   if(error){$("guestProfileMessage").textContent="Photo upload failed: "+error.message;return;}
+   const {data:photo}=await supa.storage.from("sbpf-telegram-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
+   if(photo?.signedUrl)$("guestAvatar").src=photo.signedUrl;$("guestProfileMessage").textContent="Profile photo updated successfully.";event.target.value="";
+ });
+\n function renderTelegramTaskFeed(tasks){
    const box=$("telegramTasksList");
    const visible=selectedTelegramTaskType?tasks.filter(t=>t.task_type===selectedTelegramTaskType):tasks;
    if(!visible.length){
@@ -681,7 +700,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  $("refresh").addEventListener("click",async()=>{if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred("light");await loadDashboard();});
- $("logout").addEventListener("click",async()=>{await supa?.auth.signOut();$("balance").textContent="—";$("walletStatus").textContent="Not linked";$("memberStatus").textContent="Secure member login required";$("walletNote").textContent="Sign in to load your wallet";$("transactions").textContent="Sign in to view your transaction history.";$("logout").classList.add("hidden");document.querySelectorAll(".status").forEach(s=>s.textContent="Sign in to check");});
+ $("logout").addEventListener("click",async()=>{await supa?.auth.signOut();currentGuestId=null;$("connect").classList.remove("hidden");$("guestProfile").style.display="none";$("balance").textContent="—";$("walletStatus").textContent="Not linked";$("memberStatus").textContent="Secure member login required";$("walletNote").textContent="Sign in to load your wallet";$("transactions").textContent="Sign in to view your transaction history.";$("logout").classList.add("hidden");document.querySelectorAll(".status").forEach(s=>s.textContent="Sign in to check");});
  try{await Promise.race([loadDashboard(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Wallet loading timed out")),9000))]);}catch(err){showBootError("Wallet is taking too long to respond. You can still use the account screen; tap Refresh Wallet to retry.");}finally{hideLoader();}
 });
 </script></body></html>
