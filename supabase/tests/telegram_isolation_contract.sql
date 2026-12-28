@@ -140,7 +140,7 @@ insert into public.tg_admins(auth_user_id,role) values
 on conflict (auth_user_id) do update set role=excluded.role;
 
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
-perform public.tg_admin_dashboard();
+select public.tg_admin_dashboard();
 do $roles$
 begin
   begin
