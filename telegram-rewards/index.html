@@ -275,7 +275,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <button class="reward" data-reward="volunteer-service"><span class="icon">🤝</span><strong>Volunteer Service</strong><small>Contribute through verified service.</small><span class="status">Checking availability</span></button>
 </section>
 <div class="section-head"><h2>Available Telegram Tasks</h2><small>Complete & submit for Admin review</small></div>
-<section class="panel" id="telegramTasksPanel"><div id="telegramTasksList" class="muted">Sign in to view available tasks.</div><button class="secondary" id="refreshTelegramTasks" type="button" style="margin-top:10px">Refresh Tasks</button></section>
+<section class="panel" id="telegramTasksPanel"><div id="telegramTaskCategoryNotice" class="muted" style="margin-bottom:10px">Showing tasks from all categories.</div><div id="telegramTasksList" class="muted">Sign in to view available tasks.</div><button class="secondary" id="showAllTelegramTasks" type="button" style="margin-top:10px">Show All Categories</button> <button class="secondary" id="refreshTelegramTasks" type="button" style="margin-top:10px">Refresh Tasks</button></section>
 <div class="section-head"><h2>My Referral Team</h2><small>Telegram guest referrals</small></div>
 <section class="panel" id="telegramReferralPanel"><div class="row"><span><strong>Your referral link</strong><br><span class="muted" id="telegramReferralLink">Sign in to generate your personal link.</span></span></div><div class="hero-actions"><button class="primary" id="shareTelegramReferral" type="button" disabled>Share Referral Link</button></div><div class="muted" style="font-size:11px;margin-top:8px">Referral rewards are credited only after the invited account completes its first-day tasks.</div></section>
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
@@ -309,9 +309,13 @@ document.addEventListener("DOMContentLoaded", async () => {
  const panel=$("loginPanel");
  // Bind reward-card navigation immediately, before login/dashboard calls.
  // Every card opens the live Telegram task feed; task visibility remains server-controlled.
+ let selectedTelegramTaskType=null;
+ const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
+ const telegramCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
  $("rewards").addEventListener("click",async event=>{
    const card=event.target.closest("[data-reward]");
    if(!card)return;
+   selectedTelegramTaskType=telegramCategoryMap[card.dataset.reward]||null;
    $("telegramTasksPanel").scrollIntoView({behavior:"smooth",block:"start"});
    const {data:{session}}=await supa.auth.getSession();
    if(!session){
@@ -404,6 +408,23 @@ document.addEventListener("DOMContentLoaded", async () => {
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
+ function renderTelegramTaskFeed(tasks){
+   const box=$("telegramTasksList");
+   const visible=selectedTelegramTaskType?tasks.filter(t=>t.task_type===selectedTelegramTaskType):tasks;
+   const categoryName=selectedTelegramTaskType?(telegramCategoryLabels[selectedTelegramTaskType]||selectedTelegramTaskType):"All categories";
+   $("telegramTaskCategoryNotice").textContent="Showing: "+categoryName+" · "+visible.length+" task(s)";
+   $("showAllTelegramTasks").style.display=selectedTelegramTaskType?"inline-block":"none";
+   if(!visible.length){box.textContent=selectedTelegramTaskType?"No published tasks are available in "+categoryName+" right now.":"No published Telegram tasks are available right now.";return;}
+   box.innerHTML=visible.map(t=>{
+     const submissions=t.my_submissions||[];
+     const latest=submissions[0];
+     const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
+     const status=latest?latest.status:"Not submitted";
+     const locked=latest&&["pending","approved"].includes(latest.status);
+     const label=telegramCategoryLabels[t.task_type]||String(t.task_type||"Task").replaceAll("_"," ");
+     return '<article class="tg-task"><div class="tg-meta">'+escapeHtml(label)+' · '+Number(t.points_reward)+' Coins · '+(t.evidence_required?'Proof required':'Proof optional')+'</div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p><b>'+escapeHtml(t.title)+'</b></p><p>'+escapeHtml(t.description)+'</p><p class="tg-meta">Start: '+escapeHtml(t.starts_at?new Date(t.starts_at).toLocaleString():"—")+' · End: '+escapeHtml(t.ends_at?new Date(t.ends_at).toLocaleString():"—")+'</p>'+(url?'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">↗ Open task link</a>':'')+'<p><b>My status:</b> '+escapeHtml(status)+(latest?.review_note?' · '+escapeHtml(latest.review_note):'')+'</p>'+(locked?'':('<form class="tg-submit" data-task-submit="'+escapeHtml(t.id)+'"><textarea name="proof" maxlength="1000" required placeholder="Write what you completed / proof details"></textarea>'+(t.evidence_required?'<input name="evidence" type="url" required placeholder="Proof URL (https://...)">':'<input name="evidence" type="url" placeholder="Optional proof URL">')+'<button class="primary" type="submit">Submit for Admin Approval</button></form>'))+'</article>';
+   }).join("");
+ }
  async function loadTelegramTasks(){
    const box=$("telegramTasksList");
    const {data:{session}}=await supa.auth.getSession();
@@ -411,16 +432,9 @@ document.addEventListener("DOMContentLoaded", async () => {
    box.textContent="Loading published tasks…";
    const {data:tasks,error}=await supa.rpc("sbpf_telegram_guest_list_tasks");
    if(error){box.textContent="Tasks could not load: "+error.message;return;}
-   if(!tasks?.length){box.textContent="No published Telegram tasks are available right now.";return;}
-   box.innerHTML=tasks.map(t=>{
-     const submissions=t.my_submissions||[];
-     const latest=submissions[0];
-     const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
-     const status=latest?latest.status:"Not submitted";
-     const locked=latest&&["pending","approved"].includes(latest.status);
-     return '<article class="tg-task"><div class="tg-meta">'+escapeHtml(t.task_type.replaceAll("_"," "))+' · '+Number(t.points_reward)+' Coins · '+(t.evidence_required?'Proof required':'Proof optional')+'</div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p><b>'+escapeHtml(t.title)+'</b></p><p>'+escapeHtml(t.description)+'</p><p class="tg-meta">Start: '+escapeHtml(t.starts_at?new Date(t.starts_at).toLocaleString():"—")+' · End: '+escapeHtml(t.ends_at?new Date(t.ends_at).toLocaleString():"—")+'</p>'+(url?'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">↗ Open task link</a>':'')+'<p><b>My status:</b> '+escapeHtml(status)+(latest?.review_note?' · '+escapeHtml(latest.review_note):'')+'</p>'+(locked?'':('<form class="tg-submit" data-task-submit="'+escapeHtml(t.id)+'"><textarea name="proof" maxlength="1000" required placeholder="Write what you completed / proof details"></textarea>'+(t.evidence_required?'<input name="evidence" type="url" required placeholder="Proof URL (https://...)">':'<input name="evidence" type="url" placeholder="Optional proof URL">')+'<button class="primary" type="submit">Submit for Admin Approval</button></form>'))+'</article>';
-   }).join("");
+   renderTelegramTaskFeed(tasks||[]);
  }
+ $("showAllTelegramTasks").addEventListener("click",()=>{selectedTelegramTaskType=null;loadTelegramTasks();});
  // Keep the Telegram Mini App task feed synchronized with Admin publishes and pauses.
  // Only the authenticated guest RPC is polled; no direct table access is exposed.
  let taskRefreshBusy=false,lastTaskRefresh=0;
