@@ -169,6 +169,44 @@ begin
 end;
 $roles$;
 
+-- Verify support cannot read admin-only submissions through direct PostgREST table access.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
+do $support_rls$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.tg_task_submissions;
+  if v_count <> 0 then
+    raise exception 'Support RLS exposed admin-only Telegram submissions';
+  end if;
+  select count(*) into v_count from public.tg_categories;
+  if v_count <> 1 then
+    raise exception 'Support should only see enabled Telegram categories';
+  end if;
+  select count(*) into v_count from public.tg_tasks;
+  if v_count <> 2 then
+    raise exception 'Support should only see published Telegram tasks';
+  end if;
+end;
+$support_rls$;
+rollback;
+
+-- Reviewer can read operational submissions but cannot create or publish tasks.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+do $reviewer_rls$
+declare v_count integer;
+begin
+  select count(*) into v_count from public.tg_task_submissions;
+  if v_count <> 2 then
+    raise exception 'Reviewer cannot read Telegram submissions';
+  end if;
+end;
+$reviewer_rls$;
+rollback;
+
 -- Exercise guest-facing RLS as the authenticated database role.
 begin;
 set local role authenticated;
