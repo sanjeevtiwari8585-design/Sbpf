@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-login-submit-feedback-v1"><title>SBPF Rewards | Telegram</title>
+<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-login-submit-feedback-v1"><title>Telegram Rewards | MyRewardHub</title>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- Supabase SDK is loaded with a bounded CDN fallback from the app bootstrap. -->
 <style>
@@ -630,7 +630,7 @@ document.addEventListener("DOMContentLoaded", async () => {
      const rawStartParam=String(tg?.initDataUnsafe?.start_param||"");
      const startParam=rawStartParam.replace(/^ref_/i,"");
      if(!/^\+?[0-9]{10,15}$/.test(mobile.replace(/[\s-]/g,""))||!/^[0-9]{4}$/.test(pin))throw new Error("Enter a valid mobile number and 4-digit PIN.");
-     const res=await fetch(PROJECT_URL+"/functions/v1/sbpf-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin,startParam})});
+     const res=await fetch(PROJECT_URL+"/functions/v1/tg-telegram-guest-auth",{method:"POST",headers:{"Content-Type":"application/json","apikey":ANON_KEY},body:JSON.stringify({initData:tg.initData,mobile,pin,startParam})});
      const data=await res.json().catch(()=>({}));
      if(!res.ok||!data.token_hash)throw new Error(data.error||"Could not verify your SBPF account.");
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
@@ -661,12 +661,12 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
     $("connect").classList.add("hidden");
    setWalletStatus("Loading…");$("memberStatus").textContent="Checking secure member session";
    const [{data:wallet,error:walletError},{data:categories,error:categoryError}]=await Promise.all([
-     supa.rpc("sbpf_telegram_guest_wallet_snapshot"),
-     supa.from("sbpf_reward_categories").select("slug,title,is_enabled,action_label,destination_url").order("display_order")
+     supa.rpc("tg_guest_wallet_snapshot"),
+     supa.from("tg_categories").select("slug,title,is_enabled,action_label,destination_url").order("display_order")
    ]);
    const ledger=wallet?.ledger||[];
    const ledgerError=walletError;
-   const {data:referral,error:referralError}=await supa.rpc("sbpf_telegram_referral_status");
+   const {data:referral,error:referralError}=await supa.rpc("tg_referral_status");
    const referralButton=$("shareTelegramReferral");
    const referralText=$("telegramReferralLink");
    if(referralError||!referral){
@@ -678,7 +678,7 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
      if(referral.eligible){
        referralText.textContent=referralUrl;
        referralButton.disabled=false;
-       referralButton.onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on SBPF Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
+       referralButton.onclick=()=>{const shareUrl="https://t.me/share/url?url="+encodeURIComponent(referralUrl)+"&text="+encodeURIComponent("Join me on Telegram Rewards");if(tg?.openTelegramLink)tg.openTelegramLink(shareUrl);else window.open(shareUrl,"_blank","noopener");};
      }else{
        referralText.textContent="Complete all required tasks and get them approved to activate your referral link.";
        referralButton.disabled=true;
@@ -735,10 +735,10 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    const guestProfilePanel=$("guestProfile");
    const heroSection=document.querySelector(".hero");
    if(guestProfilePanel&&heroSection&&guestProfilePanel.parentElement===heroSection.parentElement){heroSection.before(guestProfilePanel);}
-   const {data:profile,error}=await supa.rpc("sbpf_telegram_guest_profile");
+   const {data:profile,error}=await supa.rpc("tg_guest_profile");
    if(error||!profile?.guest_id){$("guestProfileMessage").textContent="Guest profile is temporarily unavailable.";return;}
    currentGuestId=profile.guest_id;$("guestId").textContent=currentGuestId;$("guestProfile").style.display="block";
-   const {data:photo}=await supa.storage.from("sbpf-telegram-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
+   const {data:photo}=await supa.storage.from("tg-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
    if(photo?.signedUrl){$("guestAvatar").src=photo.signedUrl;$("guestAvatar").alt="Guest profile photo";}
    else{$("guestAvatar").removeAttribute("src");$("guestAvatar").alt="No profile photo added";}
  }
@@ -755,9 +755,9 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    $("guestPhotoPreview").src=URL.createObjectURL(file);$("guestPhotoPreview").hidden=false;
    const {data:{session}}=await supa.auth.getSession();if(!session){$("guestPhotoModalStatus").textContent="Please sign in again.";return;}
    $("guestPhotoModalStatus").textContent="Uploading your photo…";$("selectGuestPhoto").disabled=true;
-   const {error}=await supa.storage.from("sbpf-telegram-guest-avatars").upload(session.user.id+"/avatar",file,{upsert:true,contentType:file.type,cacheControl:"3600"});
+   const {error}=await supa.storage.from("tg-guest-avatars").upload(session.user.id+"/avatar",file,{upsert:true,contentType:file.type,cacheControl:"3600"});
    if(error){$("guestPhotoModalStatus").textContent="Upload failed: "+error.message;$("selectGuestPhoto").disabled=false;return;}
-   const {data:photo}=await supa.storage.from("sbpf-telegram-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
+   const {data:photo}=await supa.storage.from("tg-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
    if(photo?.signedUrl)$("guestAvatar").src=photo.signedUrl;
    $("guestProfileMessage").textContent="Profile photo updated."; $("guestPhotoModalStatus").textContent="Photo updated successfully.";$("selectGuestPhoto").textContent="Change Photo";$("selectGuestPhoto").disabled=false;event.target.value="";
  });
@@ -799,7 +799,7 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    }
    box.setAttribute("aria-busy","true");
    try{
-     const {data:tasks,error}=await supa.rpc("sbpf_telegram_guest_list_tasks");
+     const {data:tasks,error}=await supa.rpc("tg_guest_list_tasks");
      if(error){
        if(!box.dataset.renderKey)box.innerHTML='<div class="tg-task-empty"><strong>Tasks are temporarily unavailable</strong>Please tap Refresh to try again.</div>';
        return;
