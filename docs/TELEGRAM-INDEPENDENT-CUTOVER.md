@@ -33,8 +33,16 @@ The existing shared SBPF wallet balance is not copied into the new Telegram wall
    - Keeps Telegram HMAC and auth_date freshness checks and existing PIN hashing/lockout controls.
    - Uses tg_guest_accounts; does not create or modify an SBPF wallet.
 
+3. 20261228000300_telegram_admin_rpcs.sql
+   - Adds Telegram-only admin dashboard, task creation/status and submission review RPCs.
+   - Approved task points are credited only to tg_wallet_ledger.
+   - Five-level referral rewards are issued only after the referred guest completes all first-day tasks; payout rates remain 50, 25, 12.50, 6.25 and 3 coins.
+
 4. telegram-rewards/index.html
-   - Staged frontend switches to Telegram-only RPCs, category table and avatar bucket.
+   - Staged guest frontend switches to Telegram-only RPCs, category table and avatar bucket.
+
+5. telegram-admin/index.html
+   - Staged admin frontend switches to Telegram-only admin RPCs.
 
 ## Production cutover gates
 
@@ -53,11 +61,12 @@ Do not apply this PR to production until all are true:
 
 1. Apply the two additive migrations.
 2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, and tg_tasks.
-3. Deploy tg-telegram-guest-auth with gateway JWT verification disabled; keep the same server-side TELEGRAM_BOT_TOKEN secret. Never place the token in frontend code.
-4. Test the new auth endpoint and all Telegram-only RPCs.
-5. Publish the frontend build that calls the new endpoint and RPCs.
-6. Verify login, profile, tasks, referral eligibility and wallet from inside Telegram.
-7. Keep the old functions/tables until the new path has been stable and explicitly approved for cleanup.
+3. Verify the copied admin can open the isolated Telegram Admin dashboard.
+4. Deploy tg-telegram-guest-auth with gateway JWT verification disabled; keep the same server-side TELEGRAM_BOT_TOKEN secret. Never place the token in frontend code.
+5. Test the new auth endpoint and all Telegram-only guest/admin RPCs.
+6. Publish the frontend build that calls the new endpoint and RPCs.
+7. Verify login, profile, tasks, referral eligibility, five-level payout and wallet from inside Telegram.
+8. Keep the old functions/tables until the new path has been stable and explicitly approved for cleanup.
 
 ## Rollback
 
