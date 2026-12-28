@@ -35,12 +35,12 @@ from public.sbpf_reward_categories c
 on conflict (slug) do nothing;
 
 insert into public.tg_tasks (
-  id, task_code, title, description, task_type, points_reward,
+  id, task_code, task_name, title, description, task_type, points_reward,
   max_claims_per_member, daily_limit, video_url, evidence_required,
   status, starts_at, ends_at, created_by, created_at, updated_at
 )
 select
-  t.id, t.task_code, coalesce(nullif(t.task_name,''),t.title),
+  t.id, t.task_code, coalesce(nullif(t.task_name,''),t.title), t.title,
   t.description, t.task_type, t.points_reward, t.max_claims_per_member,
   t.daily_limit, t.video_url, t.evidence_required, t.status,
   t.starts_at, t.ends_at, t.created_by, t.created_at, t.updated_at
