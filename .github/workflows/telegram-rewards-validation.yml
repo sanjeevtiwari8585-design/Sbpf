@@ -93,6 +93,7 @@ jobs:
           CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id));
           CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
             AS 'SELECT nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
+          GRANT USAGE ON SCHEMA auth TO anon, authenticated;
           CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE
             AS 'SELECT coalesce(nullif(current_setting(''request.jwt.claims'', true), '''')::jsonb, ''{}''::jsonb)';
           CREATE SCHEMA storage;
