@@ -555,6 +555,7 @@ document.addEventListener("DOMContentLoaded", async () => {
    if(!supa)return;
    const {data:{session}}=await supa.auth.getSession();
    if(!session){$("balance").textContent="—";$("walletNote").textContent="Sign in to load your wallet";$("walletStatus").textContent="Not linked";$("connect").classList.remove("hidden");$("guestProfile").style.display="none";$("logout").classList.add("hidden");return;}
+    $("connect").classList.add("hidden");
    $("walletStatus").textContent="Loading…";$("memberStatus").textContent="Checking secure member session";
    const [{data:wallet,error:walletError},{data:categories,error:categoryError}]=await Promise.all([
      supa.rpc("sbpf_telegram_guest_wallet_snapshot"),
