@@ -24,10 +24,6 @@ on:
       - "supabase/migrations/20261228000200_telegram_guest_data_backfill.sql"
       - "supabase/functions/tg-telegram-guest-auth/**"
       - "supabase/tests/telegram_isolation_contract.sql"
-      - "supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql"
-      - "supabase/migrations/20261228000200_telegram_guest_data_backfill.sql"
-      - "supabase/functions/tg-telegram-guest-auth/**"
-      - "supabase/tests/telegram_isolation_contract.sql"
       - ".github/workflows/telegram-rewards-validation.yml"
   push:
     branches: ["feature/**"]
@@ -48,6 +44,10 @@ on:
       - "supabase/tests/telegram_guest_accounts_contract.sql"
       - "supabase/tests/telegram_referral_contract.sql"
       - "supabase/tests/telegram_referral_behavior.sql"
+      - "supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql"
+      - "supabase/migrations/20261228000200_telegram_guest_data_backfill.sql"
+      - "supabase/functions/tg-telegram-guest-auth/**"
+      - "supabase/tests/telegram_isolation_contract.sql"
       - ".github/workflows/telegram-rewards-validation.yml"
   workflow_dispatch:
 
