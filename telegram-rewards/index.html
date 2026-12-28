@@ -16,7 +16,7 @@ button{font:inherit;cursor:pointer}.primary,.secondary{border:0;border-radius:10
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.reward{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;min-height:118px;text-align:left;display:flex;flex-direction:column;gap:6px;color:inherit}.reward .icon{width:34px;height:34px;display:grid;place-items:center;background:var(--soft);border-radius:10px;font-size:18px}.reward strong{font-size:12px}.reward small{font-size:10px;color:var(--muted);line-height:1.35}.status{font-size:9px;color:#987124;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
 .modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.module{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px;font-size:11px;font-weight:700}.module span:first-child{font-size:17px}
 .panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px}.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:11px}.row:last-child{border:0}.muted{color:var(--muted)}.notice{margin-top:14px;padding:12px;background:#fff9ed;border:1px solid #f0dfb5;border-radius:12px;color:#65542e;font-size:10px}
-#loginPanel{position:fixed;inset:0;background:#160d10a8;display:none;align-items:end;justify-content:center;padding:12px;z-index:10}#loginPanel.show{display:flex}.login-card{width:min(100%,470px);background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0004}.login-card h2{margin:0;color:var(--wine);font-size:20px}.login-card p{font-size:12px;color:var(--muted);margin:5px 0 13px}.login-card label{display:block;font-size:11px;font-weight:800;margin:10px 0 5px}.login-card input{display:block;position:relative;z-index:12;width:100%;min-height:50px;border:1px solid #ded4d6;border-radius:10px;padding:13px;font:inherit;font-size:16px;line-height:1.4;background:#fff;color:#211d22;pointer-events:auto;touch-action:manipulation;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}.login-actions{display:flex;gap:8px;margin-top:14px}.login-actions button{flex:1}.error{color:#b42335;font-size:11px;min-height:17px;margin-top:8px}.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:18px}
+#loginPanel{position:fixed;inset:0;background:#160d10a8;display:none;align-items:end;justify-content:center;padding:12px;z-index:1300}#loginPanel.show{display:flex}.login-card{width:min(100%,470px);background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 70px #0004}.login-card h2{margin:0;color:var(--wine);font-size:20px}.login-card p{font-size:12px;color:var(--muted);margin:5px 0 13px}.login-card label{display:block;font-size:11px;font-weight:800;margin:10px 0 5px}.login-card input{display:block;position:relative;z-index:12;width:100%;min-height:50px;border:1px solid #ded4d6;border-radius:10px;padding:13px;font:inherit;font-size:16px;line-height:1.4;background:#fff;color:#211d22;pointer-events:auto;touch-action:manipulation;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}.login-actions{display:flex;gap:8px;margin-top:14px}.login-actions button{flex:1}.error{color:#b42335;font-size:11px;min-height:17px;margin-top:8px}.hidden{display:none!important}.footer{text-align:center;color:var(--muted);font-size:10px;margin-top:18px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.modules{grid-template-columns:repeat(3,minmax(0,1fr))}#loginPanel{align-items:center}}
 
 /* Professional product polish — SBPF Rewards */
@@ -240,7 +240,10 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 @keyframes sbpf-helping-hands{0%,100%{transform:translateZ(28px) rotate(-4deg) scale(1)}50%{transform:translateZ(40px) rotate(5deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){#rewards .reward .icon,#rewards .reward .icon:after{animation:none!important}}
 
-#telegramTasksPanel .tg-task{border:1px solid #eadfe2;border-radius:13px;padding:13px;margin:9px 0;background:#fff}#telegramTasksPanel .tg-task h3{margin:0 0 5px;color:#681323;font-size:14px}#telegramTasksPanel .tg-task p{font-size:11px;color:#766b70;margin:5px 0}#telegramTasksPanel .tg-task .tg-meta{font-size:10px;color:#987124;font-weight:800}#telegramTasksPanel .tg-task a{display:inline-block;margin:7px 0;color:#681323;font-weight:800;font-size:12px}#telegramTasksPanel .tg-submit{display:grid;gap:7px;margin-top:9px}#telegramTasksPanel textarea,#telegramTasksPanel input{width:100%;padding:10px;border:1px solid #ded4d6;border-radius:9px;font:inherit;font-size:12px;background:#fff;color:#251c20}#telegramTasksPanel textarea{min-height:62px;resize:vertical}#telegramTasksPanel button:disabled{opacity:.55}</style></head>
+#telegramTasksPanel .tg-task{border:1px solid #eadfe2;border-radius:13px;padding:13px;margin:9px 0;background:#fff}#telegramTasksPanel .tg-task h3{margin:0 0 5px;color:#681323;font-size:14px}#telegramTasksPanel .tg-task p{font-size:11px;color:#766b70;margin:5px 0}#telegramTasksPanel .tg-task .tg-meta{font-size:10px;color:#987124;font-weight:800}#telegramTasksPanel .tg-task a{display:inline-block;margin:7px 0;color:#681323;font-weight:800;font-size:12px}#telegramTasksPanel .tg-submit{display:grid;gap:7px;margin-top:9px}#telegramTasksPanel textarea,#telegramTasksPanel input{width:100%;padding:10px;border:1px solid #ded4d6;border-radius:9px;font:inherit;font-size:12px;background:#fff;color:#251c20}#telegramTasksPanel textarea{min-height:62px;resize:vertical}#telegramTasksPanel button:disabled{opacity:.55}
+/* Telegram task category popup — presentation layer only */
+.tg-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:14px}.tg-modal.show{display:flex}.tg-modal-backdrop{position:absolute;inset:0;background:rgba(28,9,15,.68);backdrop-filter:blur(5px)}.tg-modal-card{position:relative;width:min(100%,650px);max-height:min(88dvh,820px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #ead9bd;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#fffaf4 100%);box-shadow:0 25px 90px #17050b66;animation:tg-modal-in .22s ease-out}.tg-modal-head{display:flex;justify-content:space-between;gap:14px;padding:20px 20px 15px;background:linear-gradient(120deg,#4d0d1b,#812238 72%,#a34b4b);color:#fff}.tg-modal-kicker{font-size:9px;letter-spacing:.17em;font-weight:900;color:#f3d995}.tg-modal-head h2{margin:5px 0 3px;font-size:22px;line-height:1.2}.tg-modal-head p{margin:0;color:#f2e3e5;font-size:11px}.tg-modal-close{flex:0 0 36px;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;font-size:25px;line-height:1}.tg-modal-body{overflow:auto;padding:13px 17px 18px}.tg-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 17px;border-top:1px solid #eee3e1;background:#fff;font-size:10px;color:#82747a}.tg-task{padding:15px;margin:0 0 10px;border:1px solid #eadfe2;border-radius:15px;background:#fff;box-shadow:0 5px 15px #3e1f2708}.tg-task:last-child{margin-bottom:0}.tg-task-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.tg-task-category{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#94702e;font-weight:900}.tg-task-coins{padding:6px 10px;border-radius:30px;background:#f8f0df;color:#76551e;font-size:11px;font-weight:900;white-space:nowrap}.tg-task h3{margin:9px 0 4px;color:#581323;font-size:16px}.tg-task .tg-task-title{margin:0;color:#665960;font-size:12px;font-weight:700}.tg-task .tg-task-description{margin:9px 0;color:#746970;font-size:12px;line-height:1.65;white-space:pre-line}.tg-task-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.tg-task-meta span{padding:5px 8px;border-radius:8px;background:#f7f2f2;color:#77676e;font-size:10px}.tg-task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.tg-task-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#74182b,#9b2b40);color:#fff!important;text-decoration:none;font-size:11px;font-weight:900}.tg-task-empty{padding:26px 12px;text-align:center;color:#83777d;font-size:12px}.tg-task-empty strong{display:block;color:#5b2533;font-size:14px;margin-bottom:5px}@keyframes tg-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:480px){.tg-modal{padding:8px;align-items:flex-end}.tg-modal-card{max-height:91dvh;border-radius:20px 20px 14px 14px}.tg-modal-head{padding:17px}.tg-modal-body{padding:11px}.tg-modal-foot{padding:10px 12px}}@media(prefers-reduced-motion:reduce){.tg-modal-card{animation:none}}
+</style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
 <defs><linearGradient id="landGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b5"/><stop offset=".5" stop-color="#d6a449"/><stop offset="1" stop-color="#8f5c2b"/></linearGradient><filter id="goldGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -274,8 +277,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <button class="reward" data-reward="campaign-participation"><span class="icon">🎯</span><strong>Campaign Participation</strong><small>Participate in SBPF campaigns.</small><span class="status">Checking availability</span></button>
 <button class="reward" data-reward="volunteer-service"><span class="icon">🤝</span><strong>Volunteer Service</strong><small>Contribute through verified service.</small><span class="status">Checking availability</span></button>
 </section>
-<div class="section-head"><h2>Available Telegram Tasks</h2><small>Complete & submit for Admin review</small></div>
-<section class="panel" id="telegramTasksPanel"><div id="telegramTasksList" class="muted">Sign in to view available tasks.</div><button class="secondary" id="refreshTelegramTasks" type="button" style="margin-top:10px">Refresh Tasks</button></section>
+<div id="telegramTaskModal" class="tg-modal" aria-hidden="true"><div class="tg-modal-backdrop" data-close-task-modal></div><section class="tg-modal-card" role="dialog" aria-modal="true" aria-labelledby="tgModalTitle"><header class="tg-modal-head"><div><span class="tg-modal-kicker">SBPF REWARDS · TASK CENTER</span><h2 id="tgModalTitle">Available Tasks</h2><p id="tgModalSubtitle">Choose a task and follow its instructions.</p></div><button type="button" class="tg-modal-close" data-close-task-modal aria-label="Close">×</button></header><div id="telegramTasksList" class="tg-modal-body">Sign in to view available tasks.</div><footer class="tg-modal-foot"><span>Task details · Coins · Link · Instructions</span><button type="button" class="secondary" id="refreshTelegramTasks">Refresh</button></footer></section></div>
 <div class="section-head"><h2>My Referral Team</h2><small>Telegram guest referrals</small></div>
 <section class="panel" id="telegramReferralPanel"><div class="row"><span><strong>Your referral link</strong><br><span class="muted" id="telegramReferralLink">Sign in to generate your personal link.</span></span></div><div class="hero-actions"><button class="primary" id="shareTelegramReferral" type="button" disabled>Share Referral Link</button></div><div class="muted" style="font-size:11px;margin-top:8px">Referral rewards are credited only after the invited account completes its first-day tasks.</div></section>
 <div class="section-head"><h2>Recent Coin Transactions</h2><small>Latest wallet entries</small></div><section class="panel" id="transactions"><div class="muted" style="font-size:11px">Sign in to view your transaction history.</div></section>
@@ -309,16 +311,26 @@ document.addEventListener("DOMContentLoaded", async () => {
  const panel=$("loginPanel");
  // Bind reward-card navigation immediately, before login/dashboard calls.
  // Every card opens the live Telegram task feed; task visibility remains server-controlled.
+ let selectedTelegramTaskType=null;
+ const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
+ const telegramCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
+ function openTelegramTaskModal(){
+   const modal=$("telegramTaskModal");modal.classList.add("show");modal.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+ }
+ function closeTelegramTaskModal(){
+   const modal=$("telegramTaskModal");modal.classList.remove("show");modal.setAttribute("aria-hidden","true");document.body.style.overflow="";
+ }
+ document.querySelectorAll("[data-close-task-modal]").forEach(el=>el.addEventListener("click",closeTelegramTaskModal));
+ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTelegramTaskModal();});
  $("rewards").addEventListener("click",async event=>{
-   const card=event.target.closest("[data-reward]");
-   if(!card)return;
-   $("telegramTasksPanel").scrollIntoView({behavior:"smooth",block:"start"});
+   const card=event.target.closest("[data-reward]");if(!card)return;
+   selectedTelegramTaskType=telegramCategoryMap[card.dataset.reward]||null;
+   const label=telegramCategoryLabels[selectedTelegramTaskType]||"Reward Tasks";
+   $("tgModalTitle").textContent=label;
+   $("tgModalSubtitle").textContent="Tasks published by SBPF Admin in this category.";
+   openTelegramTaskModal();
    const {data:{session}}=await supa.auth.getSession();
-   if(!session){
-     $("telegramTasksList").textContent="Sign in to view tasks published by SBPF Admin.";
-     openLogin();
-     return;
-   }
+   if(!session){$("telegramTasksList").innerHTML='<div class="tg-task-empty"><strong>Login required</strong>Sign in to see published tasks in this category.</div>';openLogin();return;}
    await refreshLiveTelegramTasks();
  });
  const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
@@ -404,6 +416,17 @@ document.addEventListener("DOMContentLoaded", async () => {
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
+ function renderTelegramTaskFeed(tasks){
+   const box=$("telegramTasksList");
+   const visible=selectedTelegramTaskType?tasks.filter(t=>t.task_type===selectedTelegramTaskType):tasks;
+   if(!visible.length){box.innerHTML='<div class="tg-task-empty"><strong>No tasks available right now</strong>New tasks will appear here when Admin publishes them.</div>';return;}
+   box.innerHTML=visible.map(t=>{
+     const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
+     const label=telegramCategoryLabels[t.task_type]||String(t.task_type||"Task").replaceAll("_"," ");
+     const time=t.ends_at?"Available until "+new Date(t.ends_at).toLocaleString():(t.starts_at?"Available from "+new Date(t.starts_at).toLocaleString():"No end time specified");
+     return '<article class="tg-task"><div class="tg-task-top"><span class="tg-task-category">'+escapeHtml(label)+'</span><span class="tg-task-coins">🪙 '+Number(t.points_reward)+' Coins</span></div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p class="tg-task-title">'+escapeHtml(t.title||"")+'</p><p class="tg-task-description">'+escapeHtml(t.description||"Instructions will be shown here.")+'</p><div class="tg-task-meta"><span>⏱ '+escapeHtml(time)+'</span><span>📌 Published Task</span></div>'+(url?'<div class="tg-task-actions"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Open Task / Video ↗</a></div>':'')+'</article>';
+   }).join("");
+ }
  async function loadTelegramTasks(){
    const box=$("telegramTasksList");
    const {data:{session}}=await supa.auth.getSession();
@@ -411,16 +434,9 @@ document.addEventListener("DOMContentLoaded", async () => {
    box.textContent="Loading published tasks…";
    const {data:tasks,error}=await supa.rpc("sbpf_telegram_guest_list_tasks");
    if(error){box.textContent="Tasks could not load: "+error.message;return;}
-   if(!tasks?.length){box.textContent="No published Telegram tasks are available right now.";return;}
-   box.innerHTML=tasks.map(t=>{
-     const submissions=t.my_submissions||[];
-     const latest=submissions[0];
-     const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
-     const status=latest?latest.status:"Not submitted";
-     const locked=latest&&["pending","approved"].includes(latest.status);
-     return '<article class="tg-task"><div class="tg-meta">'+escapeHtml(t.task_type.replaceAll("_"," "))+' · '+Number(t.points_reward)+' Coins · '+(t.evidence_required?'Proof required':'Proof optional')+'</div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p><b>'+escapeHtml(t.title)+'</b></p><p>'+escapeHtml(t.description)+'</p><p class="tg-meta">Start: '+escapeHtml(t.starts_at?new Date(t.starts_at).toLocaleString():"—")+' · End: '+escapeHtml(t.ends_at?new Date(t.ends_at).toLocaleString():"—")+'</p>'+(url?'<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">↗ Open task link</a>':'')+'<p><b>My status:</b> '+escapeHtml(status)+(latest?.review_note?' · '+escapeHtml(latest.review_note):'')+'</p>'+(locked?'':('<form class="tg-submit" data-task-submit="'+escapeHtml(t.id)+'"><textarea name="proof" maxlength="1000" required placeholder="Write what you completed / proof details"></textarea>'+(t.evidence_required?'<input name="evidence" type="url" required placeholder="Proof URL (https://...)">':'<input name="evidence" type="url" placeholder="Optional proof URL">')+'<button class="primary" type="submit">Submit for Admin Approval</button></form>'))+'</article>';
-   }).join("");
+   renderTelegramTaskFeed(tasks||[]);
  }
+
  // Keep the Telegram Mini App task feed synchronized with Admin publishes and pauses.
  // Only the authenticated guest RPC is polled; no direct table access is exposed.
  let taskRefreshBusy=false,lastTaskRefresh=0;
@@ -439,18 +455,6 @@ document.addEventListener("DOMContentLoaded", async () => {
    if(!document.hidden && Date.now()-lastTaskRefresh>1500) refreshLiveTelegramTasks();
  });
 
- $("telegramTasksList").addEventListener("submit",async e=>{
-   const form=e.target.closest("[data-task-submit]");if(!form)return;e.preventDefault();
-   const button=form.querySelector("button");button.disabled=true;button.textContent="Submitting…";
-   try{
-     const proof=form.elements.proof.value.trim(),evidence=form.elements.evidence.value.trim()||null;
-     const {data,error}=await supa.rpc("sbpf_telegram_guest_submit_task",{p_task_id:form.dataset.taskSubmit,p_proof_note:proof,p_evidence_url:evidence});
-     if(error)throw error;
-     if(!data)throw new Error("Submission was not saved.");
-     await loadTelegramTasks();
-     if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
-   }catch(err){button.disabled=false;button.textContent="Submit for Admin Approval";alert("Task submission failed: "+err.message);}
- });
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
  $("refresh").addEventListener("click",async()=>{if(tg?.HapticFeedback)tg.HapticFeedback.impactOccurred("light");await loadDashboard();});
  $("logout").addEventListener("click",async()=>{await supa?.auth.signOut();$("balance").textContent="—";$("walletStatus").textContent="Not linked";$("memberStatus").textContent="Secure member login required";$("walletNote").textContent="Sign in to load your wallet";$("transactions").textContent="Sign in to view your transaction history.";$("logout").classList.add("hidden");document.querySelectorAll(".status").forEach(s=>s.textContent="Sign in to check");});
