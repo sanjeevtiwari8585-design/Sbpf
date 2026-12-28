@@ -37,7 +37,7 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
    - Deployed to Production as ACTIVE version 1.
    - Accepts mobile number and 4-digit PIN only; no Telegram initData, Telegram ID verification, OTP or Magic Link.
    - Existing accounts are looked up by canonical mobile number; new accounts are created without a Telegram user ID.
-   - Uses PBKDF2 PIN hashing and failed-attempt lockout.
+   - Uses PBKDF2 PIN hashing and an atomic five-attempt/15-minute failed-PIN lockout.
 
 4. `20261228143400_telegram_admin_rpcs_v2.sql`
    - Adds Telegram-only admin dashboard, task creation/status and submission review RPCs.
@@ -54,22 +54,26 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
    - Allows an authenticated guest to upload/replace only the avatar in their own UID folder in the private Telegram avatar bucket.
    - Does not grant public access or cross-guest file access.
 
-8. `telegram-rewards/index.html`
+8. `20261228143800_telegram_atomic_pin_lockout.sql`
+   - Moves failed-PIN counting into an atomic database function so concurrent requests cannot race past the five-attempt, 15-minute lockout.
+   - The RPC is executable only by the Supabase service role.
+
+9. `telegram-rewards/index.html`
    - PR branch frontend uses the new mobile + PIN endpoint, Telegram-only RPCs, category table and avatar bucket.
    - Not yet published to the live Mini App URL.
 
-9. `telegram-admin/index.html`
+10. `telegram-admin/index.html`
    - PR branch admin frontend uses Telegram-only admin RPCs.
    - Not yet published to the live Admin Mini App URL.
 
 ## Validation completed
 
-- GitHub Actions run 52342390108: database contract job passed, including Telegram isolation, referral behavior, role/RLS checks, avatar storage policies and migration repeatability.
-- GitHub Actions run 52342390108: Deno type-check, mobile/PIN tests and static security checks passed.
-- Production migration application succeeded for all six migrations, including the private avatar upload/update policy.
+- GitHub Actions run 52342823259: database contract job passed, including Telegram isolation, referral behavior, role/RLS checks, avatar storage policies, atomic PIN lockout and migration repeatability.
+- GitHub Actions run 52342823259: Deno type-check, mobile/PIN tests and static security checks passed.
+- Production migration application succeeded for all seven migrations, including private avatar upload/update policies and atomic PIN lockout.
 - Read-only production audit confirms the Telegram avatar bucket remains private and owner-scoped INSERT, SELECT and UPDATE policies are present.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
-- New Edge Function deployment is ACTIVE.
+- New Edge Function deployment is ACTIVE version 2 with atomic PIN lockout RPC integration.
 - Legacy auth Edge Function remains ACTIVE and unchanged.
 
 ## Remaining release gates
@@ -85,7 +89,7 @@ Do not switch the production Mini App until all are true:
 
 ## Controlled release sequence
 
-1. The six production migrations are applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600 and 20261228143700.
+1. The seven production migrations are applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600, 20261228143700 and 20261228143800.
 2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
 3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
 4. Run the function and full guest/admin end-to-end tests.
