@@ -22,8 +22,8 @@ async function hmac(key: Uint8Array, value: string) {
   const k = await crypto.subtle.importKey("raw", new Uint8Array(key).buffer as ArrayBuffer, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(value)));
 }
-async function verifyTelegram(initData: string): Promise<{ user: { id: number; first_name: string } | null; reason: string }> {
-  if (!BOT_TOKEN) return { user: null, reason: "missing_bot_token" };
+export async function verifyTelegram(initData: string, botToken = BOT_TOKEN, nowMs = Date.now()): Promise<{ user: { id: number; first_name: string } | null; reason: string }> {
+  if (!botToken) return { user: null, reason: "missing_bot_token" };
   if (!initData) return { user: null, reason: "missing_init_data" };
   if (initData.length > 8192) return { user: null, reason: "init_data_too_large" };
   const p = new URLSearchParams(initData);
@@ -31,12 +31,12 @@ async function verifyTelegram(initData: string): Promise<{ user: { id: number; f
   if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return { user: null, reason: "missing_or_invalid_hash" };
   if (!rawUser) return { user: null, reason: "missing_user" };
   if (!Number.isFinite(authDate)) return { user: null, reason: "invalid_auth_date" };
-  const age = Math.floor(Date.now() / 1000) - authDate;
+  const age = Math.floor(nowMs / 1000) - authDate;
   if (age < -30) return { user: null, reason: "auth_date_in_future" };
   if (age > 300) return { user: null, reason: "expired_auth_date" };
   p.delete("hash");
   const check = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k,v]) => `${k}=${v}`).join("\n");
-  const secret = await hmac(enc.encode("WebAppData"), BOT_TOKEN);
+  const secret = await hmac(enc.encode("WebAppData"), botToken);
   const expected = hex(await hmac(secret, check));
   // Compare the supplied Telegram signature without an early-exit byte comparison.
   if (!safeEqual(expected.toLowerCase(), hash.toLowerCase())) {
@@ -67,7 +67,7 @@ const randomHex = (n: number) => {
   return hex(b);
 };
 
-Deno.serve(async (req: Request) => {
+if (import.meta.main) Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   if (!URL || !ANON || !SERVICE || !BOT_TOKEN) return reply({ error: "Server configuration incomplete" }, 503);
