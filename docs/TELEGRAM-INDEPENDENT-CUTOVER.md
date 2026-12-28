@@ -68,7 +68,7 @@ Do not apply this PR to production until all are true:
 1. Apply the three additive Telegram migrations in timestamp order.
 2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
 3. Verify the copied admin can open the isolated Telegram Admin dashboard.
-4. Deploy tg-telegram-guest-auth with gateway JWT verification disabled; keep the same server-side TELEGRAM_BOT_TOKEN secret. Never place the token in frontend code.
+4. Configure server-side TELEGRAM_BOT_TOKEN and TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. Never place either secret in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
 5. Test the new auth endpoint and all Telegram-only guest/admin RPCs.
 6. Publish the frontend build that calls the new endpoint and RPCs.
 7. Verify login, profile, tasks, referral eligibility, five-level payout and wallet from inside Telegram.
