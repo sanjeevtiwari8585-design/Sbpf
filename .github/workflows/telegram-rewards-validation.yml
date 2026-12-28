@@ -215,6 +215,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143600_telegram_mobile_pin_login.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143700_telegram_avatar_owner_write_policies.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143800_telegram_atomic_pin_lockout.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143900_telegram_anon_table_grants_hardening.sql
 
       - name: Run database security contract checks
         run: |
@@ -243,6 +244,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143400_telegram_admin_rpcs_v2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143500_telegram_admin_read_role_hardening.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143600_telegram_mobile_pin_login.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143700_telegram_avatar_owner_write_policies.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143800_telegram_atomic_pin_lockout.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143900_telegram_anon_table_grants_hardening.sql
 
   guest-function-static-check:
     runs-on: ubuntu-latest
