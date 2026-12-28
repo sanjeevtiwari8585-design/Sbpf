@@ -375,16 +375,15 @@ document.addEventListener("DOMContentLoaded", async () => {
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
    document.querySelectorAll("[data-reward]").forEach(card=>{
      const item=enabled.get(card.dataset.reward),status=card.querySelector(".status");
-     // A published Telegram task makes Earn & Play available even while the
-     // legacy reward-category switch remains off; keep its existing backend intact.
-     const hasTelegramTasks=card.dataset.reward==="watch-earn" && !!document.querySelector("#telegramTasksList .tg-task");
-     const isAvailable=!!item?.is_enabled || hasTelegramTasks;
-     status.textContent=isAvailable?"Available":"Not yet available";
-     status.style.color=isAvailable?"#176b42":"#987124";
-     card.disabled=!isAvailable;
+     const isWatchEarn=card.dataset.reward==="watch-earn";
+     const isAvailable=!!item?.is_enabled;
+     status.textContent=isWatchEarn?"Open Telegram tasks":(isAvailable?"Available":"Not yet available");
+     status.style.color=(isWatchEarn||isAvailable)?"#176b42":"#987124";
+     // Telegram Earn & Play must remain openable even when its task feed fails.
+     card.disabled=!isWatchEarn&&!isAvailable;
      card.setAttribute("aria-label",card.querySelector("strong").textContent+" - "+status.textContent);
      card.onclick=()=>{
-       if(card.dataset.reward==="watch-earn" && hasTelegramTasks){
+       if(isWatchEarn){
          $("telegramTasksPanel").scrollIntoView({behavior:"smooth",block:"start"});
          refreshLiveTelegramTasks();
          return;
