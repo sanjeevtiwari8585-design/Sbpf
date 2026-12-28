@@ -496,11 +496,13 @@ document.addEventListener("DOMContentLoaded", async () => {
  const showBootError=msg=>{const e=$("loaderNotice");if(e){e.style.display="block";e.textContent=msg+" The animated globe will remain visible while you retry.";}const b=$("bootError");if(b){b.style.display="block";b.textContent=msg;}};
  const panel=$("loginPanel");
  let supa;
+ let selectedTelegramTaskType=null;
  // Bind reward navigation before waiting for third-party SDKs.
  const earlyCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
  const earlyCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
  $("rewards")?.addEventListener("click",async event=>{
    const card=event.target.closest("[data-reward]");if(!card)return;
+   selectedTelegramTaskType=earlyCategoryMap[card.dataset.reward]||null;
    $("tgModalTitle").textContent=earlyCategoryLabels[earlyCategoryMap[card.dataset.reward]]||"Reward Tasks";
    $("tgModalSubtitle").textContent="Tasks published by SBPF Admin in this category.";
    $("telegramTaskModal")?.classList.add("show");
@@ -534,7 +536,6 @@ document.addEventListener("DOMContentLoaded", async () => {
  const tgUser=tg?.initDataUnsafe?.user;
  if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
  // Reward navigation is already bound above, before any SDK wait.
- let selectedTelegramTaskType=null;
  let currentGuestId=null;
  const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
  const telegramCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
