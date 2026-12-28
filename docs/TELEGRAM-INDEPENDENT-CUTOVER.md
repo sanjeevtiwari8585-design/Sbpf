@@ -65,8 +65,8 @@ Do not apply this PR to production until all are true:
 
 ## Controlled release sequence
 
-1. Apply the two additive migrations.
-2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, and tg_tasks.
+1. Apply the three additive Telegram migrations in timestamp order.
+2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
 3. Verify the copied admin can open the isolated Telegram Admin dashboard.
 4. Deploy tg-telegram-guest-auth with gateway JWT verification disabled; keep the same server-side TELEGRAM_BOT_TOKEN secret. Never place the token in frontend code.
 5. Test the new auth endpoint and all Telegram-only guest/admin RPCs.
