@@ -32,6 +32,7 @@ create table if not exists public.tg_admins (
 create table if not exists public.tg_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
+  task_name text not null default '',
   title text not null,
   description text not null default '',
   icon text not null default '🎯',
@@ -321,7 +322,7 @@ begin
   select g.id into v_guest_id from public.tg_guest_accounts g where g.auth_user_id = v_uid;
   if v_guest_id is null then raise exception 'TELEGRAM_GUEST_ACCOUNT_REQUIRED' using errcode = '42501'; end if;
   select coalesce(jsonb_agg(jsonb_build_object(
-    'id',t.id,'task_code',t.task_code,'title',t.title,'description',t.description,
+    'id',t.id,'task_code',t.task_code,'task_name',t.task_name,'title',t.title,'description',t.description,
     'task_type',t.task_type,'points_reward',t.points_reward,'video_url',t.video_url,
     'evidence_required',t.evidence_required,'status',t.status,'starts_at',t.starts_at,
     'ends_at',t.ends_at,
