@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-watchdog-banner-fix-v1"><title>SBPF Rewards | Telegram</title>
+<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-login-dashboard-refresh-v1"><title>SBPF Rewards | Telegram</title>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- Supabase SDK is loaded with a bounded CDN fallback from the app bootstrap. -->
 <style>
@@ -601,10 +601,23 @@ document.addEventListener("DOMContentLoaded", async () => {
      const {data:auth,error}=await supa.auth.verifyOtp({token_hash:data.token_hash,type:"magiclink"});
      if(error||!auth.session)throw error||new Error("Could not create secure member session.");
      $("pin").value="";panel.classList.remove("show");
-     setWalletStatus("Linked");$("memberStatus").textContent="Telegram guest account • mobile unverified";$("connect").classList.add("hidden");$("logout").classList.remove("hidden");
-     await loadDashboard();
-   }catch(err){$("loginError").textContent=err.message||"Login failed. Please try again.";}
-   finally{submit.disabled=false;submit.textContent="Create Account / Login";}
+     $("connect").classList.add("hidden");$("logout").classList.remove("hidden");
+     $("guestProfile").style.display="block";
+     $("guestProfileMessage").textContent="Login successful. Refreshing your rewards dashboard…";
+     setWalletStatus("Linked");$("memberStatus").textContent="Telegram guest account • mobile unverified";
+     // Login succeeded at this point. Dashboard refresh errors must not be
+     // written into the now-hidden login panel or misreported as login failure.
+     try{
+       await loadDashboard();
+       $("guestProfileMessage").textContent="Your rewards account is connected.";
+     }catch(dashboardError){
+       $("guestProfileMessage").textContent="Login successful, but the dashboard did not refresh. Tap Refresh to retry.";
+       $("walletNote").textContent="Dashboard refresh needed";
+       console.error("SBPF dashboard refresh after login failed",dashboardError);
+     }
+   }catch(err){
+     $("loginError").textContent=err.message||"Login failed. Please try again.";
+   }finally{submit.disabled=false;submit.textContent="Create Account / Login";}
  });
 function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.textContent=value;el.closest(".wallet-state")?.classList.toggle("is-active",String(value).trim().toLowerCase()==="active");}
   async function loadDashboard(){
@@ -670,6 +683,20 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
    else box.innerHTML=ledger.map(x=>'<div class="row"><span><strong>'+escapeHtml(x.description||x.entry_type||"Reward activity")+'</strong><br><span class="muted">'+new Date(x.created_at).toLocaleString()+'</span></span><strong>'+((x.points_delta>0?"+":"")+Number(x.points_delta).toLocaleString())+' Coins</strong></div>').join("");
  }
+ // Keep the visible app synchronized with Supabase auth changes. Supabase emits
+ // SIGNED_IN after verifyOtp; schedule the dashboard refresh outside its callback.
+ supa.auth.onAuthStateChange((event,session)=>{
+   if(event==="SIGNED_IN"&&session){
+     $("connect").classList.add("hidden");
+     $("logout").classList.remove("hidden");
+     setWalletStatus("Linked");
+     $("memberStatus").textContent="Telegram guest account • mobile unverified";
+     Promise.resolve().then(()=>loadDashboard()).catch(err=>{
+       $("guestProfileMessage").textContent="Login successful, but the dashboard did not refresh. Tap Refresh to retry.";
+       console.error("SBPF auth-state dashboard refresh failed",err);
+     });
+   }
+ });
   async function loadGuestProfile(session){
    const guestProfilePanel=$("guestProfile");
    const heroSection=document.querySelector(".hero");
