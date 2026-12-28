@@ -146,6 +146,25 @@ begin
     raise exception 'Telegram guest avatar upload/update owner policies are missing';
   end if;
 
+  -- Concurrent callers must not increment beyond the lockout boundary.
+  update public.tg_guest_accounts
+  set failed_attempts=0, locked_until=null
+  where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  for i in 1..4 loop
+    if (public.tg_record_failed_pin_attempt('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')->>'locked')::boolean then
+      raise exception 'Telegram PIN lockout triggered before five failed attempts';
+    end if;
+  end loop;
+  if (public.tg_record_failed_pin_attempt('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')->>'locked')::boolean is not true then
+    raise exception 'Telegram PIN lockout did not trigger on the fifth failed attempt';
+  end if;
+  if (public.tg_record_failed_pin_attempt('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')->>'locked')::boolean is not true then
+    raise exception 'Telegram PIN lockout allowed a sixth failed attempt';
+  end if;
+  update public.tg_guest_accounts
+  set failed_attempts=0, locked_until=null
+  where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+
   raise notice 'Telegram isolation static contract checks passed.';
 end;
 $$;
