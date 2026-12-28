@@ -19,7 +19,7 @@ The existing shared SBPF wallet balance is not copied into the new Telegram wall
 
 This PR is a safe logical separation inside the currently used SBPF Supabase project: Telegram gets its own tables, RPCs, guest identities, admin access and wallet ledger. It does not read or write SBPF member/wallet tables after cutover.
 
-It is not yet infrastructure-level independence because Supabase Auth, project URL, API keys and service-role credentials still belong to the SBPF project. To satisfy the strict requirement that Telegram must not use SBPF databases or credentials at all, the final destination must be a dedicated Supabase project with its own URL, keys and secrets. The staged PR is not deployed to production and does not claim that stronger isolation yet.
+This design intentionally remains inside the existing SBPF Supabase project, as directed. Telegram data and wallet operations are logically isolated with Telegram-only tables, RPCs, Edge Function paths and RLS; they do not read or write SBPF member or Rewards wallet tables after cutover. Shared project infrastructure (Supabase Auth, project URL and project keys) remains shared by design. Do not create or migrate to another Supabase project or Organization.
 
 ## Staged implementation
 
