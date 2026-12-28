@@ -93,7 +93,12 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Telegram verification failed. Reopen the Mini App.", code: verification.reason }, 401);
     }
     const telegram = verification.user;
-    const mobile = String(body.mobile ?? "").replace(/[\s-]/g, "");
+    // Normalize Indian E.164 input to the existing 10-digit stored format.
+    // This keeps older guest accounts compatible with inputs such as +91XXXXXXXXXX.
+    const submittedMobile = String(body.mobile ?? "").trim().replace(/[\\s()-]/g, "");
+    const mobile = /^\\+?91[0-9]{10}$/.test(submittedMobile)
+      ? submittedMobile.replace(/^\\+?91/, "")
+      : submittedMobile;
     const pin = String(body.pin ?? "");
     if (!/^\+?[0-9]{10,15}$/.test(mobile) || !/^[0-9]{4}$/.test(pin)) {
       return reply({ error: "Enter a valid mobile number and 4-digit PIN." }, 400);
