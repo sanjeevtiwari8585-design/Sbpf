@@ -692,7 +692,7 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
        : "Referral locked • Approved tasks: "+referral.approved_tasks+"/"+referral.required_tasks;
    }
    if(walletError){$("balance").textContent="Unavailable";setWalletStatus("Session check");$("walletNote").textContent="Please sign in again if your member session expired.";}
-   else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");setWalletStatus(wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created"));$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
+   else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");setWalletStatus(wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created"));$("walletNote").textContent=wallet.pin_set?"Telegram wallet • PIN set":"Telegram Rewards wallet";}
    $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
    $("logout").classList.remove("hidden");
    // Update card states immediately after the category query. Do not make the
