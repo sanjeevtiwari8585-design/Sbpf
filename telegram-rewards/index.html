@@ -589,7 +589,8 @@ document.addEventListener("DOMContentLoaded", async () => {
    }
    if(walletError){$("balance").textContent="Unavailable";$("walletStatus").textContent="Session check";$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");$("walletStatus").textContent=wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created");$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
-   $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";\n   await loadGuestProfile(session);
+   $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
+   await loadGuestProfile(session);
    await loadTelegramTasks();
    $("logout").classList.remove("hidden");
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
@@ -629,7 +630,8 @@ document.addEventListener("DOMContentLoaded", async () => {
    const {data:photo}=await supa.storage.from("sbpf-telegram-guest-avatars").createSignedUrl(session.user.id+"/avatar",3600);
    if(photo?.signedUrl)$("guestAvatar").src=photo.signedUrl;$("guestProfileMessage").textContent="Profile photo updated successfully.";event.target.value="";
  });
-\n function renderTelegramTaskFeed(tasks){
+
+ function renderTelegramTaskFeed(tasks){
    const box=$("telegramTasksList");
    const visible=selectedTelegramTaskType?tasks.filter(t=>t.task_type===selectedTelegramTaskType):tasks;
    if(!visible.length){
