@@ -19,6 +19,11 @@ from public.sbpf_telegram_guest_accounts g
 left join auth.users u on u.id = g.auth_user_id
 on conflict (id) do nothing;
 
+insert into public.tg_admins (auth_user_id, role, created_at)
+select a.user_id, a.role, a.created_at
+from public.sbpf_telegram_admins a
+on conflict (auth_user_id) do nothing;
+
 insert into public.tg_categories (
   id, slug, title, description, icon, action_label, destination_url,
   is_enabled, display_order, created_at, updated_at
