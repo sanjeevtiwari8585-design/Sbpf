@@ -5,6 +5,7 @@ declare
   v_missing text[] := array[]::text[];
   v_has_rls boolean;
   v_leaks integer;
+  i integer;
 begin
   foreach v_name in array array[
     'tg_guest_accounts','tg_admins','tg_categories','tg_tasks',
