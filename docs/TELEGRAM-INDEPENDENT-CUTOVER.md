@@ -35,9 +35,10 @@ This design intentionally remains inside the existing SBPF Supabase project, as 
    - Does not copy SBPF wallet or ledger rows.
 
 3. supabase/functions/tg-telegram-guest-auth/index.ts
-   - New guest auth endpoint.
-   - Keeps Telegram HMAC and auth_date freshness checks and existing PIN hashing/lockout controls.
-   - Uses tg_guest_accounts; does not create or modify an SBPF wallet.
+   - New guest auth endpoint accepts only mobile number and 4-digit PIN.
+   - Does not require Telegram initData, Telegram ID, OTP or Magic Link.
+   - Looks up existing accounts by unique mobile number; new accounts are created without a Telegram user ID.
+   - Keeps PBKDF2 PIN hashing, failed-attempt lockout and Telegram-only wallet isolation.
 
 4. 20261228143400_telegram_admin_rpcs_v2.sql
    - Adds Telegram-only admin dashboard, task creation/status and submission review RPCs.
@@ -55,7 +56,7 @@ This design intentionally remains inside the existing SBPF Supabase project, as 
 Do not apply this PR to production until all are true:
 - GitHub Actions database contract and Deno static checks pass.
 - All three migrations pass on a disposable PostgreSQL/Supabase database.
-- Existing guest accounts can log in through the new endpoint.
+- Existing guest accounts can log in using mobile number and 4-digit PIN, without Telegram initData or Telegram ID verification.
 - A fresh Telegram account can register and receive a zero-balance Telegram wallet.
 - A test task submission remains pending until an admin approves it.
 - Referral sharing stays disabled until every required first-day task is approved.
@@ -68,7 +69,7 @@ Do not apply this PR to production until all are true:
 1. Apply the three additive Telegram migrations in timestamp order.
 2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
 3. Verify the copied admin can open the isolated Telegram Admin dashboard.
-4. Configure server-side TELEGRAM_BOT_TOKEN and TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. Never place either secret in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
+4. Configure server-side TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. TELEGRAM_BOT_TOKEN is not required by the mobile/PIN login endpoint. Never place server secrets in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
 5. Test the new auth endpoint and all Telegram-only guest/admin RPCs.
 6. Publish the frontend build that calls the new endpoint and RPCs.
 7. Verify login, profile, tasks, referral eligibility, five-level payout and wallet from inside Telegram.
