@@ -45,7 +45,7 @@ begin
   select count(*) into v_leaks
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname='public'
-    and p.proname in ('tg_guest_wallet_snapshot','tg_guest_list_tasks','tg_referral_status')
+    and p.proname in ('tg_guest_wallet_snapshot','tg_guest_list_tasks','tg_referral_status','tg_guest_profile')
     and lower(pg_get_functiondef(p.oid)) like '%sbpf_reward_%';
   if v_leaks > 0 then
     raise exception 'Telegram RPCs must not read or write SBPF reward tables';
