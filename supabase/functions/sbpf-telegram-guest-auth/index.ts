@@ -106,12 +106,14 @@ Deno.serve(async (req: Request) => {
     if (lookupError) throw lookupError;
 
     let userId: string;
-    let guestReferralCode: string | null = null;\n    let guestId: string | null = null;
+    let guestReferralCode: string | null = null;
+    let guestId: string | null = null;
     if (existing) {
       const { data: guestIdentity, error: guestIdentityError } = await admin.from("sbpf_telegram_guest_accounts")
         .select("referral_code").eq("id", existing.id).single();
       if (guestIdentityError) throw guestIdentityError;
-      guestReferralCode = guestIdentity.referral_code;\n      guestId = existing.id;
+      guestReferralCode = guestIdentity.referral_code;
+      guestId = existing.id;
       if (existing.locked_until && new Date(existing.locked_until).getTime() > Date.now()) {
         return reply({ error: "Too many incorrect attempts. Try again after 15 minutes." }, 429);
       }
