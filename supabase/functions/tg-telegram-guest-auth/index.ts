@@ -63,18 +63,27 @@ const randomHex = (n: number) => {
   return hex(b);
 };
 
+export async function deriveGuestAuthPassword(userId: string, pinHash: string, secret: string) {
+  if (!secret || secret.length < 32) throw new Error("Guest auth secret is not configured securely");
+  const key = await crypto.subtle.importKey("raw", new Uint8Array(enc.encode(secret)).buffer as ArrayBuffer,
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(`tg-guest-auth:v1:${userId}:${pinHash}`)));
+  return hex(signature);
+}
+
 if (import.meta.main) Deno.serve(async (req: Request) => {
   const URL = Deno.env.get("SUPABASE_URL") ?? "";
   const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
+  const GUEST_AUTH_SECRET = Deno.env.get("TG_GUEST_AUTH_SECRET") ?? "";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!URL || !ANON || !SERVICE || !BOT_TOKEN) return reply({ error: "Server configuration incomplete" }, 503);
+  if (!URL || !ANON || !SERVICE || !BOT_TOKEN || GUEST_AUTH_SECRET.length < 32) return reply({ error: "Server configuration incomplete" }, 503);
   let createdUserId: string | null = null;
   try {
     const body = await req.json();
-    const verification = await verifyTelegram(String(body.initData ?? ""));
+    const verification = await verifyTelegram(String(body.initData ?? ""), BOT_TOKEN);
     if (!verification.user) {
       console.warn("telegram_init_data_rejected", { reason: verification.reason });
       return reply({ error: "Telegram verification failed. Reopen the Mini App.", code: verification.reason }, 401);
@@ -100,6 +109,7 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
     let userId: string;
     let guestReferralCode: string | null = null;
     let guestId: string | null = null;
+    let verifiedPinHash = "";
     if (existing) {
       const { data: guestIdentity, error: guestIdentityError } = await admin.from("tg_guest_accounts")
         .select("referral_code").eq("id", existing.id).single();
@@ -120,10 +130,8 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
         return reply({ error: "Mobile number or PIN is incorrect." }, 401);
       }
       userId = existing.auth_user_id;
-      const { error } = await admin.from("tg_guest_accounts").update({
-        failed_attempts: 0, locked_until: null, last_login_at: new Date().toISOString(), updated_at: new Date().toISOString(),
-      }).eq("id", existing.id);
-      if (error) throw error;
+      verifiedPinHash = existing.pin_hash;
+      // Failed-attempt counters are reset only after a valid Supabase session is issued.
     } else {
       const requestedReferralCode = String(body.startParam ?? "").trim().toUpperCase();
       let referredByGuestId: string | null = null;
@@ -142,6 +150,7 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
       }
       const salt = randomHex(16);
       const pinHash = await derivePin(pin, salt);
+      verifiedPinHash = pinHash;
       const referralCode = randomHex(6).toUpperCase();
       guestReferralCode = referralCode;
       const email = `telegram-${telegram.id}@telegram.sbpf.invalid`;
@@ -168,13 +177,26 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
       }
     }
 
-    const { data: userData, error: userError } = await admin.auth.admin.getUserById(userId);
-    if (userError || !userData.user?.email) throw userError ?? new Error("Guest auth account unavailable");
-    const { data: magic, error: magicError } = await admin.auth.admin.generateLink({ type: "magiclink", email: userData.user.email });
-    const tokenHash = magic?.properties?.hashed_token;
-    if (magicError || !tokenHash) throw magicError ?? new Error("Guest login token unavailable");
+    // A server-only HMAC derives a stable internal Supabase password after PIN verification.
+    // It never leaves this function; the client receives only the normal Supabase session.
+    const internalPassword = await deriveGuestAuthPassword(userId, verifiedPinHash, GUEST_AUTH_SECRET);
+    const { error: passwordError } = await admin.auth.admin.updateUserById(userId, { password: internalPassword });
+    if (passwordError) throw passwordError;
+    const guestClient = createClient(URL, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: signedIn, error: signInError } = await guestClient.auth.signInWithPassword({
+      email: `telegram-${telegram.id}@telegram.sbpf.invalid`, password: internalPassword,
+    });
+    if (signInError || !signedIn.session) throw signInError ?? new Error("Guest session could not be created");
+    const { error: resetError } = await admin.from("tg_guest_accounts").update({
+      failed_attempts: 0, locked_until: null, last_login_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    }).eq("id", guestId);
+    if (resetError) throw resetError;
     createdUserId = null;
-    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, guest_id: guestId, mobile_verified: false, referral_code: guestReferralCode });
+    return reply({
+      session: { access_token: signedIn.session.access_token, refresh_token: signedIn.session.refresh_token,
+        expires_in: signedIn.session.expires_in, expires_at: signedIn.session.expires_at, token_type: signedIn.session.token_type },
+      guest: true, guest_id: guestId, mobile_verified: false, referral_code: guestReferralCode,
+    });
   } catch (error) {
     console.error("telegram guest auth failed", error instanceof Error ? error.message : "unknown");
     if (createdUserId) {
