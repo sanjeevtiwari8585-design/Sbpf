@@ -496,6 +496,20 @@ document.addEventListener("DOMContentLoaded", async () => {
  const showBootError=msg=>{const e=$("loaderNotice");if(e){e.style.display="block";e.textContent=msg+" The animated globe will remain visible while you retry.";}const b=$("bootError");if(b){b.style.display="block";b.textContent=msg;}};
  const panel=$("loginPanel");
  let supa;
+ // Bind the Start / Sign In control before the Supabase SDK wait. A stalled
+ // SDK must not make this visible primary button appear dead.
+ $("connect")?.addEventListener("click",()=>{
+   const telegramApp=window.Telegram?.WebApp;
+   if(!telegramApp?.initData){
+     $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";
+     panel.classList.add("show");
+     return;
+   }
+   panel.classList.add("show");
+   const mobile=$("memberId");
+   mobile?.removeAttribute("readonly");
+   mobile?.focus({preventScroll:true});
+ });
  let selectedTelegramTaskType=null;
  // Bind reward navigation before waiting for third-party SDKs.
  const earlyCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
@@ -570,7 +584,6 @@ document.addEventListener("DOMContentLoaded", async () => {
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTelegramTaskModal();});
 
  const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
- $("connect").addEventListener("click",openLogin);
  $("cancelLogin").addEventListener("click",()=>panel.classList.remove("show"));
  $("loginForm").addEventListener("submit",async e=>{
    e.preventDefault();$("loginError").textContent="";
