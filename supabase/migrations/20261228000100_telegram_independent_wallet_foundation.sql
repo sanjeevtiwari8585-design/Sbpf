@@ -87,7 +87,7 @@ create table if not exists public.tg_referral_rewards (
   level_number smallint not null check (level_number between 1 and 5),
   coins numeric(14,2) not null check (coins > 0),
   created_at timestamptz not null default now(),
-  unique (qualified_guest_id, beneficiary_guest_id, level_number)
+  unique (qualified_guest_id, level_number)
 );
 
 create table if not exists public.tg_wallets (
