@@ -231,6 +231,10 @@ for insert to authenticated with check (
   status = 'pending' and points_awarded = 0
   and exists (select 1 from public.tg_guest_accounts g
               where g.id = guest_id and g.auth_user_id = (select auth.uid()))
+  and exists (select 1 from public.tg_tasks t
+              where t.id = task_id and t.status = 'published'
+                and coalesce(t.starts_at,t.created_at) <= now()
+                and (t.ends_at is null or t.ends_at > now()))
 );
 
 drop policy if exists tg_referral_reward_self_read on public.tg_referral_rewards;
@@ -383,6 +387,8 @@ begin
 end;
 $$;
 
+revoke all on function public.tg_create_wallet_for_guest() from public, anon, authenticated;
+revoke all on function public.tg_refresh_first_day_qualification() from public, anon, authenticated;
 revoke all on function public.tg_guest_wallet_snapshot() from public, anon;
 revoke all on function public.tg_guest_list_tasks() from public, anon;
 revoke all on function public.tg_referral_status() from public, anon;
