@@ -20,6 +20,10 @@ on:
       - "supabase/tests/telegram_guest_accounts_contract.sql"
       - "supabase/tests/telegram_referral_contract.sql"
       - "supabase/tests/telegram_referral_behavior.sql"
+      - "supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql"
+      - "supabase/migrations/20261228000200_telegram_guest_data_backfill.sql"
+      - "supabase/functions/tg-telegram-guest-auth/**"
+      - "supabase/tests/telegram_isolation_contract.sql"
       - ".github/workflows/telegram-rewards-validation.yml"
   push:
     branches: ["feature/**"]
@@ -80,12 +84,18 @@ jobs:
           CREATE ROLE authenticated NOLOGIN;
           CREATE SCHEMA auth;
           CREATE FUNCTION public.is_admin() RETURNS boolean LANGUAGE sql STABLE AS 'SELECT true';
-          CREATE TABLE auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid());
+          CREATE TABLE auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), raw_user_meta_data jsonb NOT NULL DEFAULT '{}'::jsonb);
           CREATE TABLE auth.sessions (id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES auth.users(id));
           CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE
             AS 'SELECT nullif(current_setting(''request.jwt.claim.sub'', true), '''')::uuid';
           CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE
             AS 'SELECT coalesce(nullif(current_setting(''request.jwt.claims'', true), '''')::jsonb, ''{}''::jsonb)';
+          CREATE SCHEMA storage;
+          CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL, public boolean NOT NULL DEFAULT false);
+          CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text NOT NULL REFERENCES storage.buckets(id), name text NOT NULL);
+          ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+          CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE sql IMMUTABLE
+            AS 'SELECT string_to_array(name, ''/'')';
           CREATE TABLE public.sbpf_reward_wallets (
             member_profile_id uuid PRIMARY KEY, wallet_status text, pin_hash text
           );
