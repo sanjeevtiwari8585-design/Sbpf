@@ -52,23 +52,7 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
 <link rel="stylesheet" href="assets/sbpf-grid-layout.css">
 </head>
 <body>
-<div id="auth" class="auth">
- <div class="authBox">
-  <img id="authLogo" class="authLogo" alt="SBPF">
-  <h1>सदस्य सत्यापन</h1>
-  <p style="text-align:center;color:#6b7280;font-size:13px">स्वर्णिम भारत परिवार फाउंडेशन</p>
-  <div id="authMsg" aria-live="polite"></div>
-  <div class="notice" style="margin:12px 0"><b>मोबाइल OTP से प्रवेश</b><br><label for="otpPhone">पंजीकृत मोबाइल नंबर</label><input id="otpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="10 अंकों का मोबाइल नंबर">
-  <button id="sendOtpBtn" class="primary" type="button">OTP भेजें</button>
-  <label for="otpCode">OTP कोड</label><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 अंकों का OTP">
-  <button id="verifyOtpBtn" class="primary" type="button">OTP सत्यापित करके प्रवेश करें</button>
-  <div id="otpMsg" aria-live="polite" style="font-size:13px;margin-top:8px"></div></div>
-  <label for="email">SBPF Member ID</label><input id="email" type="text" inputmode="text" autocomplete="username" placeholder="अपनी SBPF Member ID डालें" autocapitalize="characters" spellcheck="false" maxlength="40">
-  <label for="password">पासवर्ड</label><input id="password" type="password" autocomplete="current-password" placeholder="अपना पासवर्ड दर्ज करें">
-  <button id="loginBtn" class="primary" type="button">सुरक्षित प्रवेश करें</button>
-  <div class="notice" style="margin-top:12px">सदस्य पैनल में प्रवेश के लिए Member ID और पासवर्ड आवश्यक हैं। केवल सार्वजनिक सत्यापन से निजी खाते का प्रवेश नहीं मिलता।</div>
- </div>
-</div>
+<div id="auth" class="auth"><div class="authBox"><img id="authLogo" class="authLogo" alt="SBPF"><h1>सुरक्षित सदस्य प्रवेश</h1><p style="text-align:center;color:#6b7280;font-size:13px">स्वर्णिम भारत परिवार फाउंडेशन</p><div id="authMsg" aria-live="polite"></div><label for="email">SBPF Member ID</label><input id="email" type="text" inputmode="text" autocomplete="username" placeholder="अपनी SBPF Member ID डालें" autocapitalize="characters" spellcheck="false" maxlength="40"><label for="password">4 अंकों का Wallet PIN</label><input id="password" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Wallet PIN" maxlength="4"><button id="loginBtn" class="primary" type="button">सुरक्षित प्रवेश करें</button><div class="notice" style="margin-top:12px">नया सदस्य खाता केवल Admin Invitation से बनेगा। PIN भूलने पर Admin से रीसेट सहायता लें। नया डिवाइस लॉगिन पुराने डिवाइस का सत्र बंद कर देगा।</div></div></div>
 <div id="app" class="app hidden">
 <header class="top">
  <img id="logo" class="logo" alt="SBPF"><div><h1>स्वर्णिम भारत परिवार फाउंडेशन</h1><small>सदस्य क्षेत्र</small></div><div class="spacer"></div><button class="logout" onclick="logout()">बाहर निकलें</button>
@@ -135,50 +119,15 @@ main{padding:14px}.hero{background:linear-gradient(135deg,#7d1020,#a71f31);color
 <script>
 const URL='https://dxowhzghrdghfzoggorx.supabase.co';
 const KEY='sb_publishable_Papyb2MMv6Sr3V3QMjVSNQ_3GWXCiCo';
-let token=localStorage.getItem('sbpf_access_token')||'', profile=null, dashboard=null, currentUserId=null;
+let token='', profile=null, dashboard=null, currentUserId=null;
+let invitationAuthClient=null, invitationSession=false;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'—').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-async function api(path,opts={}){const h={apikey:KEY,...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(URL+path,{...opts,headers:h});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||j?.msg||j?.message||j?.error_description||'Request failed');return j}
+async function api(path,opts={}){if(invitationSession&&invitationAuthClient){const {data}=await invitationAuthClient.auth.getSession();if(data?.session?.access_token)token=data.session.access_token;}const h={apikey:KEY,...(opts.headers||{})};if(token)h.Authorization='Bearer '+token;const r=await fetch(URL+path,{...opts,headers:h});let j=null;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||j?.msg||j?.message||j?.error_description||'Request failed');return j}
 async function rpc(name,body={}){return api('/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 async function branding(){const src='/public/assets/%E0%A4%B8%E0%A5%8D%E0%A4%B5%E0%A4%B0%E0%A5%8D%E0%A4%A3%E0%A4%BF%E0%A4%AE%20%E0%A4%AD%E0%A4%BE%E0%A4%B0%E0%A4%A4%20%E0%A4%AA%E0%A4%B0%E0%A4%BF%E0%A4%B5%E0%A4%BE%E0%A4%B0%20%E0%A4%AB%E0%A4%BE%E0%A4%89%E0%A4%82%E0%A4%A1%E0%A5%87%E0%A4%B6%E0%A4%A8%20%E0%A4%AA%E0%A5%8D%E0%A4%B0%E0%A4%A4%E0%A5%80%E0%A4%95.png';$('logo').src=src;$('authLogo').src=src;}
 function msg(t,c=''){ $('authMsg').innerHTML='<div class="notice '+c+'">'+esc(t)+'</div>'}
-let otpPhoneE164='';
-function otpMessage(text,isError=false){const el=$('otpMsg');if(el){el.textContent=text;el.style.color=isError?'#a01828':'#176b42'}}
-function normalizeIndianPhone(raw){let digits=String(raw||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;if(digits.length===12&&digits.startsWith('91'))return '+'+digits;throw Error('कृपया सही 10 अंकों का भारतीय मोबाइल नंबर दर्ज करें।')}
-async function sendPhoneOtp(){
- const b=$('sendOtpBtn');b.disabled=true;b.textContent='OTP भेजा जा रहा है…';
- try{
-  if(!window.supabase?.createClient)throw Error('OTP सेवा लोड नहीं हुई। पेज रीफ्रेश करके पुनः प्रयास करें।');
-  const client=window.supabase.createClient(URL,KEY);
-  otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
-  const {error}=await client.auth.signInWithOtp({phone:otpPhoneE164});
-  if(error)throw error;
-  otpMessage('OTP भेजने का अनुरोध सफल रहा। SMS आने पर 6 अंकों का कोड दर्ज करें।');
- }catch(e){otpMessage(e.message||'OTP नहीं भेजा जा सका।',true)}
- finally{b.disabled=false;b.textContent='OTP भेजें'}
-}
-async function verifyPhoneOtp(){
- const b=$('verifyOtpBtn');b.disabled=true;b.textContent='OTP जाँचा जा रहा है…';
- try{
-  if(!otpPhoneE164)otpPhoneE164=normalizeIndianPhone($('otpPhone').value);
-  const code=$('otpCode').value.trim();
-  if(!/^\d{6}$/.test(code))throw Error('6 अंकों का OTP दर्ज करें।');
-  const client=window.supabase.createClient(URL,KEY);
-  const {data,error}=await client.auth.verifyOtp({phone:otpPhoneE164,token:code,type:'sms'});
-  if(error)throw error;
-  if(!data.session?.access_token)throw Error('OTP सत्यापित हुआ, लेकिन लॉगिन सत्र नहीं मिला।');
-  token=data.session.access_token;
-  localStorage.setItem('sbpf_access_token',data.session.access_token);
-  if(data.session.refresh_token)localStorage.setItem('sbpf_refresh_token',data.session.refresh_token);
-  otpMessage('मोबाइल सत्यापित। सदस्य रिकॉर्ड खोला जा रहा है…');
-  await load();
-  if(profile)await openView('profile-edit');
- }catch(e){otpMessage(e.message||'OTP सत्यापन विफल।',true)}
- finally{b.disabled=false;b.textContent='OTP सत्यापित करके प्रवेश करें'}
-}
-$('sendOtpBtn')?.addEventListener('click',sendPhoneOtp);
-$('verifyOtpBtn')?.addEventListener('click',verifyPhoneOtp);
-async function login(){const b=$('loginBtn');b.disabled=true;b.textContent='प्रवेश जाँचा जा रहा है…';try{const member_id=$('email').value.trim().toUpperCase();const password=$('password').value;if(!member_id)throw Error('SBPF Member ID दर्ज करें।');if(!password)throw Error('पासवर्ड दर्ज करें।');const response=await fetch(URL+'/functions/v1/member-id-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,password})});let j={};try{j=await response.json()}catch{}if(!response.ok||!j.access_token)throw Error(j.error||'प्रवेश नहीं हो सका।');token=j.access_token;localStorage.setItem('sbpf_access_token',j.access_token);if(j.refresh_token)localStorage.setItem('sbpf_refresh_token',j.refresh_token);await load();}catch(e){token='';localStorage.removeItem('sbpf_access_token');localStorage.removeItem('sbpf_refresh_token');msg(e.message,'error')}finally{b.disabled=false;b.textContent='सुरक्षित प्रवेश करें'}}
+async function login(){const b=$('loginBtn');b.disabled=true;b.textContent='प्रवेश जाँचा जा रहा है…';try{const member_id=$('email').value.trim().toUpperCase(),pin=$('password').value;if(!/^[A-Z0-9-]{6,40}$/.test(member_id))throw Error('सही SBPF Member ID दर्ज करें।');if(!/^[0-9]{4}$/.test(pin))throw Error('4 अंकों का Wallet PIN दर्ज करें।');if(!invitationAuthClient)invitationAuthClient=window.supabase.createClient(URL,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});const response=await fetch(URL+'/functions/v1/member-id-pin-login',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({member_id,pin})});let j={};try{j=await response.json()}catch{}if(!response.ok||!j.token_hash)throw Error(j.error||'प्रवेश नहीं हो सका।');const verified=await invitationAuthClient.auth.verifyOtp({token_hash:j.token_hash,type:'magiclink'});if(verified.error)throw verified.error;if(!verified.data.session?.access_token)throw Error('सुरक्षित लॉगिन सत्र नहीं मिला।');token=verified.data.session.access_token;invitationSession=true;await load();}catch(e){token='';invitationSession=false;msg(e.message||'प्रवेश विफल।','error')}finally{b.disabled=false;b.textContent='सुरक्षित प्रवेश करें'}}
 async function load(){try{
  const currentUser=await api('/auth/v1/user');
  if(!currentUser?.id)throw Error('लॉगिन सत्यापित नहीं हुआ। कृपया दोबारा प्रवेश करें।');
@@ -199,7 +148,7 @@ async function load(){try{
   if(target)await openView('campaign-'+Number(target.id));
  }
  const returnTo=new URLSearchParams(location.search).get('return_to');if(['swarnim-ai-studio.html','swarnim-creator.html','swarnim-video-editor.html'].includes(returnTo)){location.replace(returnTo);return;}
- }catch(e){token='';localStorage.removeItem('sbpf_access_token');msg(e.message,'error')}}
+ }catch(e){token='';msg(e.message,'error')}}
 function isVerifiedForRewards(row){
  if(!row)return false;
  const validUntil=String(row.membership_end_date||'');
@@ -211,9 +160,13 @@ async function loadMemberWallet(){
  panel.classList.add('hidden');
  $('memberWalletMessage').textContent='सदस्य सत्यापन जाँचा जा रहा है…';
  try{
-  const rows=await api('/rest/v1/members?select=user_id,status,membership_status,payment_status,kyc_status,membership_end_date&user_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
-  const verified=Array.isArray(rows)&&rows.length===1&&rows[0].user_id===currentUserId&&isVerifiedForRewards(rows[0]);
-  if(!verified){$('memberWalletMessage').textContent='Wallet केवल सक्रिय सदस्यता, भुगतान, KYC और वैधता पूरी करने वाले सत्यापित सदस्यों के लिए उपलब्ध है।';return;}
+  const rows=await api('/rest/v1/members?select=user_id,status,membership_status,payment_status,kyc_status,membership_end_date,onboarding_status&user_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
+  const memberRow=Array.isArray(rows)&&rows.length===1&&rows[0].user_id===currentUserId?rows[0]:null;
+  const verified=memberRow&&isVerifiedForRewards(memberRow);
+  const onboarded=memberRow?.onboarding_status==='completed';
+  if(!verified&&!onboarded){$('memberWalletMessage').textContent='Wallet देखने के लिए सदस्य सत्यापन या आमंत्रण-आधारित Wallet सेटअप पूरा होना आवश्यक है।';return;}
+  const wallets=await api('/rest/v1/sbpf_reward_wallets?select=wallet_status,pin_set_at&member_profile_id=eq.'+encodeURIComponent(currentUserId)+'&limit=1');
+  if(!Array.isArray(wallets)||!wallets[0]||wallets[0].wallet_status!=='active'){$('memberWalletMessage').textContent='आपका सक्रिय SBPF Wallet अभी उपलब्ध नहीं है।';return;}
   panel.classList.remove('hidden');
   await refreshMemberWallet();
  }catch(e){panel.classList.remove('hidden');$('memberWalletBalance').textContent='लोड नहीं हुआ';$('memberWalletMessage').innerHTML='<span class="walletError">Wallet जानकारी नहीं मिल सकी: '+esc(e.message)+'</span>';}
@@ -787,10 +740,23 @@ function workAreaView(k){const map={'work-education':'शिक्षा','work-
 function showActivitiesNotice(){alert('इस कार्य-क्षेत्र की गतिविधि/इतिहास स्क्रीन अगले चरण में जोड़ी जाएगी।')}
 async function workRequest(area){const subject=prompt(area+' — विषय लिखें:');if(!subject)return;const description=prompt('अपनी आवश्यकता / विवरण लिखें:');if(!description)return;try{await rpc('submit_work_area_request',{p_work_area:area,p_request_type:'member_request',p_subject:subject,p_description:description,p_state:profile.state||null,p_district:profile.district||null});alert('आवेदन सफलतापूर्वक भेज दिया गया।');}catch(e){alert('आवेदन नहीं भेजा जा सका: '+e.message)}}async function networkView(){const d=await rpc('get_my_referral_dashboard');const x=Array.isArray(d)?d[0]:d;const tree=await rpc('get_my_referral_tree');const refs=await rpc('get_my_referred_members');const link=x?.referral_link||profile.referral_link||'';$('viewBody').innerHTML='<div class="panel">'+kv('Referral Code',x?.referral_code||profile.referral_code)+kv('मेरे जुड़े सदस्य',x?.total_referrals||refs?.length||0)+'<div class="notice"><b>मेरा Referral Link</b><input style="width:100%;margin-top:7px;padding:10px;border:1px solid #ddd;border-radius:8px" readonly value="'+esc(link)+'"><button class="primary" onclick="navigator.clipboard.writeText('+JSON.stringify(link)+')">Copy Referral Link</button></div></div><div class="panel"><b>मेरा नेटवर्क</b><div class="empty">Network tree data सुरक्षित backend से उपलब्ध है। कुल records: '+(Array.isArray(tree)?tree.length:'—')+'</div></div>'}
 async function updatesView(){const [news,videos]=await Promise.all([api('/rest/v1/news?published=eq.true&select=title,content,created_at&order=created_at.desc&limit=10'),api('/rest/v1/videos?published=eq.true&select=title,video_url,description,created_at&order=created_at.desc&limit=10')]);let h='';(news||[]).forEach(x=>h+='<div class="panel"><b>'+esc(x.title)+'</b><p style="font-size:13px">'+esc(x.content)+'</p></div>');(videos||[]).forEach(x=>h+='<div class="panel"><b>🎥 '+esc(x.title)+'</b><p style="font-size:12px">'+esc(x.description)+'</p><a target="_blank" href="'+esc(x.video_url)+'">वीडियो देखें</a></div>');$('viewBody').innerHTML=h||'<div class="panel empty">अभी कोई update उपलब्ध नहीं है।</div>'}
-function logout(){token='';localStorage.removeItem('sbpf_access_token');location.reload()}
+async function logout(){if(invitationAuthClient&&invitationSession){try{await invitationAuthClient.auth.signOut({scope:'local'})}catch(e){console.warn('Member session sign-out failed',e)}}token='';invitationSession=false;location.reload()}
 $('loginBtn').onclick=login;
 $('email').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
-branding();
+(async function bootMemberServices(){
+ branding();
+ try{
+  if(window.supabase?.createClient){
+   invitationAuthClient=window.supabase.createClient(URL,KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:false}});
+   const {data:{session}}=await invitationAuthClient.auth.getSession();
+   if(session?.access_token){
+    const {data:{user}}=await invitationAuthClient.auth.getUser();
+    if(user?.is_anonymous!==true){invitationSession=true;token=session.access_token;await load();return;}
+   }
+  }
+  if(token)await load();
+ }catch(e){console.error('Member dashboard session bootstrap failed',e);msg(e.message||'सत्र सत्यापित नहीं हो सका।','error')}
+})();
 </script>
 </body>
 </html>

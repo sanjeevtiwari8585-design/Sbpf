@@ -4,7 +4,7 @@
 - **Supabase workflow map:** [Data/workflow architecture](docs/SUPABASE-WORKFLOW-MODEL.md)
 - **Safe schema inventory:** [Schema metadata JSON](docs/supabase-schema-inventory.json)
 
-The app model requests active campaigns and published government schemes from the public Supabase API. It is not proof that every backend workflow has been end-to-end tested. Private database rows and secrets are not copied into this public repository. The public website must not display membership fees. The member entry provides public email/password registration through the existing Supabase Edge Function and Member ID/password login through the existing member panel; end-to-end account creation still requires a real account test.
+The app model requests active campaigns and published government schemes from the public Supabase API. It is not proof that every backend workflow has been end-to-end tested. Private database rows and secrets are not copied into this public repository. The public website must not display membership fees. New member accounts are invitation-only: an authorized Admin creates a one-time invitation, the member verifies Member ID, full name and mobile, then completes permanent Supabase Auth onboarding and creates a 4-digit Wallet PIN. Existing members enter with Member ID + Wallet PIN. Public email/password registration, legacy member password login and phone OTP login are retired; Admin email/password login remains separate. End-to-end onboarding and single-device session behavior still require a fresh authorized test invitation.
 
 ---
 
@@ -31,7 +31,7 @@ The admin family route is not protected by a hidden URL; its actual data access 
 ## Current integrated workflows
 
 - Public home page loads active work areas from `public.focus_areas` and active Swarnim campaigns from `public.campaigns`, with static fallback content if the public API cannot load.
-- Member registration follows the existing Step 1 flow: a user authenticates through Supabase Auth, then `register_my_member` validates the required profile fields and creates a pending member record. Do not revoke this RPC or disable signup without changing the approved member onboarding model. OTP/email delivery and real-account signup still require end-to-end verification.
+- Member onboarding is invitation-only through `admin-member-invitations.html` and the `member-registration` Edge Function. The function validates the invitation token and member identity, creates a permanent Auth user, claims the invitation, and establishes the member session. The member then creates a wallet and 4-digit PIN. The legacy public `register_my_member` and phone OTP entry routes are not used by the new flow.
 - Member profile editing uses `update_my_member_profile_v2`; additional member fields are read only for the authenticated owner under the existing `members_select_own` RLS policy.
 - Family register uses the existing `register_my_pariwar` RPC and the existing family tables. Family records are owner-scoped. Existing family records remain read-only in the current UI until a safe edit path preserves related education, income, health, and document rows.
 - Potential government-scheme matching uses `get_my_family_scheme_candidates` only after explicit scheme, income-use, and accuracy consent. Matching is indicative only; it is not a government eligibility decision.
