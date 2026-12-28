@@ -2,7 +2,7 @@
 
 ## Current production state (2026-12-28)
 
-The additive Telegram data migrations are applied to the existing SBPF Main Supabase project, and the new `tg-telegram-guest-auth` Edge Function is deployed and ACTIVE (version 1, gateway JWT verification disabled because the function performs its own mobile/PIN authentication).
+The additive Telegram data migrations are applied to the existing SBPF Main Supabase project, and the new `tg-telegram-guest-auth` Edge Function is deployed and ACTIVE (version 2, gateway JWT verification disabled because the function performs its own mobile/PIN authentication).
 
 The live Mini App has **not** been switched yet. It must continue using its previous production frontend until the new secret configuration and end-to-end guest/admin checks are completed. The legacy `sbpf-telegram-guest-auth` function remains ACTIVE and unchanged.
 
@@ -34,7 +34,7 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
    - Does not copy SBPF wallet or ledger rows.
 
 3. `supabase/functions/tg-telegram-guest-auth/index.ts`
-   - Deployed to Production as ACTIVE version 1.
+   - Deployed to Production as ACTIVE version 2.
    - Accepts mobile number and 4-digit PIN only; no Telegram initData, Telegram ID verification, OTP or Magic Link.
    - Existing accounts are looked up by canonical mobile number; new accounts are created without a Telegram user ID.
    - Uses PBKDF2 PIN hashing and an atomic five-attempt/15-minute failed-PIN lockout.
@@ -73,7 +73,10 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
 - Production migration application succeeded for all seven migrations, including private avatar upload/update policies and atomic PIN lockout.
 - Read-only production audit confirms the Telegram avatar bucket remains private and owner-scoped INSERT, SELECT and UPDATE policies are present.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
-- New Edge Function deployment is ACTIVE version 2 with atomic PIN lockout RPC integration.
+- New Edge Function deployment is ACTIVE version 2 with atomic PIN lockout RPC integration; its deployed SHA-256 is recorded in the release evidence.
+- Live production SQL audit: 2 guest accounts, 2 Telegram wallet rows, 0 Telegram ledger rows, 1 Telegram admin, 1 published task, 0 mobile-verified accounts and 0 qualified guests.
+- Atomic lockout RPC exists; authenticated role cannot execute it and service_role can.
+- Live RLS policy audit shows guest-owned account, wallet, ledger and referral reads, guest-owned pending submission inserts, and admin/reviewer read paths.
 - Legacy auth Edge Function remains ACTIVE and unchanged.
 
 ## Remaining release gates
