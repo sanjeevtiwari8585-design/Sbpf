@@ -634,22 +634,24 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    if(walletError){$("balance").textContent="Unavailable";setWalletStatus("Session check");$("walletNote").textContent="Please sign in again if your member session expired.";}
    else{$("balance").textContent=Number(wallet.balance??0).toLocaleString("en-US");setWalletStatus(wallet.wallet_status|| (wallet.wallet_created?"Active":"Not created"));$("walletNote").textContent=wallet.pin_set?"Live balance • Wallet PIN set":"Live balance from SBPF";}
    $("memberStatus").textContent=walletError?"Member session needs attention":"Telegram guest account";
-   await loadGuestProfile(session);
-   await loadTelegramTasks();
    $("logout").classList.remove("hidden");
+   // Update card states immediately after the category query. Do not make the
+   // whole dashboard wait for optional avatar signing or task-feed RPCs.
    const enabled=new Map((categories||[]).map(c=>[c.slug,c]));
+   const categoryByCard={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
    document.querySelectorAll("[data-reward]").forEach(card=>{
-     const item=enabled.get(card.dataset.reward),status=card.querySelector(".status");
+     const item=enabled.get(categoryByCard[card.dataset.reward]||card.dataset.reward),status=card.querySelector(".status");
      const isWatchEarn=card.dataset.reward==="watch-earn";
      const isAvailable=!!item?.is_enabled;
-     status.textContent=isWatchEarn?"Open Telegram tasks":(isAvailable?"Available":"Not yet available");
+     status.textContent=categoryError?"Status unavailable":(isWatchEarn?"Open Telegram tasks":(isAvailable?"Available":"Not yet available"));
      status.style.color=(isWatchEarn||isAvailable)?"#176b42":"#987124";
-     // All reward cards are navigation entry points. Actual task availability
-     // and reward eligibility are enforced by the authenticated server-side feed.
      card.disabled=false;
      card.setAttribute("aria-label",card.querySelector("strong").textContent+" - "+status.textContent);
    });
-   if(categoryError)document.querySelectorAll(".status").forEach(s=>s.textContent="Status unavailable");
+   // Profile and task panels load independently; either may fail without
+   // leaving all ten reward cards stuck at "Checking availability".
+   loadGuestProfile(session).catch(()=>{$("guestProfileMessage").textContent="Guest profile is temporarily unavailable.";});
+   loadTelegramTasks().catch(()=>{const box=$("telegramTasksList");if(!box.dataset.renderKey)box.innerHTML='<div class="tg-task-empty"><strong>Tasks are temporarily unavailable</strong>Please tap Refresh to try again.</div>';});
    const box=$("transactions");
    if(ledgerError)box.innerHTML='<div class="muted">Transaction history is unavailable for this session.</div>';
    else if(!ledger?.length)box.innerHTML='<div class="muted">No coin transactions yet.</div>';
