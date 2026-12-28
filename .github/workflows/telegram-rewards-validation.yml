@@ -12,6 +12,7 @@ on:
       - "supabase/migrations/20261228143700_telegram_avatar_owner_write_policies.sql"
       - "supabase/migrations/20261228143800_telegram_atomic_pin_lockout.sql"
       - "supabase/migrations/20261228143900_telegram_anon_table_grants_hardening.sql"
+      - "supabase/migrations/20261228180000_telegram_task_submission_claim_guard.sql"
       - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
       - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
       - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
@@ -43,6 +44,7 @@ on:
       - "supabase/migrations/20261228143700_telegram_avatar_owner_write_policies.sql"
       - "supabase/migrations/20261228143800_telegram_atomic_pin_lockout.sql"
       - "supabase/migrations/20261228143900_telegram_anon_table_grants_hardening.sql"
+      - "supabase/migrations/20261228180000_telegram_task_submission_claim_guard.sql"
       - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
       - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
       - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
@@ -216,6 +218,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143700_telegram_avatar_owner_write_policies.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143800_telegram_atomic_pin_lockout.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143900_telegram_anon_table_grants_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228180000_telegram_task_submission_claim_guard.sql
 
       - name: Run database security contract checks
         run: |
