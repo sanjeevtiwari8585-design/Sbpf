@@ -8,6 +8,7 @@ on:
       - "telegram-admin/**"
       - "supabase/migrations/20261228143400_telegram_admin_rpcs_v2.sql"
       - "supabase/migrations/20261228143500_telegram_admin_read_role_hardening.sql"
+      - "supabase/migrations/20261228143600_telegram_mobile_pin_login.sql"
       - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
       - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
       - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
@@ -35,6 +36,7 @@ on:
       - "telegram-admin/**"
       - "supabase/migrations/20261228143400_telegram_admin_rpcs_v2.sql"
       - "supabase/migrations/20261228143500_telegram_admin_read_role_hardening.sql"
+      - "supabase/migrations/20261228143600_telegram_mobile_pin_login.sql"
       - "supabase/migrations/20261227000600_sbpf_telegram_admin_panel_rpcs.sql"
       - "supabase/migrations/20261227000700_telegram_admin_isolation_hardening.sql"
       - "supabase/migrations/20261227000800_telegram_guest_task_feed_submission.sql"
@@ -203,6 +205,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143300_telegram_guest_data_backfill_v2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143400_telegram_admin_rpcs_v2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143500_telegram_admin_read_role_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143600_telegram_mobile_pin_login.sql
 
       - name: Run database security contract checks
         run: |
@@ -230,6 +233,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143300_telegram_guest_data_backfill_v2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143400_telegram_admin_rpcs_v2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143500_telegram_admin_read_role_hardening.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228143600_telegram_mobile_pin_login.sql
 
   guest-function-static-check:
     runs-on: ubuntu-latest
@@ -242,24 +246,23 @@ jobs:
           deno-version: v2.x
       - name: Type-check Telegram guest auth function
         run: deno check supabase/functions/tg-telegram-guest-auth/index.ts
-      - name: Run Telegram initData cryptographic tests
+      - name: Run mobile and PIN login tests
         run: deno test supabase/functions/tg-telegram-guest-auth/index_test.ts
       - name: Verify key security controls are present
         run: |
-          grep -q 'verifyTelegram' supabase/functions/tg-telegram-guest-auth/index.ts
-          grep -q 'hmac(enc.encode("WebAppData"), botToken)' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'normalizeMobile' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
-          grep -q 'verifyTelegram(String(body.initData ?? ""), BOT_TOKEN)' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'TG_GUEST_AUTH_SECRET' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'signInWithPassword' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q '.eq("mobile", mobile)' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'telegram_user_id: null' supabase/functions/tg-telegram-guest-auth/index.ts
+          ! grep -q 'initData' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'setSession' telegram-rewards/index.html
           ! grep -q 'generateLink' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -q 'verifyOtp' telegram-rewards/index.html
           ! grep -q 'token_hash' telegram-rewards/index.html
-          grep -q 'safeEqual(expected.toLowerCase(), hash.toLowerCase())' supabase/functions/tg-telegram-guest-auth/index.ts
-          grep -q 'age > 300' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -q 'api.telegram.org' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' telegram-rewards/index.html
