@@ -235,6 +235,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check Telegram guest auth function
         run: deno check supabase/functions/sbpf-telegram-guest-auth/index.ts
+      - name: Run Telegram initData cryptographic tests
+        run: deno test supabase/functions/tg-telegram-guest-auth/index_test.ts
       - name: Verify key security controls are present
         run: |
           grep -q 'verifyTelegram' supabase/functions/sbpf-telegram-guest-auth/index.ts
