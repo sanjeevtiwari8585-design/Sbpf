@@ -77,7 +77,8 @@ as $fn$
 declare v_result jsonb;
 begin
   if auth.uid() is null or not exists (
-    select 1 from public.tg_admins a where a.auth_user_id = auth.uid()
+    select 1 from public.tg_admins a
+    where a.auth_user_id = auth.uid() and a.role in ('admin','reviewer')
   ) then
     raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501';
   end if;
@@ -143,7 +144,8 @@ declare
   v_link text := nullif(trim(coalesce(p_video_url,'')),'');
 begin
   if auth.uid() is null or not exists (
-    select 1 from public.tg_admins a where a.auth_user_id=auth.uid()
+    select 1 from public.tg_admins a
+    where a.auth_user_id = auth.uid() and a.role = 'admin'
   ) then
     raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501';
   end if;
@@ -185,7 +187,8 @@ set search_path = ''
 as $fn$
 begin
   if auth.uid() is null or not exists (
-    select 1 from public.tg_admins a where a.auth_user_id=auth.uid()
+    select 1 from public.tg_admins a
+    where a.auth_user_id = auth.uid() and a.role = 'admin'
   ) then
     raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501';
   end if;
@@ -211,7 +214,8 @@ declare
   v_reward integer;
 begin
   if auth.uid() is null or not exists (
-    select 1 from public.tg_admins a where a.auth_user_id=auth.uid()
+    select 1 from public.tg_admins a
+    where a.auth_user_id = auth.uid() and a.role in ('admin','reviewer')
   ) then
     raise exception 'ADMIN_ACCESS_REQUIRED' using errcode='42501';
   end if;
