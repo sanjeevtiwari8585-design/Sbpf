@@ -58,11 +58,14 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
    - Moves failed-PIN counting into an atomic database function so concurrent requests cannot race past the five-attempt, 15-minute lockout.
    - The RPC is executable only by the Supabase service role.
 
-9. `telegram-rewards/index.html`
+9. `20261228143900_telegram_anon_table_grants_hardening.sql`
+   - Revokes direct table privileges from `anon` and `PUBLIC` on all `tg_*` tables while retaining authenticated access governed by Telegram RLS.
+
+10. `telegram-rewards/index.html`
    - PR branch frontend uses the new mobile + PIN endpoint, Telegram-only RPCs, category table and avatar bucket.
    - Not yet published to the live Mini App URL.
 
-10. `telegram-admin/index.html`
+11. `telegram-admin/index.html`
    - PR branch admin frontend uses Telegram-only admin RPCs.
    - Not yet published to the live Admin Mini App URL.
 
@@ -73,6 +76,7 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
 - Production migration application succeeded for all seven migrations, including private avatar upload/update policies and atomic PIN lockout.
 - Read-only production audit confirms the Telegram avatar bucket remains private and owner-scoped INSERT, SELECT and UPDATE policies are present.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
+- Production audit found inherited `anon` table SELECT grants on Telegram tables; an additive hardening migration has now revoked those grants and includes a post-migration assertion.
 - New Edge Function deployment is ACTIVE version 2 with atomic PIN lockout RPC integration; its deployed SHA-256 is recorded in the release evidence.
 - Live production SQL audit: 2 guest accounts, 2 Telegram wallet rows, 0 Telegram ledger rows, 1 Telegram admin, 1 published task, 0 mobile-verified accounts and 0 qualified guests.
 - Atomic lockout RPC exists; authenticated role cannot execute it and service_role can.
@@ -92,7 +96,7 @@ Do not switch the production Mini App until all are true:
 
 ## Controlled release sequence
 
-1. The seven production migrations are applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600, 20261228143700 and 20261228143800.
+1. The eight production migrations are applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600, 20261228143700, 20261228143800 and 20261228143900.
 2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
 3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
 4. Run the function and full guest/admin end-to-end tests.
