@@ -109,6 +109,8 @@ create table if not exists public.tg_wallet_ledger (
 );
 
 create index if not exists tg_tasks_live_idx on public.tg_tasks(status, starts_at, ends_at, created_at desc);
+create unique index if not exists tg_task_submission_once_per_day
+  on public.tg_task_submissions(task_id, guest_id, submission_date);
 create index if not exists tg_submissions_guest_date_idx on public.tg_task_submissions(guest_id, submission_date, status);
 create index if not exists tg_submissions_task_idx on public.tg_task_submissions(task_id, guest_id, submission_date);
 create index if not exists tg_ledger_guest_created_idx on public.tg_wallet_ledger(guest_id, created_at desc);
