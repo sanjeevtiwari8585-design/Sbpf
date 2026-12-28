@@ -30,10 +30,10 @@ After the Mini App URL is ready, configure it in BotFather:
 2. Select `@MyRewardHub2026Bot`.
 3. Open **Bot Settings → Menu Button → Configure Menu Button**.
 4. Set the button label to `Open Rewards`.
-5. Set the URL to the currently available Netlify preview:
-   `https://deploy-preview-40--swarnimbharatparivar.netlify.app/telegram-rewards/`
+5. Set the URL to the production Mini App (cache-busted build):
+   `https://swarnimbharatclub.in/telegram-rewards/?v=20261228b`
 
-The preview URL is for testing only. Replace it with the production HTTPS URL after the PR is reviewed, merged with approval, and production deployment is verified.
+The production page is deployed from the repository's GitHub Pages workflow. When a new frontend build needs a cache refresh, update the `v` value in BotFather to a new build identifier. BotFather changes are owner-only and must be saved manually in BotFather; a repository update does not change the BotFather setting automatically.
 
 ## Not yet completed / release gates
 1. Configure and test the BotFather Menu Button URL.
