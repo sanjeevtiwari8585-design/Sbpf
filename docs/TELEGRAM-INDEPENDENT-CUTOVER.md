@@ -84,7 +84,7 @@ Do not switch the production Mini App until all are true:
 
 ## Controlled release sequence
 
-1. The six additive migrations have already been applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600 and 20261228143700.
+1. The five production migrations already applied in timestamp order are 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600. The new 20261228143700 avatar policy migration must pass CI before it is applied to production.
 2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
 3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
 4. Run the function and full guest/admin end-to-end tests.
