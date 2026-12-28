@@ -81,6 +81,7 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   if (!URL || !ANON || !SERVICE || !BOT_TOKEN || GUEST_AUTH_SECRET.length < 32) return reply({ error: "Server configuration incomplete" }, 503);
   let createdUserId: string | null = null;
+  let createdGuestId: string | null = null;
   try {
     const body = await req.json();
     const verification = await verifyTelegram(String(body.initData ?? ""), BOT_TOKEN);
@@ -169,6 +170,7 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
         last_login_at: new Date().toISOString(),
       }).select("id").single();
       guestId = insertedGuest?.id ?? null;
+      createdGuestId = guestId;
       if (insertError) {
         await admin.auth.admin.deleteUser(userId);
         createdUserId = null;
@@ -199,6 +201,9 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     console.error("telegram guest auth failed", error instanceof Error ? error.message : "unknown");
+    if (createdGuestId) {
+      try { const admin = createClient(URL, SERVICE); await admin.from("tg_guest_accounts").delete().eq("id", createdGuestId); } catch { /* best effort cleanup */ }
+    }
     if (createdUserId) {
       try { const admin = createClient(URL, SERVICE); await admin.auth.admin.deleteUser(createdUserId); } catch { /* best effort cleanup */ }
     }
