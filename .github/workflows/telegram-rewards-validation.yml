@@ -250,6 +250,9 @@ jobs:
           grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'safeEqual(expected.toLowerCase(), hash.toLowerCase())' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'age > 300' supabase/functions/tg-telegram-guest-auth/index.ts
+          ! grep -q 'api.telegram.org' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'sbpf_telegram_guest_accounts' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
           grep -q 'auth.sessions' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
