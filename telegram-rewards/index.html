@@ -605,16 +605,8 @@ document.addEventListener("DOMContentLoaded", async () => {
      $("guestProfile").style.display="block";
      $("guestProfileMessage").textContent="Login successful. Refreshing your rewards dashboard…";
      setWalletStatus("Linked");$("memberStatus").textContent="Telegram guest account • mobile unverified";
-     // Login succeeded at this point. Dashboard refresh errors must not be
-     // written into the now-hidden login panel or misreported as login failure.
-     try{
-       await loadDashboard();
-       $("guestProfileMessage").textContent="Your rewards account is connected.";
-     }catch(dashboardError){
-       $("guestProfileMessage").textContent="Login successful, but the dashboard did not refresh. Tap Refresh to retry.";
-       $("walletNote").textContent="Dashboard refresh needed";
-       console.error("SBPF dashboard refresh after login failed",dashboardError);
-     }
+     // The SIGNED_IN listener below refreshes the dashboard exactly once.
+     // Keep login success separate from any later dashboard loading problem.
    }catch(err){
      $("loginError").textContent=err.message||"Login failed. Please try again.";
    }finally{submit.disabled=false;submit.textContent="Create Account / Login";}
