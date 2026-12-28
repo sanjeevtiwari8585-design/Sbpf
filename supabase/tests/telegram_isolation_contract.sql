@@ -59,7 +59,7 @@ begin
   end if;
 
   -- Verify legacy guest/admin/task rows were copied and SBPF-only wallet points were not.
-  if (select count(*) from public.tg_guest_accounts) <> 1 then
+  if (select count(*) from public.tg_guest_accounts) <> 2 then
     raise exception 'Telegram guest backfill count mismatch';
   end if;
   if (select count(*) from public.tg_admins) <> 1 then
@@ -114,6 +114,14 @@ begin
   end if;
   if (select count(*) from public.tg_wallet_ledger) <> 2 then
     raise exception 'Telegram task reward ledger entries missing';
+  end if;
+  perform set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+  if (public.tg_guest_wallet_snapshot()->>'balance')::numeric <> 50 then
+    raise exception 'Qualified inviter did not receive the level-one Telegram referral reward';
+  end if;
+  perform set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+  if (public.tg_admin_dashboard()->'stats'->>'referral_coins')::numeric <> 50 then
+    raise exception 'Telegram admin dashboard referral total is incorrect';
   end if;
 
   raise notice 'Telegram isolation static contract checks passed.';
