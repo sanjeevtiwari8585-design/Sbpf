@@ -58,6 +58,16 @@ begin
     raise exception 'Missing Telegram-only admin RPCs';
   end if;
 
+  -- Mobile/PIN-only guest identities do not require a Telegram user ID.
+  if (select is_nullable from information_schema.columns
+      where table_schema='public' and table_name='tg_guest_accounts' and column_name='telegram_user_id') <> 'YES' then
+    raise exception 'Telegram user ID must be optional for mobile/PIN-only login';
+  end if;
+  if (select is_nullable from information_schema.columns
+      where table_schema='public' and table_name='tg_guest_accounts' and column_name='mobile') <> 'NO' then
+    raise exception 'Mobile number must remain required';
+  end if;
+
   -- Verify legacy guest/admin/task rows were copied and SBPF-only wallet points were not.
   if (select count(*) from public.tg_guest_accounts) <> 2 then
     raise exception 'Telegram guest backfill count mismatch';
