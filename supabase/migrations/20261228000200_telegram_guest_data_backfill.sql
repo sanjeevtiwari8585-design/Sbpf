@@ -20,7 +20,7 @@ left join auth.users u on u.id = g.auth_user_id
 on conflict (id) do nothing;
 
 insert into public.tg_admins (auth_user_id, role, created_at)
-select a.user_id, a.role, a.created_at
+select a.user_id, case when a.role = 'telegram_admin' then 'admin' else 'support' end, a.created_at
 from public.sbpf_telegram_admins a
 on conflict (auth_user_id) do nothing;
 
