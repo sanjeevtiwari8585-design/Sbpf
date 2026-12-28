@@ -172,9 +172,9 @@ begin
         updated_at = now()
     where id = v_guest_id;
   end if;
-  return coalesce(new, old);
+  return null;
 end;
-$$;
+$;
 
 drop trigger if exists tg_submission_qualification_refresh on public.tg_task_submissions;
 create trigger tg_submission_qualification_refresh
