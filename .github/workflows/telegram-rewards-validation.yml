@@ -108,7 +108,7 @@ jobs:
             id uuid PRIMARY KEY DEFAULT gen_random_uuid(), task_code text NOT NULL UNIQUE,
             task_name text, title text NOT NULL, description text NOT NULL DEFAULT '', task_type text NOT NULL,
             points_reward integer NOT NULL DEFAULT 0, max_claims_per_member integer NOT NULL DEFAULT 1,
-            video_url text, evidence_required boolean NOT NULL DEFAULT true,
+            daily_limit integer, video_url text, evidence_required boolean NOT NULL DEFAULT true,
             status text NOT NULL DEFAULT 'draft', starts_at timestamptz, ends_at timestamptz,
             created_by uuid, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now()
           );
