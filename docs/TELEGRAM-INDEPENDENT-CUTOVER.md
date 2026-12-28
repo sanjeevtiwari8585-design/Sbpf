@@ -50,18 +50,22 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
 6. `20261228143600_telegram_mobile_pin_login.sql`
    - Makes the legacy Telegram ID nullable and canonicalizes existing Indian mobile numbers to the 10-digit login format.
 
-7. `telegram-rewards/index.html`
+7. `20261228143700_telegram_avatar_owner_write_policies.sql`
+   - Allows an authenticated guest to upload/replace only the avatar in their own UID folder in the private Telegram avatar bucket.
+   - Does not grant public access or cross-guest file access.
+
+8. `telegram-rewards/index.html`
    - PR branch frontend uses the new mobile + PIN endpoint, Telegram-only RPCs, category table and avatar bucket.
    - Not yet published to the live Mini App URL.
 
-8. `telegram-admin/index.html`
+9. `telegram-admin/index.html`
    - PR branch admin frontend uses Telegram-only admin RPCs.
    - Not yet published to the live Admin Mini App URL.
 
 ## Validation completed
 
-- GitHub Actions run 52338367205: database contract job passed.
-- GitHub Actions run 52338367205: Deno type-check, mobile/PIN tests and static security checks passed.
+- GitHub Actions run 52339915273: database contract job passed.
+- GitHub Actions run 52339915273: Deno type-check, mobile/PIN tests and static security checks passed.
 - Production migration application succeeded for all five migrations.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
 - New Edge Function deployment is ACTIVE.
@@ -80,7 +84,7 @@ Do not switch the production Mini App until all are true:
 
 ## Controlled release sequence
 
-1. The five additive migrations have already been applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600.
+1. The six additive migrations have already been applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600 and 20261228143700.
 2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
 3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
 4. Run the function and full guest/admin end-to-end tests.
