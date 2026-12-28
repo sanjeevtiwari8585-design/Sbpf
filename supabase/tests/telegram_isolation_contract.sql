@@ -58,6 +58,64 @@ begin
     raise exception 'Missing Telegram-only admin RPCs';
   end if;
 
+  -- Verify legacy guest/admin/task rows were copied and SBPF-only wallet points were not.
+  if (select count(*) from public.tg_guest_accounts) <> 1 then
+    raise exception 'Telegram guest backfill count mismatch';
+  end if;
+  if (select count(*) from public.tg_admins) <> 1 then
+    raise exception 'Telegram admin backfill count mismatch';
+  end if;
+  if not exists (select 1 from public.tg_tasks where task_code='TG-TEST-001' and task_name='First Task') then
+    raise exception 'Telegram task backfill missing task name';
+  end if;
+  if (select count(*) from public.tg_wallet_ledger) <> 0 then
+    raise exception 'SBPF-only wallet ledger rows leaked into Telegram ledger';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+  if (public.tg_guest_wallet_snapshot()->>'balance')::numeric <> 0 then
+    raise exception 'Telegram wallet must start at zero, not inherit SBPF points';
+  end if;
+  if coalesce((public.tg_guest_profile()->>'guest_id')::uuid,'00000000-0000-0000-0000-000000000000'::uuid)
+     <> 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid then
+    raise exception 'Telegram guest profile lookup failed';
+  end if;
+
+  insert into public.tg_task_submissions(task_id,guest_id,proof_note)
+  select t.id,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','test proof'
+  from public.tg_tasks t where t.task_code in ('TG-TEST-001','TG-TEST-002');
+
+  perform set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+  perform public.tg_admin_review_submission(
+    (select s.id from public.tg_task_submissions s join public.tg_tasks t on t.id=s.task_id where t.task_code='TG-TEST-001'),
+    'approved','first task approved'
+  );
+  if (select first_day_qualified_at from public.tg_guest_accounts where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') is not null then
+    raise exception 'Referral must remain locked until every first-day task is approved';
+  end if;
+  perform public.tg_admin_review_submission(
+    (select s.id from public.tg_task_submissions s join public.tg_tasks t on t.id=s.task_id where t.task_code='TG-TEST-002'),
+    'approved','second task approved'
+  );
+  if (select first_day_qualified_at from public.tg_guest_accounts where id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') is null then
+    raise exception 'Referral did not unlock after all first-day tasks were approved';
+  end if;
+
+  perform set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+  if (public.tg_referral_status()->>'eligible')::boolean is not true then
+    raise exception 'Qualified Telegram guest should be eligible to share referral link';
+  end if;
+  if (public.tg_referral_status()->>'required_tasks')::integer <> 2
+     or (public.tg_referral_status()->>'approved_tasks')::integer <> 2 then
+    raise exception 'First-day referral task counts are inconsistent';
+  end if;
+  if (public.tg_guest_wallet_snapshot()->>'balance')::numeric <> 20 then
+    raise exception 'Approved task rewards were not credited to Telegram wallet';
+  end if;
+  if (select count(*) from public.tg_wallet_ledger) <> 2 then
+    raise exception 'Telegram task reward ledger entries missing';
+  end if;
+
   raise notice 'Telegram isolation static contract checks passed.';
 end;
 $$;
