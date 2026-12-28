@@ -82,12 +82,13 @@ if (import.meta.main) Deno.serve(async (req: Request) => {
       }
       const candidate = await derivePin(pin, existing.pin_salt);
       if (!safeEqual(candidate, existing.pin_hash)) {
-        const attempts = Number(existing.failed_attempts ?? 0) + 1;
-        await admin.from("tg_guest_accounts").update({
-          failed_attempts: attempts,
-          locked_until: attempts >= 5 ? new Date(Date.now() + 15 * 60_000).toISOString() : null,
-          updated_at: new Date().toISOString(),
-        }).eq("id", existing.id);
+        const { data: attemptState, error: attemptError } = await admin.rpc(
+          "tg_record_failed_pin_attempt", { p_guest_id: existing.id },
+        );
+        if (attemptError) throw attemptError;
+        if (attemptState?.locked) {
+          return reply({ error: "Too many incorrect attempts. Try again after 15 minutes." }, 429);
+        }
         return reply({ error: "Mobile number or PIN is incorrect." }, 401);
       }
       userId = existing.auth_user_id;
