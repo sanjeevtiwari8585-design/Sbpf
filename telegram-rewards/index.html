@@ -493,16 +493,20 @@ document.addEventListener("DOMContentLoaded", async () => {
  // submit button when Telegram WebView has opened the login panel but Supabase
  // has not finished initializing yet.
  window.__sbpfLoginReady=false;
+ window.__sbpfLoginPending=false;
  const earlyLoginForm=document.getElementById("loginForm");
  if(earlyLoginForm){
+   // Capture a valid submit while SDK initialization is in progress and replay
+   // it once the real handler is attached. Do not silently discard the user's tap.
    earlyLoginForm.addEventListener("submit",event=>{
      if(window.__sbpfLoginReady)return;
      event.preventDefault();
      event.stopImmediatePropagation();
+     window.__sbpfLoginPending=true;
      const message=document.getElementById("loginError");
-     if(message)message.textContent="Secure login service is still connecting. Please wait a few seconds and tap Login again. If this continues, close and reopen the Mini App.";
+     if(message)message.textContent="Connecting securely… Your login will continue automatically.";
      const button=document.getElementById("loginSubmit");
-     if(button){button.disabled=false;button.textContent="Try Login Again";}
+     if(button){button.disabled=true;button.textContent="Connecting…";}
    },true);
  }
  const PROJECT_URL="https://dxowhzghrdghfzoggorx.supabase.co";
@@ -628,6 +632,11 @@ document.addEventListener("DOMContentLoaded", async () => {
    }finally{submit.disabled=false;submit.textContent="Create Account / Login";}
  });
  window.__sbpfLoginReady=true;
+ if(window.__sbpfLoginPending){
+   window.__sbpfLoginPending=false;
+   const pendingForm=document.getElementById("loginForm");
+   if(pendingForm)pendingForm.requestSubmit();
+ }
 function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.textContent=value;el.closest(".wallet-state")?.classList.toggle("is-active",String(value).trim().toLowerCase()==="active");}
   async function loadDashboard(){
    if(!supa)return;
