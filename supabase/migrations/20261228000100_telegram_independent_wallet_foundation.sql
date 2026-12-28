@@ -357,8 +357,9 @@ begin
   select * into v_guest from public.tg_guest_accounts where auth_user_id=v_uid;
   if not found then raise exception 'TELEGRAM_GUEST_ACCOUNT_REQUIRED' using errcode='42501'; end if;
   select count(*) into v_required from public.tg_tasks t
-    where t.status='published' and coalesce(t.starts_at,t.created_at)<=now()
-      and (t.ends_at is null or t.ends_at>now());
+    where t.status='published'
+      and coalesce(t.starts_at,t.created_at)<=v_guest.first_day_started_at
+      and (t.ends_at is null or t.ends_at>v_guest.first_day_started_at);
   select count(distinct s.task_id) into v_approved
     from public.tg_task_submissions s join public.tg_tasks t on t.id=s.task_id
     where s.guest_id=v_guest.id
