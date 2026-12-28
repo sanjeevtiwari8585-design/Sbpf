@@ -130,9 +130,13 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_telegram_guest_data_backfill.sql
 
       - name: Run database security contract checks
-        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_guest_accounts_contract.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/telegram_isolation_contract.sql
 
       - name: Run Telegram referral contract and behavior tests
         run: |
@@ -151,6 +155,8 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227000900_telegram_reward_categories.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001000_telegram_watch_earn_fixed_reward.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_telegram_guest_data_backfill.sql
 
   guest-function-static-check:
     runs-on: ubuntu-latest
@@ -170,7 +176,15 @@ jobs:
           grep -q 'iterations: 310000' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/sbpf-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'sbpf_telegram_guest_wallet_snapshot' telegram-rewards/index.html
+          grep -q 'tg_guest_wallet_snapshot' telegram-rewards/index.html
+          ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' telegram-rewards/index.html
+          deno check supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'verifyTelegram' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'hmac(enc.encode("WebAppData"), BOT_TOKEN)' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
+          ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'sbpf_telegram_guest_accounts' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
           grep -q 'auth.sessions' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
           grep -q 'grant execute on function public.sbpf_telegram_guest_wallet_snapshot() to authenticated' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
