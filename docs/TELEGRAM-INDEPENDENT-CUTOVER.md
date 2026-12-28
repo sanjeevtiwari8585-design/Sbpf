@@ -64,9 +64,10 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
 
 ## Validation completed
 
-- GitHub Actions run 52339915273: database contract job passed.
-- GitHub Actions run 52339915273: Deno type-check, mobile/PIN tests and static security checks passed.
-- Production migration application succeeded for all five migrations.
+- GitHub Actions run 52342390108: database contract job passed, including Telegram isolation, referral behavior, role/RLS checks, avatar storage policies and migration repeatability.
+- GitHub Actions run 52342390108: Deno type-check, mobile/PIN tests and static security checks passed.
+- Production migration application succeeded for all six migrations, including the private avatar upload/update policy.
+- Read-only production audit confirms the Telegram avatar bucket remains private and owner-scoped INSERT, SELECT and UPDATE policies are present.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
 - New Edge Function deployment is ACTIVE.
 - Legacy auth Edge Function remains ACTIVE and unchanged.
@@ -84,7 +85,7 @@ Do not switch the production Mini App until all are true:
 
 ## Controlled release sequence
 
-1. The five production migrations already applied in timestamp order are 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600. The new 20261228143700 avatar policy migration must pass CI before it is applied to production.
+1. The six production migrations are applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500, 20261228143600 and 20261228143700.
 2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
 3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
 4. Run the function and full guest/admin end-to-end tests.
