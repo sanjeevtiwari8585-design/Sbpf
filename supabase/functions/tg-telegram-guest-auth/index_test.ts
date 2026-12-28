@@ -1,4 +1,4 @@
-import { verifyTelegram } from "./index.ts";
+import { deriveGuestAuthPassword, verifyTelegram } from "./index.ts";
 
 const BOT_TOKEN = "123456:TEST_TOKEN_FOR_LOCAL_FIXTURES_ONLY";
 const NOW = 1_798_463_000_000;
@@ -58,4 +58,18 @@ Deno.test("rejects a payload signed with a different bot token", async () => {
   const initData = await makeInitData(Math.floor(NOW / 1000));
   const result = await verifyTelegram(initData, "999999:WRONG_TOKEN", NOW);
   if (result.reason !== "hash_mismatch") throw new Error(`Expected hash_mismatch, received ${result.reason}`);
+});
+
+Deno.test("derives a stable internal Supabase password without exposing the PIN", async () => {
+  const secret = "a".repeat(48);
+  const first = await deriveGuestAuthPassword("guest-user-1", "stored-pin-hash", secret);
+  const second = await deriveGuestAuthPassword("guest-user-1", "stored-pin-hash", secret);
+  const changed = await deriveGuestAuthPassword("guest-user-1", "different-pin-hash", secret);
+  if (first !== second) throw new Error("Expected deterministic internal credential");
+  if (first === changed || first.length !== 64) throw new Error("Internal credential derivation is invalid");
+});
+Deno.test("rejects a missing or weak guest auth secret", async () => {
+  let rejected = false;
+  try { await deriveGuestAuthPassword("guest-user-1", "stored-pin-hash", "short"); } catch { rejected = true; }
+  if (!rejected) throw new Error("Expected weak guest auth secret to be rejected");
 });
