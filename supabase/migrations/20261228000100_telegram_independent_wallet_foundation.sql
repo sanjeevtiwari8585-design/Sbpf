@@ -390,6 +390,40 @@ grant execute on function public.tg_guest_wallet_snapshot() to authenticated;
 grant execute on function public.tg_guest_list_tasks() to authenticated;
 grant execute on function public.tg_referral_status() to authenticated;
 
+
+create or replace function public.tg_guest_profile()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_uid uuid := auth.uid();
+  v_guest public.tg_guest_accounts%rowtype;
+begin
+  if v_uid is null then raise exception 'LOGIN_REQUIRED' using errcode = '42501'; end if;
+  select * into v_guest from public.tg_guest_accounts where auth_user_id = v_uid;
+  if not found then raise exception 'TELEGRAM_GUEST_ACCOUNT_REQUIRED' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'guest_id',v_guest.id,'display_name',v_guest.display_name,
+    'mobile',v_guest.mobile,'referral_code',v_guest.referral_code
+  );
+end;
+$;
+
+revoke all on function public.tg_guest_profile() from public, anon;
+grant execute on function public.tg_guest_profile() to authenticated;
+
+-- Private Telegram-only avatar bucket; user files are scoped to their auth UID folder.
+insert into storage.buckets (id, name, public)
+values ('tg-guest-avatars','tg-guest-avatars',false)
+on conflict (id) do nothing;
+
+drop policy if exists tg_avatar_self_read on storage.objects;
+create policy tg_avatar_self_read on storage.objects
+for select to authenticated
+using (bucket_id = 'tg-guest-avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
 comment on table public.tg_guest_accounts is 'Telegram-only guest identity; intentionally independent from SBPF member profiles.';
 comment on table public.tg_wallets is 'Telegram-only wallet state; no relationship to SBPF reward wallets.';
 comment on table public.tg_wallet_ledger is 'Telegram-only immutable coin ledger; no relationship to SBPF reward ledger.';
