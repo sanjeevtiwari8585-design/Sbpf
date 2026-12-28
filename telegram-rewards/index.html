@@ -243,6 +243,45 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 #telegramTasksPanel .tg-task{border:1px solid #eadfe2;border-radius:13px;padding:13px;margin:9px 0;background:#fff}#telegramTasksPanel .tg-task h3{margin:0 0 5px;color:#681323;font-size:14px}#telegramTasksPanel .tg-task p{font-size:11px;color:#766b70;margin:5px 0}#telegramTasksPanel .tg-task .tg-meta{font-size:10px;color:#987124;font-weight:800}#telegramTasksPanel .tg-task a{display:inline-block;margin:7px 0;color:#681323;font-weight:800;font-size:12px}#telegramTasksPanel .tg-submit{display:grid;gap:7px;margin-top:9px}#telegramTasksPanel textarea,#telegramTasksPanel input{width:100%;padding:10px;border:1px solid #ded4d6;border-radius:9px;font:inherit;font-size:12px;background:#fff;color:#251c20}#telegramTasksPanel textarea{min-height:62px;resize:vertical}#telegramTasksPanel button:disabled{opacity:.55}
 /* Telegram task category popup — presentation layer only */
 .tg-modal{position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;padding:14px}.tg-modal.show{display:flex}.tg-modal-backdrop{position:absolute;inset:0;background:rgba(28,9,15,.68);backdrop-filter:blur(5px)}.tg-modal-card{position:relative;width:min(100%,650px);max-height:min(88dvh,820px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #ead9bd;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#fffaf4 100%);box-shadow:0 25px 90px #17050b66;animation:tg-modal-in .22s ease-out}.tg-modal-head{display:flex;justify-content:space-between;gap:14px;padding:20px 20px 15px;background:linear-gradient(120deg,#4d0d1b,#812238 72%,#a34b4b);color:#fff}.tg-modal-kicker{font-size:9px;letter-spacing:.17em;font-weight:900;color:#f3d995}.tg-modal-head h2{margin:5px 0 3px;font-size:22px;line-height:1.2}.tg-modal-head p{margin:0;color:#f2e3e5;font-size:11px}.tg-modal-close{flex:0 0 36px;width:36px;height:36px;border:1px solid #ffffff55;border-radius:50%;background:#ffffff18;color:#fff;font-size:25px;line-height:1}.tg-modal-body{overflow:auto;padding:13px 17px 18px}.tg-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 17px;border-top:1px solid #eee3e1;background:#fff;font-size:10px;color:#82747a}.tg-task{padding:15px;margin:0 0 10px;border:1px solid #eadfe2;border-radius:15px;background:#fff;box-shadow:0 5px 15px #3e1f2708}.tg-task:last-child{margin-bottom:0}.tg-task-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.tg-task-category{font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:#94702e;font-weight:900}.tg-task-coins{padding:6px 10px;border-radius:30px;background:#f8f0df;color:#76551e;font-size:11px;font-weight:900;white-space:nowrap}.tg-task h3{margin:9px 0 4px;color:#581323;font-size:16px}.tg-task .tg-task-title{margin:0;color:#665960;font-size:12px;font-weight:700}.tg-task .tg-task-description{margin:9px 0;color:#746970;font-size:12px;line-height:1.65;white-space:pre-line}.tg-task-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.tg-task-meta span{padding:5px 8px;border-radius:8px;background:#f7f2f2;color:#77676e;font-size:10px}.tg-task-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.tg-task-actions a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;background:linear-gradient(135deg,#74182b,#9b2b40);color:#fff!important;text-decoration:none;font-size:11px;font-weight:900}.tg-task-empty{padding:26px 12px;text-align:center;color:#83777d;font-size:12px}.tg-task-empty strong{display:block;color:#5b2533;font-size:14px;margin-bottom:5px}@keyframes tg-modal-in{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:480px){.tg-modal{padding:8px;align-items:flex-end}.tg-modal-card{max-height:91dvh;border-radius:20px 20px 14px 14px}.tg-modal-head{padding:17px}.tg-modal-body{padding:11px}.tg-modal-foot{padding:10px 12px}}@media(prefers-reduced-motion:reduce){.tg-modal-card{animation:none}}
+
+/* Stable Telegram reward cards: remove perpetual motion that causes flicker in Android WebView. */
+#rewards .reward,
+#rewards .reward:nth-child(n),
+#rewards .reward:hover,
+#rewards .reward:active{
+  animation:none!important;
+  transform:none!important;
+  will-change:auto!important;
+  transition:box-shadow .18s ease,border-color .18s ease,background-color .18s ease!important;
+  -webkit-transform:none!important;
+}
+#rewards .reward:before,
+#rewards .reward:after,
+#rewards .reward .icon,
+#rewards .reward .icon:after,
+#rewards .reward:nth-child(n) .icon{
+  animation:none!important;
+  transform:none!important;
+  will-change:auto!important;
+}
+#rewards .reward:before{display:none!important}
+#rewards .reward .icon{opacity:1!important;filter:none!important}
+#rewards .reward:not(:disabled):hover{
+  border-color:var(--accent,#c69a43)!important;
+  box-shadow:0 10px 22px rgba(0,0,0,.22)!important;
+}
+#rewards .reward:focus-visible{outline:3px solid var(--accent,#c69a43);outline-offset:3px}
+#rewards .reward strong,#rewards .reward small,#rewards .reward .status{transform:none!important}
+.tg-task{animation:none!important;transform:none!important;backface-visibility:visible}
+.tg-task{border:1px solid #e6d9dc!important;border-radius:16px!important;padding:16px!important;background:linear-gradient(145deg,#fff,#fffaf6)!important;box-shadow:0 7px 20px rgba(54,20,30,.07)!important}
+.tg-task h3{font-size:17px!important;line-height:1.35!important}
+.tg-task .tg-task-description{font-size:13px!important;line-height:1.65!important}
+.tg-task-actions a{min-height:42px;padding:11px 16px!important}
+.tg-modal-card{animation:none!important}
+@media(prefers-reduced-motion:reduce){
+ #rewards .reward,#rewards .reward:before,#rewards .reward:after,#rewards .reward .icon,#rewards .reward .icon:after,.tg-modal-card{animation:none!important;transition:none!important}
+}
+
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
