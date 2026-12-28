@@ -182,6 +182,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261227001100_telegram_task_details_schedule_fields.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000100_telegram_independent_wallet_foundation.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000200_telegram_guest_data_backfill.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261228000300_telegram_admin_rpcs.sql
 
   guest-function-static-check:
     runs-on: ubuntu-latest
