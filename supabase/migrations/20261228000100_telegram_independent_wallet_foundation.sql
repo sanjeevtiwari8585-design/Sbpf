@@ -147,7 +147,7 @@ declare
 begin
   select g.first_day_started_at into v_start
   from public.tg_guest_accounts g where g.id = v_guest_id;
-  if v_start is null then return coalesce(new, old); end if;
+  if v_start is null then return null; end if;
   v_day := (v_start at time zone 'Asia/Kolkata')::date;
 
   select count(*) into v_required
