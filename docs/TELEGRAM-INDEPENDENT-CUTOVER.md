@@ -45,17 +45,23 @@ This design intentionally remains inside the existing SBPF Supabase project, as 
    - Approved task points are credited only to tg_wallet_ledger.
    - Five-level referral rewards are issued only after the referred guest completes all first-day tasks; payout rates remain 50, 25, 12.50, 6.25 and 3 coins.
 
-5. telegram-rewards/index.html
-   - Staged guest frontend switches to Telegram-only RPCs, category table and avatar bucket.
+5. 20261228143500_telegram_admin_read_role_hardening.sql
+   - Restricts category/task/submission reads to guests and authorized admin/reviewer roles; support cannot use broad reviewer reads.
 
-6. telegram-admin/index.html
+6. 20261228143600_telegram_mobile_pin_login.sql
+   - Makes the legacy Telegram ID nullable and canonicalizes existing Indian mobile numbers to the 10-digit login format.
+
+7. telegram-rewards/index.html
+   - Staged guest frontend switches to the new mobile + PIN login endpoint, Telegram-only RPCs, category table and avatar bucket.
+
+8. telegram-admin/index.html
    - Staged admin frontend switches to Telegram-only admin RPCs.
 
 ## Production cutover gates
 
 Do not apply this PR to production until all are true:
 - GitHub Actions database contract and Deno static checks pass.
-- All three migrations pass on a disposable PostgreSQL/Supabase database.
+- All five migrations pass on a disposable PostgreSQL/Supabase database in timestamp order.
 - Existing guest accounts can log in using mobile number and 4-digit PIN, without Telegram initData or Telegram ID verification.
 - A fresh Telegram account can register and receive a zero-balance Telegram wallet.
 - A test task submission remains pending until an admin approves it.
@@ -66,7 +72,7 @@ Do not apply this PR to production until all are true:
 
 ## Controlled release sequence
 
-1. Apply all additive Telegram migrations in timestamp order, including 20261228143600_telegram_mobile_pin_login.sql.
+1. Apply all five additive Telegram migrations in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600.
 2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
 3. Verify the copied admin can open the isolated Telegram Admin dashboard.
 4. Configure server-side TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. TELEGRAM_BOT_TOKEN is not required by the mobile/PIN login endpoint. Never place server secrets in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
