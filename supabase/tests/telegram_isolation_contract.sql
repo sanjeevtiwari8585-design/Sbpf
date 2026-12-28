@@ -139,10 +139,10 @@ insert into public.tg_admins(auth_user_id,role) values
   ('55555555-5555-4555-8555-555555555555','support')
 on conflict (auth_user_id) do update set role=excluded.role;
 
-select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
-select public.tg_admin_dashboard();
 do $roles$
 begin
+  perform set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+  perform public.tg_admin_dashboard();
   begin
     perform public.tg_admin_create_task('Reviewer blocked','Reviewer blocked','test','daily_task',5);
     raise exception 'Reviewer unexpectedly created a Telegram task';
@@ -151,9 +151,9 @@ begin
 end;
 $roles$;
 
-select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
 do $roles$
 begin
+  perform set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
   begin
     perform public.tg_admin_dashboard();
     raise exception 'Support unexpectedly accessed the Telegram admin dashboard';
