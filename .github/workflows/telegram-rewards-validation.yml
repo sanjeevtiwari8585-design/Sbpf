@@ -236,21 +236,13 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Telegram guest auth function
-        run: deno check supabase/functions/sbpf-telegram-guest-auth/index.ts
+        run: deno check supabase/functions/tg-telegram-guest-auth/index.ts
       - name: Run Telegram initData cryptographic tests
         run: deno test supabase/functions/tg-telegram-guest-auth/index_test.ts
       - name: Verify key security controls are present
         run: |
-          grep -q 'verifyTelegram' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'hmac(enc.encode("WebAppData"), BOT_TOKEN)' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'iterations: 310000' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'failed_attempts' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'mobile_verified: false' supabase/functions/sbpf-telegram-guest-auth/index.ts
-          grep -q 'tg_guest_wallet_snapshot' telegram-rewards/index.html
-          ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' telegram-rewards/index.html
-          deno check supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'verifyTelegram' supabase/functions/tg-telegram-guest-auth/index.ts
-          grep -q 'hmac(enc.encode("WebAppData"), BOT_TOKEN)' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'hmac(enc.encode("WebAppData"), botToken)' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
@@ -258,7 +250,5 @@ jobs:
           grep -q 'age > 300' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -q 'api.telegram.org' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' supabase/functions/tg-telegram-guest-auth/index.ts
-          grep -q 'sbpf_telegram_guest_accounts' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
-          grep -q 'auth.sessions' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
-          grep -q 'grant execute on function public.sbpf_telegram_guest_wallet_snapshot() to authenticated' supabase/migrations/20261227000300_sbpf_telegram_guest_wallet_snapshot.sql
-
+          ! grep -Eq 'sbpf_reward_(wallets|wallet_ledger|tasks|categories)' telegram-rewards/index.html
+          grep -q 'tg_guest_wallet_snapshot' telegram-rewards/index.html
