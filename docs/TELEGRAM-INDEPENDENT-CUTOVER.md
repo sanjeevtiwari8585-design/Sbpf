@@ -23,13 +23,13 @@ This design intentionally remains inside the existing SBPF Supabase project, as 
 
 ## Staged implementation
 
-1. 20261228000100_telegram_independent_wallet_foundation.sql
+1. 20261228143200_telegram_independent_wallet_foundation_v2.sql
    - Creates Telegram-only guest, admin, category, task, submission, referral, wallet and ledger tables.
    - Adds Telegram-only profile, task-list, wallet-snapshot and referral-status RPCs.
    - Adds RLS and private avatar storage.
    - Does not modify legacy tables or functions.
 
-2. 20261228000200_telegram_guest_data_backfill.sql
+2. 20261228143300_telegram_guest_data_backfill_v2.sql
    - Copies the two existing Telegram guest identities and the existing Telegram admin into the new tables.
    - Copies Telegram-facing categories and TG-% tasks.
    - Does not copy SBPF wallet or ledger rows.
@@ -39,22 +39,22 @@ This design intentionally remains inside the existing SBPF Supabase project, as 
    - Keeps Telegram HMAC and auth_date freshness checks and existing PIN hashing/lockout controls.
    - Uses tg_guest_accounts; does not create or modify an SBPF wallet.
 
-3. 20261228000300_telegram_admin_rpcs.sql
+4. 20261228143400_telegram_admin_rpcs_v2.sql
    - Adds Telegram-only admin dashboard, task creation/status and submission review RPCs.
    - Approved task points are credited only to tg_wallet_ledger.
    - Five-level referral rewards are issued only after the referred guest completes all first-day tasks; payout rates remain 50, 25, 12.50, 6.25 and 3 coins.
 
-4. telegram-rewards/index.html
+5. telegram-rewards/index.html
    - Staged guest frontend switches to Telegram-only RPCs, category table and avatar bucket.
 
-5. telegram-admin/index.html
+6. telegram-admin/index.html
    - Staged admin frontend switches to Telegram-only admin RPCs.
 
 ## Production cutover gates
 
 Do not apply this PR to production until all are true:
 - GitHub Actions database contract and Deno static checks pass.
-- Both migrations pass on a disposable PostgreSQL/Supabase database.
+- All three migrations pass on a disposable PostgreSQL/Supabase database.
 - Existing guest accounts can log in through the new endpoint.
 - A fresh Telegram account can register and receive a zero-balance Telegram wallet.
 - A test task submission remains pending until an admin approves it.
