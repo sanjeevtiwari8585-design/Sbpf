@@ -32,6 +32,24 @@ $function$;
 revoke all on function public.sbpf_telegram_guest_profile() from public, anon;
 grant execute on function public.sbpf_telegram_guest_profile() to authenticated;
 
+create or replace function public.sbpf_is_telegram_guest(p_uid uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select p_uid is not null
+    and p_uid = auth.uid()
+    and exists (
+      select 1 from public.sbpf_telegram_guest_accounts g
+      where g.auth_user_id = p_uid
+    );
+$function$;
+
+revoke all on function public.sbpf_is_telegram_guest(uuid) from public, anon;
+grant execute on function public.sbpf_is_telegram_guest(uuid) to authenticated;
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'sbpf-telegram-guest-avatars',
@@ -51,7 +69,7 @@ on storage.objects for select to authenticated
 using (
   bucket_id = 'sbpf-telegram-guest-avatars'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and exists (select 1 from public.sbpf_telegram_guest_accounts g where g.auth_user_id = (select auth.uid()))
+  and public.sbpf_is_telegram_guest((select auth.uid()))
 );
 
 drop policy if exists "Telegram guest avatar insert own" on storage.objects;
@@ -60,7 +78,7 @@ on storage.objects for insert to authenticated
 with check (
   bucket_id = 'sbpf-telegram-guest-avatars'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and exists (select 1 from public.sbpf_telegram_guest_accounts g where g.auth_user_id = (select auth.uid()))
+  and public.sbpf_is_telegram_guest((select auth.uid()))
 );
 
 drop policy if exists "Telegram guest avatar update own" on storage.objects;
@@ -69,10 +87,10 @@ on storage.objects for update to authenticated
 using (
   bucket_id = 'sbpf-telegram-guest-avatars'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and exists (select 1 from public.sbpf_telegram_guest_accounts g where g.auth_user_id = (select auth.uid()))
+  and public.sbpf_is_telegram_guest((select auth.uid()))
 )
 with check (
   bucket_id = 'sbpf-telegram-guest-avatars'
   and (storage.foldername(name))[1] = (select auth.uid())::text
-  and exists (select 1 from public.sbpf_telegram_guest_accounts g where g.auth_user_id = (select auth.uid()))
+  and public.sbpf_is_telegram_guest((select auth.uid()))
 );
