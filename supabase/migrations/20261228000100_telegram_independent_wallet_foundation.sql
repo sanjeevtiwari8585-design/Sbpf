@@ -32,7 +32,6 @@ create table if not exists public.tg_admins (
 create table if not exists public.tg_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
-  task_name text not null default '',
   title text not null,
   description text not null default '',
   icon text not null default '🎯',
@@ -48,6 +47,7 @@ create table if not exists public.tg_tasks (
   id uuid primary key default gen_random_uuid(),
   task_code text not null unique,
   category_slug text references public.tg_categories(slug) on delete set null,
+  task_name text not null default '',
   title text not null,
   description text not null default '',
   task_type text not null default 'daily_task',
