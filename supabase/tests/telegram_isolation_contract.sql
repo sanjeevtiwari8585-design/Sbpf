@@ -129,6 +129,46 @@ end;
 $$;
 
 
+-- Verify the Telegram admin role matrix: admin manages, reviewer reviews, support has no admin RPC access.
+insert into auth.users(id,raw_user_meta_data) values
+  ('44444444-4444-4444-8444-444444444444','{"display_name":"Telegram Reviewer"}'::jsonb),
+  ('55555555-5555-4555-8555-555555555555','{"display_name":"Telegram Support"}'::jsonb)
+on conflict (id) do nothing;
+insert into public.tg_admins(auth_user_id,role) values
+  ('44444444-4444-4444-8444-444444444444','reviewer'),
+  ('55555555-5555-4555-8555-555555555555','support')
+on conflict (auth_user_id) do update set role=excluded.role;
+
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+perform public.tg_admin_dashboard();
+do $roles$
+begin
+  begin
+    perform public.tg_admin_create_task('Reviewer blocked','Reviewer blocked','test','daily_task',5);
+    raise exception 'Reviewer unexpectedly created a Telegram task';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$roles$;
+
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
+do $roles$
+begin
+  begin
+    perform public.tg_admin_dashboard();
+    raise exception 'Support unexpectedly accessed the Telegram admin dashboard';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.tg_admin_set_task_status(
+      (select id from public.tg_tasks where task_code='TG-TEST-001'),'paused'
+    );
+    raise exception 'Support unexpectedly changed a Telegram task status';
+  exception when insufficient_privilege then null;
+  end;
+end;
+$roles$;
+
 -- Exercise guest-facing RLS as the authenticated database role.
 begin;
 set local role authenticated;
