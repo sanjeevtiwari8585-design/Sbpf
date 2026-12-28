@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-startup-recovery-v1"><title>SBPF Rewards | Telegram</title>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
-<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="(function(){if(window.__sbpfSupabaseFallbackStarted)return;window.__sbpfSupabaseFallbackStarted=true;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.async=true;s.onerror=function(){window.__sbpfSupabaseFailed=true;};document.head.appendChild(s);})()"></script>
+<!-- Supabase SDK is loaded with a bounded CDN fallback from the app bootstrap. -->
 <style>
 :root{--wine:#781626;--wine2:#4e101d;--gold:#d7b34b;--ink:#211d22;--muted:#746b70;--line:#eee4e5;--paper:#fff;--soft:#fff8ed;--bg:#f7f4f3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.app{width:min(100%,760px);margin:auto;padding:16px 15px 34px}
@@ -526,8 +526,29 @@ document.addEventListener("DOMContentLoaded", async () => {
      box.innerHTML='<div class="tg-task-empty"><strong>Could not check your session</strong>Please tap Refresh Wallet and try again.</div>';
    }
  });
- const deadline=Date.now()+10000;
- while(!window.supabase?.createClient && Date.now()<deadline) await new Promise(r=>setTimeout(r,150));
+ // Load Supabase SDK sequentially with a timeout: some Telegram WebViews
+ // stall CDN requests without firing onerror, which previously froze every app action.
+ async function loadSupabaseSdk(){
+   if(window.supabase?.createClient)return true;
+   const sources=[
+     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+     "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"
+   ];
+   for(const src of sources){
+     const loaded=await new Promise(resolve=>{
+       const script=document.createElement("script");
+       let settled=false;
+       const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;resolve(ok&&!!window.supabase?.createClient);};
+       const timer=setTimeout(()=>{script.remove();finish(false);},4500);
+       script.async=true;script.src=src;script.onload=()=>finish(true);script.onerror=()=>finish(false);
+       document.head.appendChild(script);
+     });
+     if(loaded)return true;
+   }
+   return false;
+ }
+ const sdkReady=await loadSupabaseSdk();
+ if(!sdkReady){showBootError("Secure wallet service could not load from either backup source. Please check the connection and retry.");hideLoader();return;}
  if(!window.supabase?.createClient){showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");hideLoader();return;}
  const tg=window.Telegram?.WebApp;
  try{supa=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
