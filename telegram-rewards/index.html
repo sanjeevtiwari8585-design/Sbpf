@@ -307,6 +307,20 @@ document.addEventListener("DOMContentLoaded", async () => {
  const tgUser=tg?.initDataUnsafe?.user;
  if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
  const panel=$("loginPanel");
+ // Bind reward-card navigation immediately, before login/dashboard calls.
+ // Every card opens the live Telegram task feed; task visibility remains server-controlled.
+ $("rewards").addEventListener("click",async event=>{
+   const card=event.target.closest("[data-reward]");
+   if(!card)return;
+   $("telegramTasksPanel").scrollIntoView({behavior:"smooth",block:"start"});
+   const {data:{session}}=await supa.auth.getSession();
+   if(!session){
+     $("telegramTasksList").textContent="Sign in to view tasks published by SBPF Admin.";
+     openLogin();
+     return;
+   }
+   await refreshLiveTelegramTasks();
+ });
  const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
  $("connect").addEventListener("click",openLogin);
  $("cancelLogin").addEventListener("click",()=>panel.classList.remove("show"));
@@ -379,20 +393,10 @@ document.addEventListener("DOMContentLoaded", async () => {
      const isAvailable=!!item?.is_enabled;
      status.textContent=isWatchEarn?"Open Telegram tasks":(isAvailable?"Available":"Not yet available");
      status.style.color=(isWatchEarn||isAvailable)?"#176b42":"#987124";
-     // Telegram Earn & Play must remain openable even when its task feed fails.
-     card.disabled=!isWatchEarn&&!isAvailable;
+     // All reward cards are navigation entry points. Actual task availability
+     // and reward eligibility are enforced by the authenticated server-side feed.
+     card.disabled=false;
      card.setAttribute("aria-label",card.querySelector("strong").textContent+" - "+status.textContent);
-     card.onclick=()=>{
-       if(isWatchEarn){
-         $("telegramTasksPanel").scrollIntoView({behavior:"smooth",block:"start"});
-         refreshLiveTelegramTasks();
-         return;
-       }
-       if(item?.is_enabled&&item.destination_url){
-         const target=new URL(item.destination_url,location.origin);
-         if(target.origin===location.origin)location.href=target.href;
-       }
-     };
    });
    if(categoryError)document.querySelectorAll(".status").forEach(s=>s.textContent="Status unavailable");
    const box=$("transactions");
