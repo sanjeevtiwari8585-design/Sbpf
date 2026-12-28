@@ -176,7 +176,7 @@ begin
   end if;
   return null;
 end;
-$;
+$$;
 
 drop trigger if exists tg_submission_qualification_refresh on public.tg_task_submissions;
 create trigger tg_submission_qualification_refresh
@@ -415,7 +415,7 @@ begin
     'mobile',v_guest.mobile,'referral_code',v_guest.referral_code
   );
 end;
-$;
+$$;
 
 revoke all on function public.tg_guest_profile() from public, anon;
 grant execute on function public.tg_guest_profile() to authenticated;
