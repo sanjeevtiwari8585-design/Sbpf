@@ -12,7 +12,7 @@ create table if not exists public.tg_guest_accounts (
   pin_salt text not null,
   pin_hash text not null,
   referral_code text not null unique,
-  referred_by_guest_id uuid references public.tg_guest_accounts(id) on delete set null,
+  referred_by_guest_id uuid references public.tg_guest_accounts(id) on delete set null deferrable initially deferred,
   first_day_started_at timestamptz not null default now(),
   first_day_qualified_at timestamptz,
   failed_attempts integer not null default 0 check (failed_attempts >= 0),
