@@ -68,8 +68,8 @@ This design intentionally remains inside the existing SBPF Supabase project. Tel
 
 ## Validation completed
 
-- GitHub Actions run 52342823259: database contract job passed, including Telegram isolation, referral behavior, role/RLS checks, avatar storage policies, atomic PIN lockout and migration repeatability.
-- GitHub Actions run 52342823259: Deno type-check, mobile/PIN tests and static security checks passed.
+- GitHub Actions run 52342983179: database contract job passed, including Telegram isolation, referral behavior, role/RLS checks, avatar storage policies, atomic PIN lockout and migration repeatability.
+- GitHub Actions run 52342983179: Deno type-check, mobile/PIN tests and static security checks passed.
 - Production migration application succeeded for all seven migrations, including private avatar upload/update policies and atomic PIN lockout.
 - Read-only production audit confirms the Telegram avatar bucket remains private and owner-scoped INSERT, SELECT and UPDATE policies are present.
 - Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
