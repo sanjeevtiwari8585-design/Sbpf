@@ -95,9 +95,9 @@ Deno.serve(async (req: Request) => {
     const telegram = verification.user;
     // Normalize Indian E.164 input to the existing 10-digit stored format.
     // This keeps older guest accounts compatible with inputs such as +91XXXXXXXXXX.
-    const submittedMobile = String(body.mobile ?? "").trim().replace(/[\\s()-]/g, "");
-    const mobile = /^\\+?91[0-9]{10}$/.test(submittedMobile)
-      ? submittedMobile.replace(/^\\+?91/, "")
+    const submittedMobile = String(body.mobile ?? "").trim().replace(/[\s()-]/g, "");
+    const mobile = /^\+?91[0-9]{10}$/.test(submittedMobile)
+      ? submittedMobile.replace(/^\+?91/, "")
       : submittedMobile;
     const pin = String(body.pin ?? "");
     if (!/^\+?[0-9]{10,15}$/.test(mobile) || !/^[0-9]{4}$/.test(pin)) {
