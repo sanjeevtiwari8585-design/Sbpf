@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-guest-wallet-inline-live-v3"><title>SBPF Rewards | Telegram</title>
+<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-startup-recovery-v1"><title>SBPF Rewards | Telegram</title>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
-<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="(function(){if(window.__sbpfSupabaseFallbackStarted)return;window.__sbpfSupabaseFallbackStarted=true;var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.async=true;s.onerror=function(){window.__sbpfSupabaseFailed=true;};document.head.appendChild(s);})()"></script>
 <style>
 :root{--wine:#781626;--wine2:#4e101d;--gold:#d7b34b;--ink:#211d22;--muted:#746b70;--line:#eee4e5;--paper:#fff;--soft:#fff8ed;--bg:#f7f4f3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}.app{width:min(100%,760px);margin:auto;padding:16px 15px 34px}
@@ -485,7 +485,7 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
 <div id="loginPanel"><div class="login-card"><h2>SBPF Rewards Account</h2><p>Create your guest account or sign in. Telegram identity is verified securely. Mobile remains unverified until OTP verification is introduced.</p><form id="loginForm"><label for="memberId">Mobile Number</label><input id="memberId" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="next" autocapitalize="off" spellcheck="false" placeholder="10-digit mobile number" required><label for="pin">Create / Enter 4-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="Create or enter 4-digit PIN" required><div class="error" id="loginError" role="status"></div><div class="login-actions"><button class="secondary" type="button" id="cancelLogin" style="color:var(--wine);border:1px solid var(--line);background:#fff">Cancel</button><button class="primary" type="submit" id="loginSubmit">Create Account / Login</button></div></form></div></div>
 <script>
 /* Telegram WebView failsafe: never leave a blank screen if a remote SDK or startup event stalls. */
-(function(){setTimeout(function(){var n=document.getElementById("loaderNotice");if(n){n.style.display="block";n.textContent="Still connecting securely… Please keep this screen open. If this continues, close and reopen the Mini App.";}},12000);})();
+(function(){setTimeout(function(){var n=document.getElementById("loaderNotice");if(n){n.style.display="block";n.textContent="Still connecting securely… Please keep this screen open. If this continues, close and reopen the Mini App.";}},12000);setTimeout(function(){var loader=document.getElementById("globalLoader");if(loader&&!loader.classList.contains("is-hidden")){var e=document.getElementById("bootError");if(e){e.style.display="block";e.textContent="Secure services are taking too long to start. The rewards screen is available; check your connection and tap Refresh Wallet after it opens.";}loader.classList.add("is-hidden");}},18000);})();
 </script>
 <script>
 document.addEventListener("DOMContentLoaded", async () => {
