@@ -1,89 +1,96 @@
 # Telegram Rewards — Independent Data Cutover Runbook
 
-## Current production state
+## Current production state (2026-12-28)
 
-The live Mini App is still using the legacy sbpf-telegram-guest-auth endpoint and legacy sbpf_telegram_* / sbpf_reward_* tables. Do not remove or alter those objects during the staged migration.
+The additive Telegram data migrations are applied to the existing SBPF Main Supabase project, and the new `tg-telegram-guest-auth` Edge Function is deployed and ACTIVE (version 1, gateway JWT verification disabled because the function performs its own mobile/PIN authentication).
 
-The audited production snapshot on 2026-12-28:
-- 2 Telegram guest accounts
+The live Mini App has **not** been switched yet. It must continue using its previous production frontend until the new secret configuration and end-to-end guest/admin checks are completed. The legacy `sbpf-telegram-guest-auth` function remains ACTIVE and unchanged.
+
+Latest read-only production audit:
+- 2 Telegram guest accounts in the new `tg_*` namespace
 - 1 Telegram admin
 - 1 published Telegram task
-- 0 Telegram task submissions
-- 0 Telegram referral reward rows
-- 2 guest-linked SBPF wallet rows
-- 0 guest-linked SBPF wallet-ledger rows
+- 2 new Telegram wallet rows
+- 0 Telegram wallet-ledger rows (no balances were copied)
+- 2 retained legacy Telegram ID links (not used for the new login)
+- 0 mobile-verified flags (mobile is an identifier only; no OTP verification)
 
-The existing shared SBPF wallet balance is not copied into the new Telegram wallet. New Telegram wallets are initialized at zero. Legacy tables and functions remain intact for rollback.
+Do not remove or alter legacy objects during staged migration. New Telegram wallets are independent and start with zero balance. No SBPF member wallet or ledger balance was copied.
 
 ## Isolation boundary
 
-This PR is a safe logical separation inside the currently used SBPF Supabase project: Telegram gets its own tables, RPCs, guest identities, admin access and wallet ledger. It does not read or write SBPF member/wallet tables after cutover.
-
-This design intentionally remains inside the existing SBPF Supabase project, as directed. Telegram data and wallet operations are logically isolated with Telegram-only tables, RPCs, Edge Function paths and RLS; they do not read or write SBPF member or Rewards wallet tables after cutover. Shared project infrastructure (Supabase Auth, project URL and project keys) remains shared by design. Do not create or migrate to another Supabase project or Organization.
+This design intentionally remains inside the existing SBPF Supabase project. Telegram data and wallet operations use Telegram-only tables, RPCs, Edge Function paths and RLS. They do not read or write SBPF member or Rewards wallet tables. Shared Supabase Auth, project URL and project credentials remain shared infrastructure by design. Do not create or migrate to another Supabase project or Organization.
 
 ## Staged implementation
 
-1. 20261228143200_telegram_independent_wallet_foundation_v2.sql
+1. `20261228143200_telegram_independent_wallet_foundation_v2.sql`
    - Creates Telegram-only guest, admin, category, task, submission, referral, wallet and ledger tables.
    - Adds Telegram-only profile, task-list, wallet-snapshot and referral-status RPCs.
    - Adds RLS and private avatar storage.
    - Does not modify legacy tables or functions.
 
-2. 20261228143300_telegram_guest_data_backfill_v2.sql
-   - Copies the two existing Telegram guest identities and the existing Telegram admin into the new tables.
-   - Copies Telegram-facing categories and TG-% tasks.
+2. `20261228143300_telegram_guest_data_backfill_v2.sql`
+   - Copies existing Telegram guest identities, the Telegram admin, Telegram-facing categories and TG tasks.
    - Does not copy SBPF wallet or ledger rows.
 
-3. supabase/functions/tg-telegram-guest-auth/index.ts
-   - New guest auth endpoint accepts only mobile number and 4-digit PIN.
-   - Does not require Telegram initData, Telegram ID, OTP or Magic Link.
-   - Looks up existing accounts by unique mobile number; new accounts are created without a Telegram user ID.
-   - Keeps PBKDF2 PIN hashing, failed-attempt lockout and Telegram-only wallet isolation.
+3. `supabase/functions/tg-telegram-guest-auth/index.ts`
+   - Deployed to Production as ACTIVE version 1.
+   - Accepts mobile number and 4-digit PIN only; no Telegram initData, Telegram ID verification, OTP or Magic Link.
+   - Existing accounts are looked up by canonical mobile number; new accounts are created without a Telegram user ID.
+   - Uses PBKDF2 PIN hashing and failed-attempt lockout.
 
-4. 20261228143400_telegram_admin_rpcs_v2.sql
+4. `20261228143400_telegram_admin_rpcs_v2.sql`
    - Adds Telegram-only admin dashboard, task creation/status and submission review RPCs.
-   - Approved task points are credited only to tg_wallet_ledger.
-   - Five-level referral rewards are issued only after the referred guest completes all first-day tasks; payout rates remain 50, 25, 12.50, 6.25 and 3 coins.
+   - Approved task points are credited only to `tg_wallet_ledger`.
+   - Five-level referral rewards are issued only after first-day qualification.
 
-5. 20261228143500_telegram_admin_read_role_hardening.sql
-   - Restricts category/task/submission reads to guests and authorized admin/reviewer roles; support cannot use broad reviewer reads.
+5. `20261228143500_telegram_admin_read_role_hardening.sql`
+   - Restricts category/task/submission reads to guests and authorized admin/reviewer roles.
 
-6. 20261228143600_telegram_mobile_pin_login.sql
+6. `20261228143600_telegram_mobile_pin_login.sql`
    - Makes the legacy Telegram ID nullable and canonicalizes existing Indian mobile numbers to the 10-digit login format.
 
-7. telegram-rewards/index.html
-   - Staged guest frontend switches to the new mobile + PIN login endpoint, Telegram-only RPCs, category table and avatar bucket.
+7. `telegram-rewards/index.html`
+   - PR branch frontend uses the new mobile + PIN endpoint, Telegram-only RPCs, category table and avatar bucket.
+   - Not yet published to the live Mini App URL.
 
-8. telegram-admin/index.html
-   - Staged admin frontend switches to Telegram-only admin RPCs.
+8. `telegram-admin/index.html`
+   - PR branch admin frontend uses Telegram-only admin RPCs.
+   - Not yet published to the live Admin Mini App URL.
 
-## Production cutover gates
+## Validation completed
 
-Do not apply this PR to production until all are true:
-- GitHub Actions database contract and Deno static checks pass.
-- All five migrations pass on a disposable PostgreSQL/Supabase database in timestamp order.
-- Existing guest accounts can log in using mobile number and 4-digit PIN, without Telegram initData or Telegram ID verification.
-- A fresh Telegram account can register and receive a zero-balance Telegram wallet.
-- A test task submission remains pending until an admin approves it.
-- Referral sharing stays disabled until every required first-day task is approved.
-- A referred user is not credited until their first-day qualification rule is satisfied.
-- Wallet snapshot reads only Telegram ledger and Telegram referral rewards.
-- RLS tests prove one guest cannot read another guest's data.
+- GitHub Actions run 52338367205: database contract job passed.
+- GitHub Actions run 52338367205: Deno type-check, mobile/PIN tests and static security checks passed.
+- Production migration application succeeded for all five migrations.
+- Production read-only audit confirms the new Telegram guest/admin/task/wallet records.
+- New Edge Function deployment is ACTIVE.
+- Legacy auth Edge Function remains ACTIVE and unchanged.
+
+## Remaining release gates
+
+Do not switch the production Mini App until all are true:
+- Confirm server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) is present without exposing its value.
+- Invoke the deployed auth function with a malformed test request and confirm it reaches request validation rather than returning a missing-secret configuration error; then perform controlled existing-account and new-account login tests.
+- Verify new guest login, zero-balance wallet creation, profile, task list, task submission and logout/session restoration.
+- Verify Admin dashboard, task creation/status and submission review using the isolated admin role.
+- Verify referral sharing stays locked until all required first-day tasks are approved, and referral payouts occur only after qualification.
+- Verify RLS prevents cross-guest reads and the Telegram wallet snapshot reads only Telegram ledger/reward rows.
+- Confirm the production hosting target and rollback deployment before publishing the new guest/admin HTML.
 
 ## Controlled release sequence
 
-1. Apply all five additive Telegram migrations in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600.
-2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
-3. Verify the copied admin can open the isolated Telegram Admin dashboard.
-4. Configure server-side TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. TELEGRAM_BOT_TOKEN is not required by the mobile/PIN login endpoint. Never place server secrets in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
-5. Test the new auth endpoint and all Telegram-only guest/admin RPCs.
-6. Publish the frontend build that calls the new endpoint and RPCs.
-7. Verify login, profile, tasks, referral eligibility, five-level payout and wallet from inside Telegram.
-8. Keep the old functions/tables until the new path has been stable and explicitly approved for cleanup.
+1. The five additive migrations have already been applied in timestamp order: 20261228143200, 20261228143300, 20261228143400, 20261228143500 and 20261228143600.
+2. Verify the new `tg_*` counts and confirm no SBPF wallet/ledger rows were copied.
+3. Configure server-side `TG_GUEST_AUTH_SECRET` (at least 32 random characters) for `tg-telegram-guest-auth`. Do not place it in frontend code or chat. `TELEGRAM_BOT_TOKEN` is not required by this mobile/PIN endpoint.
+4. Run the function and full guest/admin end-to-end tests.
+5. Publish the guest and admin frontend build only after all gates pass.
+6. Verify login, profile, tasks, referral eligibility, payout and wallet from the Telegram Mini App.
+7. Keep legacy functions/tables until the new path has been stable and explicitly approved for cleanup.
 
 ## Rollback
 
 - Restore the previous frontend build that calls the legacy endpoints.
-- Leave legacy sbpf-telegram-guest-auth, tables and RPCs untouched.
-- Do not drop the new Telegram tables during rollback; they are additive and can be investigated safely.
+- Leave legacy `sbpf-telegram-guest-auth`, tables and RPCs untouched.
+- Do not drop the new Telegram tables during rollback; they are additive.
 - Never copy a Telegram wallet balance into an SBPF member wallet or vice versa.
