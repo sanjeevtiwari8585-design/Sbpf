@@ -1,6 +1,69 @@
 -- Telegram-only admin dashboard and review RPCs.
 -- All task rewards are credited to the Telegram wallet ledger only.
 
+-- Five-level Telegram referral payouts are credited only after the referred guest
+-- completes every task in their first-day snapshot. The rates preserve the live policy.
+create or replace function public.tg_award_referral_chain(p_qualified_guest_id uuid)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+declare
+  v_parent uuid;
+  v_level integer := 1;
+  v_inserted integer := 0;
+  v_rates numeric(14,2)[] := array[50.00,25.00,12.50,6.25,3.00]::numeric(14,2)[];
+begin
+  select g.referred_by_guest_id into v_parent
+  from public.tg_guest_accounts g where g.id=p_qualified_guest_id;
+
+  while v_parent is not null and v_level <= 5 loop
+    if exists (
+      select 1 from public.tg_guest_accounts g
+      where g.id=v_parent and g.first_day_qualified_at is not null
+    ) then
+      insert into public.tg_referral_rewards(
+        qualified_guest_id,beneficiary_guest_id,level_number,coins
+      ) values (
+        p_qualified_guest_id,v_parent,v_level,v_rates[v_level]
+      )
+      on conflict (qualified_guest_id,level_number) do nothing;
+      if found then v_inserted:=v_inserted+1; end if;
+    end if;
+
+    select g.referred_by_guest_id into v_parent
+    from public.tg_guest_accounts g where g.id=v_parent;
+    v_level:=v_level+1;
+  end loop;
+  return v_inserted;
+end;
+$fn$;
+
+create or replace function public.tg_guest_qualification_award()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $fn$
+begin
+  if old.first_day_qualified_at is null and new.first_day_qualified_at is not null then
+    perform public.tg_award_referral_chain(new.id);
+  end if;
+  return new;
+end;
+$fn$;
+
+drop trigger if exists tg_guest_qualified_referral_award on public.tg_guest_accounts;
+create trigger tg_guest_qualified_referral_award
+after update of first_day_qualified_at on public.tg_guest_accounts
+for each row
+when (old.first_day_qualified_at is null and new.first_day_qualified_at is not null)
+execute function public.tg_guest_qualification_award();
+
+revoke all on function public.tg_award_referral_chain(uuid) from public,anon,authenticated;
+revoke all on function public.tg_guest_qualification_award() from public,anon,authenticated;
+
 create unique index if not exists tg_wallet_ledger_reference_once
 on public.tg_wallet_ledger(guest_id, entry_type, reference_id)
 where reference_id is not null;
