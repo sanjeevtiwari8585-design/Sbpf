@@ -107,11 +107,13 @@ Deno.serve(async (req: Request) => {
 
     let userId: string;
     let guestReferralCode: string | null = null;
+    let guestId: string | null = null;
     if (existing) {
       const { data: guestIdentity, error: guestIdentityError } = await admin.from("sbpf_telegram_guest_accounts")
         .select("referral_code").eq("id", existing.id).single();
       if (guestIdentityError) throw guestIdentityError;
       guestReferralCode = guestIdentity.referral_code;
+      guestId = existing.id;
       if (existing.locked_until && new Date(existing.locked_until).getTime() > Date.now()) {
         return reply({ error: "Too many incorrect attempts. Try again after 15 minutes." }, 429);
       }
@@ -159,12 +161,13 @@ Deno.serve(async (req: Request) => {
       if (createError || !created.user) throw createError ?? new Error("Guest account creation failed");
       userId = created.user.id;
       createdUserId = userId;
-      const { error: insertError } = await admin.from("sbpf_telegram_guest_accounts").insert({
+      const { data: insertedGuest, error: insertError } = await admin.from("sbpf_telegram_guest_accounts").insert({
         telegram_user_id: telegram.id, auth_user_id: userId, mobile,
         mobile_verified: false, pin_salt: salt, pin_hash: pinHash,
         referral_code: referralCode, referred_by_guest_id: referredByGuestId,
         last_login_at: new Date().toISOString(),
-      });
+      }).select("id").single();
+      guestId = insertedGuest?.id ?? null;
       if (insertError) {
         await admin.auth.admin.deleteUser(userId);
         createdUserId = null;
@@ -186,7 +189,7 @@ Deno.serve(async (req: Request) => {
     const tokenHash = magic?.properties?.hashed_token;
     if (magicError || !tokenHash) throw magicError ?? new Error("Guest login token unavailable");
     createdUserId = null;
-    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, mobile_verified: false, referral_code: guestReferralCode });
+    return reply({ token_hash: tokenHash, type: "magiclink", guest: true, guest_id: guestId, mobile_verified: false, referral_code: guestReferralCode });
   } catch (error) {
     console.error("telegram guest auth failed", error instanceof Error ? error.message : "unknown");
     if (createdUserId) {
