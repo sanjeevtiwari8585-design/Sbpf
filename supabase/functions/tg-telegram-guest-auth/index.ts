@@ -15,8 +15,8 @@ const hex = (b: Uint8Array) => [...b].map(x => x.toString(16).padStart(2, "0")).
 const fromHex = (s: string) => new Uint8Array((s.match(/.{2}/g) ?? []).map(x => parseInt(x, 16)));
 
 export function normalizeMobile(value: string) {
-  const submitted = String(value ?? "").trim().replace(/[\s()-]/g, "");
-  const normalized = /^\\+?91[0-9]{10}$/.test(submitted) ? submitted.replace(/^\\+?91/, "") : submitted.replace(/^\\+/, "");
+  const submitted = String(value ?? "").trim().replace(/[^0-9+]/g, "");
+  const normalized = /^[+]?[9]1[0-9]{10}$/.test(submitted) ? submitted.slice(-10) : submitted.replace(/[+]/g, "");
   if (!/^[0-9]{10,15}$/.test(normalized)) throw new Error("Enter a valid mobile number.");
   return normalized;
 }
