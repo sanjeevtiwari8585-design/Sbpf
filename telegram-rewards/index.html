@@ -282,6 +282,70 @@ html{background:#080d1b}body{color:var(--sbpf-ivory);background:radial-gradient(
  #rewards .reward,#rewards .reward:before,#rewards .reward:after,#rewards .reward .icon,#rewards .reward .icon:after,.tg-modal-card{animation:none!important;transition:none!important}
 }
 
+
+/* Telegram Android task modal: stable polling + coherent premium mobile layout */
+.tg-modal{padding:12px!important;align-items:center!important}
+.tg-modal-backdrop{background:rgba(3,7,16,.78)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.tg-modal-card{
+  width:min(100%,560px)!important;
+  max-height:min(84dvh,760px)!important;
+  border:1px solid #d5ad5c88!important;
+  border-radius:22px!important;
+  background:#101a2d!important;
+  box-shadow:0 22px 64px rgba(0,0,0,.55)!important;
+  animation:none!important;transform:none!important;
+}
+.tg-modal-head{
+  flex:0 0 auto!important;padding:18px 17px 15px!important;
+  background:linear-gradient(125deg,#111b30,#25304a 68%,#4a2c31)!important;
+  border-bottom:1px solid #d5ad5c55!important;
+}
+.tg-modal-kicker{color:#f1ca78!important;font-size:9px!important}
+.tg-modal-head h2{color:#fff5df!important;font-size:21px!important}
+.tg-modal-head p{color:#d2d8e4!important;line-height:1.5!important}
+.tg-modal-close{background:#ffffff12!important;border-color:#e7c77988!important}
+.tg-modal-body{
+  flex:1 1 auto!important;min-height:110px!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;
+  padding:13px!important;background:#0b1323!important;
+}
+.tg-task{
+  margin:0 0 11px!important;padding:16px!important;
+  border:1px solid #c69a4355!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#1d2a42,#121c30 82%)!important;
+  color:#f8f0df!important;box-shadow:0 8px 20px #0005,inset 0 1px #ffffff12!important;
+}
+.tg-task-top{align-items:center!important;flex-wrap:wrap!important}
+.tg-task-category{color:#e9c477!important;font-size:9px!important}
+.tg-task-coins{background:#4b3a20!important;border:1px solid #c69a4388!important;color:#ffe4a0!important}
+.tg-task h3{margin:12px 0 5px!important;color:#fff4dc!important;font-size:19px!important;line-height:1.3!important}
+.tg-task .tg-task-title{color:#d7dce7!important;font-size:13px!important}
+.tg-task .tg-task-description{color:#e4e7ef!important;font-size:13px!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+.tg-task-meta span{background:#26334a!important;border:1px solid #ffffff16!important;color:#dce1eb!important;font-size:10px!important}
+.tg-task-actions a{
+  min-height:46px!important;width:100%!important;padding:12px 16px!important;
+  border:1px solid #f3d38b!important;border-radius:12px!important;
+  background:linear-gradient(135deg,#f4d58a,#bd8738)!important;
+  color:#20170b!important;font-size:13px!important;font-weight:900!important;
+}
+.tg-modal-foot{
+  flex:0 0 auto!important;padding:11px 13px!important;
+  background:#121d31!important;border-top:1px solid #d5ad5c44!important;
+  color:#d7dce7!important;
+}
+.tg-modal-foot .secondary{background:#ffffff10!important;color:#ffe7b0!important;border:1px solid #d5ad5c77!important}
+.tg-task-empty{color:#cbd3e1!important}
+.tg-task-empty strong{color:#ffe6ac!important}
+@media(max-width:480px){
+ .tg-modal{padding:10px!important;align-items:center!important}
+ .tg-modal-card{width:100%!important;max-height:84dvh!important;border-radius:20px!important}
+ .tg-modal-head{padding:16px 15px 13px!important}
+ .tg-modal-body{padding:11px!important}
+ .tg-modal-foot{padding:9px 11px!important}
+ .tg-task{padding:14px!important}
+}
+@media(prefers-reduced-motion:reduce){.tg-modal-card{animation:none!important}}
+
 </style></head>
 <body>
 <div id="globalLoader" role="status" aria-live="polite"><div class="loader-inner"><div class="globe-scene"><div class="orbit"><span class="orbit-dot"></span></div><div class="orbit two"></div><div class="globe"><svg class="continent" viewBox="0 0 200 200" aria-hidden="true">
@@ -459,12 +523,17 @@ document.addEventListener("DOMContentLoaded", async () => {
    const box=$("telegramTasksList");
    const visible=selectedTelegramTaskType?tasks.filter(t=>t.task_type===selectedTelegramTaskType):tasks;
    if(!visible.length){box.innerHTML='<div class="tg-task-empty"><strong>No tasks available right now</strong>New tasks will appear here when Admin publishes them.</div>';return;}
-   box.innerHTML=visible.map(t=>{
+   const markup=visible.map(t=>{
      const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
      const label=telegramCategoryLabels[t.task_type]||String(t.task_type||"Task").replaceAll("_"," ");
      const time=t.ends_at?"Available until "+new Date(t.ends_at).toLocaleString():(t.starts_at?"Available from "+new Date(t.starts_at).toLocaleString():"No end time specified");
      return '<article class="tg-task"><div class="tg-task-top"><span class="tg-task-category">'+escapeHtml(label)+'</span><span class="tg-task-coins">🪙 '+Number(t.points_reward)+' Coins</span></div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p class="tg-task-title">'+escapeHtml(t.title||"")+'</p><p class="tg-task-description">'+escapeHtml(t.description||"Instructions will be shown here.")+'</p><div class="tg-task-meta"><span>⏱ '+escapeHtml(time)+'</span><span>📌 Published Task</span></div>'+(url?'<div class="tg-task-actions"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Open Task / Video ↗</a></div>':'')+'</article>';
    }).join("");
+   // Do not replace visible task DOM when the server response has not changed.
+   // This prevents periodic refreshes from flashing the open Telegram modal.
+   if(box.dataset.renderKey===markup)return;
+   box.dataset.renderKey=markup;
+   box.innerHTML=markup;
  }
  async function loadTelegramTasks(){
    const box=$("telegramTasksList");
@@ -480,7 +549,8 @@ document.addEventListener("DOMContentLoaded", async () => {
  // Only the authenticated guest RPC is polled; no direct table access is exposed.
  let taskRefreshBusy=false,lastTaskRefresh=0;
  async function refreshLiveTelegramTasks(){
-   if(taskRefreshBusy||document.hidden)return;
+   const modal=$("telegramTaskModal");
+   if(taskRefreshBusy||document.hidden||!modal?.classList.contains("show"))return;
    const {data:{session}}=await supa.auth.getSession();
    if(!session)return;
    taskRefreshBusy=true;
@@ -489,7 +559,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  }
  $("refreshTelegramTasks").addEventListener("click",refreshLiveTelegramTasks);
  // 5-second polling keeps published tasks near-live without widening table permissions.
- setInterval(refreshLiveTelegramTasks,5000);
+ setInterval(refreshLiveTelegramTasks,15000);
  document.addEventListener("visibilitychange",()=>{
    if(!document.hidden && Date.now()-lastTaskRefresh>1500) refreshLiveTelegramTasks();
  });
