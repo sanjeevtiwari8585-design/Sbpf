@@ -251,6 +251,13 @@ jobs:
           grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'verifyTelegram(String(body.initData ?? ""), BOT_TOKEN)' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'TG_GUEST_AUTH_SECRET' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'signInWithPassword' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'setSession' telegram-rewards/index.html
+          ! grep -q 'generateLink' supabase/functions/tg-telegram-guest-auth/index.ts
+          ! grep -q 'verifyOtp' telegram-rewards/index.html
+          ! grep -q 'token_hash' telegram-rewards/index.html
           grep -q 'safeEqual(expected.toLowerCase(), hash.toLowerCase())' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'age > 300' supabase/functions/tg-telegram-guest-auth/index.ts
           ! grep -q 'api.telegram.org' supabase/functions/tg-telegram-guest-auth/index.ts
