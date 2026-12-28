@@ -166,7 +166,8 @@ Deno.serve(async (req: Request) => {
         mobile_verified: false, pin_salt: salt, pin_hash: pinHash,
         referral_code: referralCode, referred_by_guest_id: referredByGuestId,
         last_login_at: new Date().toISOString(),
-      });
+      }).select("id").single();
+      guestId = insertedGuest?.id ?? null;
       if (insertError) {
         await admin.auth.admin.deleteUser(userId);
         createdUserId = null;
