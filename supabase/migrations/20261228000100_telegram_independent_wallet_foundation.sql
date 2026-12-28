@@ -402,7 +402,7 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_uid uuid := auth.uid();
   v_guest public.tg_guest_accounts%rowtype;
