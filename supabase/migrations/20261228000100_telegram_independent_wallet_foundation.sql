@@ -9,6 +9,8 @@ create table if not exists public.tg_guest_accounts (
   display_name text not null default '',
   mobile text not null unique,
   mobile_verified boolean not null default false,
+  pin_salt text not null,
+  pin_hash text not null,
   referral_code text not null unique,
   referred_by_guest_id uuid references public.tg_guest_accounts(id) on delete set null,
   first_day_started_at timestamptz not null default now(),
