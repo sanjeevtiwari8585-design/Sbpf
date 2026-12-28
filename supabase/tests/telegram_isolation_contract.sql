@@ -127,3 +127,39 @@ begin
   raise notice 'Telegram isolation static contract checks passed.';
 end;
 $$;
+
+
+-- Exercise guest-facing RLS as the authenticated database role.
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $rls$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count from public.tg_guest_accounts;
+  if v_count <> 1 then raise exception 'Guest RLS exposed another Telegram account'; end if;
+  select count(*) into v_count from public.tg_wallets;
+  if v_count <> 1 then raise exception 'Guest RLS exposed another Telegram wallet'; end if;
+  select count(*) into v_count from public.tg_wallet_ledger;
+  if v_count <> 2 then raise exception 'Guest RLS did not scope wallet ledger to own account'; end if;
+  select count(*) into v_count from public.tg_admins;
+  if v_count <> 0 then raise exception 'Guest RLS exposed Telegram admin records'; end if;
+  begin
+    perform public.tg_admin_dashboard();
+    raise exception 'Non-admin unexpectedly accessed Telegram admin dashboard';
+  exception when insufficient_privilege then
+    null;
+  end;
+  begin
+    insert into public.tg_wallet_ledger(guest_id,entry_type,points_delta,description)
+    values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','forbidden_test',999,'must be rejected');
+    raise exception 'Guest unexpectedly wrote directly to Telegram wallet ledger';
+  exception when insufficient_privilege then
+    null;
+  end;
+end;
+$rls$;
+reset role;
+commit;
+
