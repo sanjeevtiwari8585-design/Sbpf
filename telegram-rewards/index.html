@@ -494,20 +494,48 @@ document.addEventListener("DOMContentLoaded", async () => {
  const $=id=>document.getElementById(id);
  const hideLoader=()=> $("globalLoader")?.classList.add("is-hidden");
  const showBootError=msg=>{const e=$("loaderNotice");if(e){e.style.display="block";e.textContent=msg+" The animated globe will remain visible while you retry.";}const b=$("bootError");if(b){b.style.display="block";b.textContent=msg;}};
+ const panel=$("loginPanel");
+ let supa;
+ let selectedTelegramTaskType=null;
+ // Bind reward navigation before waiting for third-party SDKs.
+ const earlyCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
+ const earlyCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
+ $("rewards")?.addEventListener("click",async event=>{
+   const card=event.target.closest("[data-reward]");if(!card)return;
+   selectedTelegramTaskType=earlyCategoryMap[card.dataset.reward]||null;
+   $("tgModalTitle").textContent=earlyCategoryLabels[earlyCategoryMap[card.dataset.reward]]||"Reward Tasks";
+   $("tgModalSubtitle").textContent="Tasks published by SBPF Admin in this category.";
+   $("telegramTaskModal")?.classList.add("show");
+   $("telegramTaskModal")?.setAttribute("aria-hidden","false");
+   document.body.style.overflow="hidden";
+   const box=$("telegramTasksList");
+   if(!supa){
+     box.innerHTML='<div class="tg-task-empty"><strong>Secure service is reconnecting</strong>The task screen is open, but sign-in services are not ready. Please tap Refresh Wallet in a moment.</div>';
+     return;
+   }
+   try{
+     const {data:{session}}=await supa.auth.getSession();
+     if(!session){
+       box.innerHTML='<div class="tg-task-empty"><strong>Login required</strong>Sign in to see published tasks in this category.</div>';
+       $("loginPanel").classList.add("show");
+       $("loginError").textContent=window.Telegram?.WebApp?.initData?"Please sign in to load your reward tasks.":"Open this page inside Telegram to verify your Telegram account.";
+       return;
+     }
+     await refreshLiveTelegramTasks();
+   }catch(err){
+     box.innerHTML='<div class="tg-task-empty"><strong>Could not check your session</strong>Please tap Refresh Wallet and try again.</div>';
+   }
+ });
  const deadline=Date.now()+10000;
  while(!window.supabase?.createClient && Date.now()<deadline) await new Promise(r=>setTimeout(r,150));
  if(!window.supabase?.createClient){showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");hideLoader();return;}
  const tg=window.Telegram?.WebApp;
- let supa;
  try{supa=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
  catch(err){showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#781626");tg.setBackgroundColor("#f7f4f3")}catch{}}
  const tgUser=tg?.initDataUnsafe?.user;
  if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
- const panel=$("loginPanel");
- // Bind reward-card navigation immediately, before login/dashboard calls.
- // Every card opens the live Telegram task feed; task visibility remains server-controlled.
- let selectedTelegramTaskType=null;
+ // Reward navigation is already bound above, before any SDK wait.
  let currentGuestId=null;
  const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
  const telegramCategoryLabels={"video_watch":"Earn & Play","spin_wheel":"Spin Wheel","google_review":"Google Review","social_sub_follow":"Social Subscribe & Follow","post_share":"Post Share","daily_task":"Daily Task","daily_checkin":"Daily Check-in","referral":"Referral & Invite","campaign_participation":"Campaign Participation","volunteer_service":"Volunteer Service"};
@@ -519,17 +547,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  }
  document.querySelectorAll("[data-close-task-modal]").forEach(el=>el.addEventListener("click",closeTelegramTaskModal));
  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTelegramTaskModal();});
- $("rewards").addEventListener("click",async event=>{
-   const card=event.target.closest("[data-reward]");if(!card)return;
-   selectedTelegramTaskType=telegramCategoryMap[card.dataset.reward]||null;
-   const label=telegramCategoryLabels[selectedTelegramTaskType]||"Reward Tasks";
-   $("tgModalTitle").textContent=label;
-   $("tgModalSubtitle").textContent="Tasks published by SBPF Admin in this category.";
-   openTelegramTaskModal();
-   const {data:{session}}=await supa.auth.getSession();
-   if(!session){$("telegramTasksList").innerHTML='<div class="tg-task-empty"><strong>Login required</strong>Sign in to see published tasks in this category.</div>';openLogin();return;}
-   await refreshLiveTelegramTasks();
- });
+
  const openLogin=()=>{if(!tg?.initData)return $("loginError").textContent="Open this page inside Telegram to verify your Telegram account.";panel.classList.add("show");const mobile=$("memberId");mobile.removeAttribute("readonly");mobile.focus({preventScroll:true});};
  $("connect").addEventListener("click",openLogin);
  $("cancelLogin").addEventListener("click",()=>panel.classList.remove("show"));
