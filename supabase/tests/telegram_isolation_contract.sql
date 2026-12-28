@@ -134,6 +134,18 @@ begin
     raise exception 'Telegram admin dashboard referral total is incorrect';
   end if;
 
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='tg_avatar_self_insert' and cmd='INSERT'
+  ) or not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects'
+      and policyname='tg_avatar_self_update' and cmd='UPDATE'
+  ) then
+    raise exception 'Telegram guest avatar upload/update owner policies are missing';
+  end if;
+
   raise notice 'Telegram isolation static contract checks passed.';
 end;
 $$;
