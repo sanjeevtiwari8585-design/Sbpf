@@ -260,6 +260,7 @@ jobs:
           grep -q 'normalizeMobile' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'iterations: 310000' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'failed_attempts' supabase/functions/tg-telegram-guest-auth/index.ts
+          grep -q 'tg_record_failed_pin_attempt' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'mobile_verified: false' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'TG_GUEST_AUTH_SECRET' supabase/functions/tg-telegram-guest-auth/index.ts
           grep -q 'signInWithPassword' supabase/functions/tg-telegram-guest-auth/index.ts
