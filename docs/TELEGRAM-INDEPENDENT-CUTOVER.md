@@ -66,7 +66,7 @@ Do not apply this PR to production until all are true:
 
 ## Controlled release sequence
 
-1. Apply the three additive Telegram migrations in timestamp order.
+1. Apply all additive Telegram migrations in timestamp order, including 20261228143600_telegram_mobile_pin_login.sql.
 2. Verify counts in tg_guest_accounts, tg_admins, tg_categories, tg_tasks and confirm no SBPF wallet/ledger rows were copied.
 3. Verify the copied admin can open the isolated Telegram Admin dashboard.
 4. Configure server-side TG_GUEST_AUTH_SECRET (at least 32 random characters) for tg-telegram-guest-auth, then deploy it with gateway JWT verification disabled. TELEGRAM_BOT_TOKEN is not required by the mobile/PIN login endpoint. Never place server secrets in frontend code. The guest auth secret is used only to derive an internal Supabase password after the mobile/PIN check.
