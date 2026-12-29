@@ -69,6 +69,16 @@ button{border:0;border-radius:9px;padding:10px 14px;background:var(--green);colo
 #tasks #taskList .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
 #tasks #taskList .actions button{border-radius:9px}
 @media(max-width:600px){#tasks #taskForm{padding:12px}#tasks .task-builder-intro{padding:11px}#tasks #taskCategoryFilter,#tasks #taskFilter{max-width:none!important;width:100%}}
+
+/* Hard guard: admin reward category cards show only their native Manage Category action. */
+#categoryDashboard .sbpf-card-share,
+#categoryDashboard .sbpf-full-card-share-holder,
+#categoryDashboard .sbpf-share-wrap,
+#categoryDashboard .sbpf-universal-share,
+#categoryDashboard [data-sbpf-share-ui],
+#categoryDashboard .sbpf-share-actions,
+#categoryDashboard .sbpf-share-buttons{display:none!important}
+#categoryDashboard .card > .actions:not(:has([data-category])){display:none!important}
 </style></head><body>
 <header><div><h1>Telegram Rewards · Admin Panel</h1><p>केवल Telegram Guest Accounts और Telegram Rewards का प्रबंधन</p></div><div class="actions"><button id="menuToggle" class="menu-toggle" type="button" aria-label="Open navigation">☰</button><button id="refresh" class="light hidden">↻ Refresh</button><span id="adminProfile" class="pill hidden">● Super Admin</span><button id="logout" class="light hidden">Logout</button></div></header>
 <div id="drawerShade" class="drawer-shade"></div><main class="wrap">
