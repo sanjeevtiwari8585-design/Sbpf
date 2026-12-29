@@ -1,4 +1,11 @@
 -- Align the member Spin & Win RPC and its stored draft configuration
+
+-- The table-level allowlist must match the RPC outcomes or valid wins would fail.
+alter table public.sbpf_reward_spins
+  drop constraint if exists sbpf_reward_spins_prize_coins_check;
+alter table public.sbpf_reward_spins
+  add constraint sbpf_reward_spins_prize_coins_check
+  check (prize_coins = any (array[25, 50, 100, 150, 300, 500, 700, 1000, 1500, 2000]));
 -- with the approved 10 rewards and exact per-prize probabilities.
 -- Preserve the existing eligibility checks, wallet ledger flow, and spin cooldown/limits.
 
