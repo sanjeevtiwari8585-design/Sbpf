@@ -577,8 +577,8 @@ document.addEventListener("DOMContentLoaded", async () => {
    // Load both pinned UMD copies concurrently: Telegram WebViews may silently
    // stall one CDN. A hard overall bound prevents a queued login hanging.
    const sources=[
-     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0/dist/umd/supabase.js",
-     "https://unpkg.com/@supabase/supabase-js@2.88.0/dist/umd/supabase.js"
+     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0",
+     "https://unpkg.com/@supabase/supabase-js@2.88.0"
    ];
    const loadOne=src=>new Promise(resolve=>{
      const script=document.createElement("script");
