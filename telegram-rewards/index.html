@@ -562,6 +562,30 @@ document.addEventListener("DOMContentLoaded", async () => {
    $("telegramTaskModal")?.setAttribute("aria-hidden","false");
    document.body.style.overflow="hidden";
    const box=$("telegramTasksList");
+   if(card.dataset.reward==="spin-wheel"){
+     box.innerHTML='<div class="tg-task-empty"><strong>🎡 SBPF Lucky Spin</strong><p>One free spin every 24 hours. No Coins or money will be deducted.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0">'+[25,50,100,150,300,500,700,1000,1500,2000].map(n=>'<div style="padding:10px;border:1px solid #c69a4366;border-radius:10px;text-align:center;color:#ffe6ac;font-weight:800">'+n+' Coins</div>').join('')+'</div><button type="button" class="primary" id="telegramSpinNow" style="width:100%">SPIN NOW · FREE</button><p id="telegramSpinResult" aria-live="polite"></p></div>';
+     const spinButton=$("telegramSpinNow");
+     if(spinButton)spinButton.addEventListener("click",async()=>{
+       spinButton.disabled=true;spinButton.textContent="Spinning securely…";
+       const result=$("telegramSpinResult");
+       try{
+         const {data:{session}}=await supa.auth.getSession();
+         if(!session)throw new Error("Please sign in to spin.");
+         const {data,error}=await supa.rpc("sbpf_telegram_guest_spin");
+         if(error)throw error;
+         result.textContent="🎉 Congratulations! You won "+Number(data.prize_coins).toLocaleString("en-US")+" Coins. Next free spin: "+new Date(data.next_spin_at).toLocaleString()+".";
+         if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
+         await loadDashboard();
+         spinButton.textContent="SPIN COMPLETED";
+       }catch(err){
+         const msg=String(err?.message||"Spin failed");
+         result.textContent=msg.includes("SPIN_COOLDOWN_ACTIVE")?"Your free spin has already been used. Please return after 24 hours.":msg.includes("ACTIVE_WALLET_REQUIRED")?"Your wallet is not active. Please refresh or contact support.":msg;
+         spinButton.disabled=msg.includes("SPIN_COOLDOWN_ACTIVE");
+         spinButton.textContent=spinButton.disabled?"NEXT SPIN IN 24 HOURS":"TRY AGAIN";
+       }
+     });
+     return;
+   }
    if(!supa){
      box.innerHTML='<div class="tg-task-empty"><strong>Secure service is reconnecting</strong>The task screen is open, but sign-in services are not ready. Please tap Refresh Wallet in a moment.</div>';
      return;
