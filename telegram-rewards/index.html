@@ -872,26 +872,42 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
    box.innerHTML=markup;
    box.querySelectorAll("a.tg-task-open[data-task-id]").forEach(link=>{
      link.addEventListener("click",async event=>{
+       event.preventDefault();
        if(link.dataset.creditBusy==="1")return;
        link.dataset.creditBusy="1";
-       link.textContent="Opening task…";
+       const destination=link.href;
+       // Open the destination synchronously during the user gesture so Telegram
+       // WebView / popup blockers do not swallow the task link while the RPC runs.
+       let taskWindow=null;
+       try{taskWindow=window.open(destination,"_blank","noopener,noreferrer");}catch(_){}
+       if(!taskWindow&&tg?.openLink){try{tg.openLink(destination);}catch(_){}}
+       link.textContent="Confirming reward…";
+       link.setAttribute("aria-disabled","true");
        try{
          const {data,error}=await supa.rpc("sbpf_telegram_guest_open_task",{p_task_id:link.dataset.taskId});
          if(error)throw error;
          if(!data?.credited)throw new Error(data?.message||"Task reward was not confirmed.");
          link.outerHTML='<span class="tg-task-done">✓ '+Number(data.points_awarded||0)+' Coins credited</span>';
-         await Promise.all([loadDashboard(),loadTelegramTasks()]);
+         await loadDashboard();
+         await loadTelegramTasks();
          if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
        }catch(err){
+         if(taskWindow&& !taskWindow.closed){try{taskWindow.close();}catch(_){}}
          link.dataset.creditBusy="0";
-         link.textContent="Open Task & Credit Coins ↗";
-         const msg=String(err?.message||"");
-         if(msg.includes("TASK_CLAIM_LIMIT_REACHED"))link.outerHTML='<span class="tg-task-done">✓ Daily claim limit reached</span>';
-         else if(msg.includes("TELEGRAM_GUEST_LOGIN_REQUIRED"))link.textContent="Please sign in again";
-         else link.textContent="Open Task ↗";
+         link.removeAttribute("aria-disabled");
+         link.textContent="Retry Task & Credit Coins ↗";
+         const msg=String(err?.message||"Reward could not be credited.");
+         let detail=msg;
+         if(msg.includes("TASK_CLAIM_LIMIT_REACHED"))detail="You have already claimed this task up to its allowed limit.";
+         else if(msg.includes("TELEGRAM_GUEST_LOGIN_REQUIRED"))detail="Your Telegram guest login expired. Sign in again.";
+         else if(msg.includes("TASK_NOT_AVAILABLE"))detail="This task is not currently available. Refresh the task list.";
+         let note=link.parentElement.querySelector(".tg-task-credit-error");
+         if(!note){note=document.createElement("small");note.className="tg-task-credit-error";note.style.cssText="display:block;color:#b42335;margin-top:7px;font-size:11px";link.parentElement.appendChild(note);}
+         note.textContent="Coin credit failed: "+detail;
          console.error("Telegram task auto-credit failed",err);
        }
-     },{once:true});
+     });
+   });
    });
  }
  async function loadTelegramTasks(){
