@@ -494,15 +494,19 @@ document.addEventListener("DOMContentLoaded", async () => {
  // has not finished initializing yet.
  window.__sbpfLoginReady=false;
  window.__sbpfLoginPending=false;
- // Never leave the Telegram login modal permanently disabled if a CDN or
- // initialization step stalls. The real submit handler clears this watchdog.
- let sbpfLoginInitWatchdog=setTimeout(()=>{
-   if(window.__sbpfLoginReady)return;
+ window.__sbpfLoginInitFailed=false;
+ const failLoginInitialization=(messageText)=>{
+   window.__sbpfLoginInitFailed=true;
    window.__sbpfLoginPending=false;
    const message=document.getElementById("loginError");
-   if(message)message.textContent="Secure login could not initialize. Please close and reopen the Mini App, then try again.";
+   if(message)message.textContent=messageText;
    const button=document.getElementById("loginSubmit");
    if(button){button.disabled=false;button.textContent="Create Account / Login";}
+ };
+ // A bounded watchdog must leave a visible, retryable error even when SDK startup fails.
+ let sbpfLoginInitWatchdog=setTimeout(()=>{
+   if(window.__sbpfLoginReady)return;
+   failLoginInitialization("Secure login did not finish loading. Check your connection, close this Mini App, and reopen it.");
  },15000);
  const earlyLoginForm=document.getElementById("loginForm");
  if(earlyLoginForm){
@@ -512,6 +516,11 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(window.__sbpfLoginReady)return;
      event.preventDefault();
      event.stopImmediatePropagation();
+     if(window.__sbpfLoginInitFailed){
+       const message=document.getElementById("loginError");
+       if(message)message.textContent="Secure login is not ready. Close and reopen the Mini App, then try again.";
+       return;
+     }
      window.__sbpfLoginPending=true;
      const message=document.getElementById("loginError");
      if(message)message.textContent="Connecting securely… Your login will continue automatically.";
@@ -574,24 +583,28 @@ document.addEventListener("DOMContentLoaded", async () => {
  // stall CDN requests without firing onerror, which previously froze every app action.
  async function loadSupabaseSdk(){
    if(window.supabase?.createClient)return true;
-   // Load both pinned UMD copies concurrently: Telegram WebViews may silently
-   // stall one CDN. A hard overall bound prevents a queued login hanging.
+   // First successful CDN wins. Do not wait for a slow backup after one source
+   // has already loaded, and bound each source independently for Telegram WebView.
    const sources=[
      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0",
      "https://unpkg.com/@supabase/supabase-js@2.88.0"
    ];
-   const loadOne=src=>new Promise(resolve=>{
+   const loadOne=src=>new Promise((resolve,reject)=>{
      const script=document.createElement("script");
      let settled=false;
-     const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;resolve(!!window.supabase?.createClient);};
-     const timer=setTimeout(()=>{script.remove();finish();},8000);
-     script.async=true;script.src=src;script.onload=finish;script.onerror=finish;
+     const finish=ok=>{
+       if(settled)return;
+       settled=true;clearTimeout(timer);script.onload=script.onerror=null;
+       if(ok&&window.supabase?.createClient)resolve(true);
+       else reject(new Error("Supabase SDK source failed: "+src));
+     };
+     const timer=setTimeout(()=>{script.remove();finish(false);},8000);
+     script.async=true;script.src=src;
+     script.onload=()=>finish(true);
+     script.onerror=()=>finish(false);
      document.head.appendChild(script);
    });
-   await Promise.race([
-     Promise.all(sources.map(loadOne)),
-     new Promise(resolve=>setTimeout(resolve,9000))
-   ]);
+   try{await Promise.any(sources.map(loadOne));}catch{return false;}
    return !!window.supabase?.createClient;
  }
  const releasePendingLogin=(messageText)=>{
@@ -600,11 +613,11 @@ document.addEventListener("DOMContentLoaded", async () => {
    const button=$("loginSubmit");if(button){button.disabled=false;button.textContent="Create Account / Login";}
  };
  const sdkReady=await loadSupabaseSdk();
- if(!sdkReady){releasePendingLogin("Secure login service could not load. Please check your connection and tap Login again.");showBootError("Secure wallet service could not load from either backup source. Please check the connection and retry.");hideLoader();return;}
- if(!window.supabase?.createClient){releasePendingLogin("Secure login service is unavailable. Please reopen the Mini App and try again.");showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");hideLoader();return;}
+ if(!sdkReady){failLoginInitialization("Secure login service could not load from either backup source. Check your connection, close the Mini App, and reopen it.");showBootError("Secure wallet service could not load. Please check the connection and retry.");hideLoader();return;}
+ if(!window.supabase?.createClient){failLoginInitialization("Secure login service is unavailable. Please close and reopen the Mini App.");showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");hideLoader();return;}
  const tg=window.Telegram?.WebApp;
  try{supa=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
- catch(err){releasePendingLogin("Secure login could not initialize. Please reopen the Mini App and try again.");showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
+ catch(err){failLoginInitialization("Secure login could not initialize. Please close and reopen the Mini App.");showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#781626");tg.setBackgroundColor("#f7f4f3")}catch{}}
  const tgUser=tg?.initDataUnsafe?.user;
  if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
