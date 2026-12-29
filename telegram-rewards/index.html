@@ -620,7 +620,7 @@ document.addEventListener("DOMContentLoaded", async () => {
  catch(err){failLoginInitialization("Secure login could not initialize. Please close and reopen the Mini App.");showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#781626");tg.setBackgroundColor("#f7f4f3")}catch{}}
  const tgUser=tg?.initDataUnsafe?.user;
- if(tgUser?.first_name)$("welcome").textContent="Welcome, "+tgUser.first_name;
+ const welcome=$("welcome");if(welcome&&tgUser?.first_name)welcome.textContent="Welcome, "+tgUser.first_name;
  // Reward navigation is already bound above, before any SDK wait.
  let currentGuestId=null;
  const telegramCategoryMap={"watch-earn":"video_watch","spin-wheel":"spin_wheel","google-review":"google_review","social-follow":"social_sub_follow","post-share":"post_share","daily-task":"daily_task","daily-checkin":"daily_checkin","referral-invite":"referral","campaign-participation":"campaign_participation","volunteer-service":"volunteer_service"};
