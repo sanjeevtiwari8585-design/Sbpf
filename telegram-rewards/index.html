@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-28-telegram-login-submit-feedback-v1"><title>SBPF Rewards | Telegram</title>
+<meta name="theme-color" content="#781626"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta name="sbpf-build" content="2026-12-29-telegram-task-open-auto-credit-v1"><title>SBPF Rewards | Telegram</title>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- Supabase SDK is loaded with a bounded CDN fallback from the app bootstrap. -->
 <style>
@@ -859,13 +859,40 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
      const url=(()=>{try{const u=new URL(t.video_url);return ["https:","http:"].includes(u.protocol)?u.href:"";}catch{return "";}})();
      const label=telegramCategoryLabels[t.task_type]||String(t.task_type||"Task").replaceAll("_"," ");
      const time=t.ends_at?"Available until "+new Date(t.ends_at).toLocaleString():(t.starts_at?"Available from "+new Date(t.starts_at).toLocaleString():"No end time specified");
-     return '<article class="tg-task"><div class="tg-task-top"><span class="tg-task-category">'+escapeHtml(label)+'</span><span class="tg-task-coins">🪙 '+Number(t.points_reward)+' Coins</span></div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p class="tg-task-title">'+escapeHtml(t.title||"")+'</p><p class="tg-task-description">'+escapeHtml(t.description||"Instructions will be shown here.")+'</p><div class="tg-task-meta"><span>⏱ '+escapeHtml(time)+'</span><span>📌 Published Task</span></div>'+(url?'<div class="tg-task-actions"><a href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Open Task / Video ↗</a></div>':'')+'</article>';
+     const submissions=Array.isArray(t.my_submissions)?t.my_submissions:[]; 
+     const alreadyCredited=submissions.some(s=>s.status==="approved");
+     const pending=submissions.some(s=>s.status==="pending");
+     const taskAction=alreadyCredited?'<span class="tg-task-done">✓ Coins credited</span>':(pending?'<span class="tg-task-pending">Pending</span>':(url?'<a class="tg-task-open" data-task-id="'+escapeHtml(t.id)+'" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer">Open Task &amp; Credit '+Number(t.points_reward)+' Coins ↗</a>':'<span class="tg-task-pending">Task link unavailable</span>'));
+     return '<article class="tg-task"><div class="tg-task-top"><span class="tg-task-category">'+escapeHtml(label)+'</span><span class="tg-task-coins">🪙 '+Number(t.points_reward)+' Coins</span></div><h3>'+escapeHtml(t.task_name||t.title)+'</h3><p class="tg-task-title">'+escapeHtml(t.title||"")+'</p><p class="tg-task-description">'+escapeHtml(t.description||"Instructions will be shown here.")+'</p><div class="tg-task-meta"><span>⏱ '+escapeHtml(time)+'</span><span>📌 Published Task</span></div><div class="tg-task-actions">'+taskAction+'</div></article>';
    }).join("");
    // Do not replace visible task DOM when the server response has not changed.
    // This prevents periodic refreshes from flashing the open Telegram modal.
    if(box.dataset.renderKey===markup)return;
    box.dataset.renderKey=markup;
    box.innerHTML=markup;
+   box.querySelectorAll("a.tg-task-open[data-task-id]").forEach(link=>{
+     link.addEventListener("click",async event=>{
+       if(link.dataset.creditBusy==="1")return;
+       link.dataset.creditBusy="1";
+       link.textContent="Opening task…";
+       try{
+         const {data,error}=await supa.rpc("sbpf_telegram_guest_open_task",{p_task_id:link.dataset.taskId});
+         if(error)throw error;
+         if(!data?.credited)throw new Error(data?.message||"Task reward was not confirmed.");
+         link.outerHTML='<span class="tg-task-done">✓ '+Number(data.points_awarded||0)+' Coins credited</span>';
+         await Promise.all([loadDashboard(),loadTelegramTasks()]);
+         if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred("success");
+       }catch(err){
+         link.dataset.creditBusy="0";
+         link.textContent="Open Task & Credit Coins ↗";
+         const msg=String(err?.message||"");
+         if(msg.includes("TASK_CLAIM_LIMIT_REACHED"))link.outerHTML='<span class="tg-task-done">✓ Daily claim limit reached</span>';
+         else if(msg.includes("TELEGRAM_GUEST_LOGIN_REQUIRED"))link.textContent="Please sign in again";
+         else link.textContent="Open Task ↗";
+         console.error("Telegram task auto-credit failed",err);
+       }
+     },{once:true});
+   });
  }
  async function loadTelegramTasks(){
    const box=$("telegramTasksList");
