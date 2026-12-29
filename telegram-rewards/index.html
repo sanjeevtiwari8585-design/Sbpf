@@ -564,29 +564,29 @@ document.addEventListener("DOMContentLoaded", async () => {
    const box=$("telegramTasksList");
    if(card.dataset.reward==="spin-wheel"){
      const wheelPrizes=[25,50,100,150,300,500,700,1000,1500,2000];
-     const wheelOdds=[12.5,12.5,12.5,12.5,12.25,12.25,12.25,12.25,.5,.5];
-     let wheelCursor=0;
-     const wheelStops=wheelOdds.map((p,i)=>{const start=wheelCursor;wheelCursor+=p*3.6;return {value:wheelPrizes[i],start,end:wheelCursor,center:start+p*1.8};});
-     const wheelColors=["#f5d47b","#8d2038","#f0b94e","#5b1630","#e8c36c","#a43c4d","#f3d991","#6e1a2b","#d7a84b","#42101d"];
-     const wheelGradient=wheelStops.map((s,i)=>wheelColors[i]+" "+s.start+"deg "+s.end+"deg").join(",");
+     const wheelColors=["#f5d987","#84233d","#e9b94f","#5b1830","#f3d27b","#a83b55","#e6bd65","#701b36","#d6a84d","#461324"];
+     const wheelStops=wheelPrizes.map((value,i)=>({value,center:i*36+18}));
+     const wheelGradient=wheelColors.map((color,i)=>color+" "+(i*36)+"deg "+((i+1)*36)+"deg").join(",");
      box.innerHTML='<style>'+
-       '.sbpf-wheel-wrap{display:grid;justify-items:center;padding:12px 0 4px;color:#f9edcf}'+
-       '.sbpf-wheel-stage{position:relative;width:min(78vw,310px);aspect-ratio:1;margin:8px auto 18px;filter:drop-shadow(0 12px 18px #0008)}'+
-       '.sbpf-wheel-rim{position:absolute;inset:0;border-radius:50%;padding:9px;background:linear-gradient(135deg,#fff0a8,#9b6a20 24%,#f8df8b 48%,#6e471b 70%,#f5d47b);box-shadow:inset 0 0 0 2px #fff5,0 0 0 3px #d5a84d55}'+
-       '.sbpf-wheel-disc{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #4c2b18;background:conic-gradient(from -18deg,'+wheelGradient+');overflow:hidden;transform:rotate(0deg);will-change:transform;box-shadow:inset 0 0 20px #1b0a0b99}'+
-       '.sbpf-wheel-disc:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -18deg,#fff8 0deg 1deg,transparent 1deg 36deg);opacity:.6}'+
-       '.sbpf-wheel-label{position:absolute;left:50%;top:50%;width:47%;transform-origin:0 50%;font-size:clamp(9px,2.5vw,12px);font-weight:900;color:#fff8dc;text-shadow:0 2px 3px #32101a;white-space:nowrap;text-align:right;padding-right:13px;pointer-events:none}'+
-       '.sbpf-wheel-hub{position:absolute;z-index:3;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff2c1,#d2a44a 45%,#5a351a 80%);border:4px solid #f9e5a0;box-shadow:0 3px 12px #0009,inset 0 0 0 3px #8b5a23;color:#451323;font-weight:1000;font-size:12px;letter-spacing:.05em}'+
-       '.sbpf-wheel-pointer{position:absolute;z-index:5;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:35px solid #fff0a5;filter:drop-shadow(0 3px 3px #0009)}'+
-       '.sbpf-spin-cta{width:100%;margin-top:6px;font-weight:900;letter-spacing:.04em}.sbpf-wheel-caption{font-size:11px;color:#cdbd9e;text-align:center;max-width:310px}'+
-       '@keyframes sbpf-wheel-glow{50%{box-shadow:0 0 24px #e7bd5b88,0 0 0 5px #e7bd5b18}}'+
-       '.sbpf-wheel-rim{animation:sbpf-wheel-glow 2.6s ease-in-out infinite}'+
-       '@media(prefers-reduced-motion:reduce){.sbpf-wheel-rim{animation:none}}'+
-       '</style><div class="sbpf-wheel-wrap"><strong style="color:#f5d88b;font-size:16px">🎡 SBPF LUCKY SPIN</strong><p class="sbpf-wheel-caption">One free spin every 24 hours. No Coins or money will be deducted.</p><div class="sbpf-wheel-stage"><div class="sbpf-wheel-pointer"></div><div class="sbpf-wheel-rim"><div class="sbpf-wheel-disc" id="sbpfWheelDisc"></div></div><div class="sbpf-wheel-hub">SBPF</div></div><button type="button" class="primary sbpf-spin-cta" id="telegramSpinNow">SPIN NOW · FREE</button><p id="telegramSpinResult" aria-live="polite" style="min-height:26px;margin:12px 0 0;font-weight:800;color:#ffe5a0"></p></div>';
+       '.sbpf-royal{--gold:#f4d783;--gold2:#b77a28;--ink:#080d1c;--wine:#651b36;color:#f8edcf;padding:18px 14px 22px;border-radius:0 0 18px 18px;background:radial-gradient(ellipse at 50% 30%,#17223b 0%,#0a1020 58%,#070b16 100%);overflow:hidden}'+
+       '.sbpf-royal-head{text-align:center;margin:0 auto 12px;max-width:340px}.sbpf-royal-kicker{font-size:10px;letter-spacing:.24em;color:#e3bf6c;font-weight:900}.sbpf-royal-title{font-size:clamp(18px,5vw,24px);font-weight:950;letter-spacing:.04em;color:#ffe6a0;text-shadow:0 2px 12px #d39b3d55;margin:5px 0}.sbpf-royal-sub{font-size:12px;line-height:1.55;color:#c9c1b1;margin:7px auto 0;max-width:310px}'+
+       '.sbpf-royal-stage{position:relative;width:min(82vw,340px);aspect-ratio:1;margin:18px auto 22px;perspective:900px;filter:drop-shadow(0 18px 18px #000b)}'+
+       '.sbpf-royal-shadow{position:absolute;inset:8% 4% -2%;border-radius:50%;background:#0009;filter:blur(14px);transform:translateY(13px) scaleY(.94)}'+
+       '.sbpf-royal-bezel{position:absolute;inset:0;border-radius:50%;padding:clamp(8px,2.4vw,12px);background:conic-gradient(from 20deg,#fff1b5,#80501d,#fbe8a0,#a66a21,#fff0b0,#6f461d,#e8c16d);box-shadow:inset 0 0 0 2px #fff8,inset 0 0 0 7px #6e451c,0 0 0 2px #f6d989,0 0 28px #e6b84b55}'+
+       '.sbpf-royal-disc{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid #4b2b19;background:conic-gradient(from -18deg,'+wheelGradient+');transform:rotate(0deg);will-change:transform;box-shadow:inset 0 8px 18px #fff4,inset 0 -16px 26px #170810aa}'+
+       '.sbpf-royal-disc:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -18deg,#fff8 0deg 1deg,transparent 1deg 36deg);opacity:.68;pointer-events:none}'+
+       '.sbpf-royal-disc:after{content:"";position:absolute;inset:3%;border-radius:50%;border:1px solid #fff7;box-shadow:inset 0 0 18px #fff3;pointer-events:none}'+
+       '.sbpf-royal-label{position:absolute;left:50%;top:50%;width:48%;transform-origin:0 50%;font-size:clamp(10px,2.9vw,14px);font-weight:1000;letter-spacing:-.02em;color:#fff8df;text-shadow:0 2px 3px #210a12,0 0 5px #210a12;text-align:right;padding-right:12px;white-space:nowrap;pointer-events:none}'+
+       '.sbpf-royal-hub{position:absolute;z-index:4;left:50%;top:50%;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#fff3c8 0%,#e8c16b 30%,#9c6727 64%,#422311 100%);border:5px double #f9e5a1;box-shadow:0 5px 15px #000b,inset 0 0 0 3px #fff7;color:#4d1928;font-weight:1000;font-size:clamp(12px,3.5vw,16px);letter-spacing:.07em;text-shadow:0 1px #fff8}'+
+       '.sbpf-royal-pointer{position:absolute;z-index:8;top:-5px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:clamp(14px,4vw,20px) solid transparent;border-right:clamp(14px,4vw,20px) solid transparent;border-top:clamp(32px,8vw,42px) solid #ffe9a0;filter:drop-shadow(0 5px 4px #000b)}'+
+       '.sbpf-royal-pointer:after{content:"";position:absolute;left:-5px;top:-34px;width:10px;height:10px;border-radius:50%;background:#fff2bd;box-shadow:0 0 10px #ffdf79}'+
+       '.sbpf-royal-cta{width:100%;min-height:58px;border:1px solid #ffe6a0!important;border-radius:16px!important;background:linear-gradient(110deg,#ffe7a0 0%,#d9a849 48%,#9b6123 100%)!important;color:#281323!important;font-size:16px!important;font-weight:1000!important;letter-spacing:.07em;box-shadow:0 8px 24px #c18b3544,inset 0 2px 0 #fff9!important;text-shadow:0 1px #fff6}.sbpf-royal-cta:disabled{opacity:.72}.sbpf-royal-note{text-align:center;font-size:11px;line-height:1.5;color:#c6b99e;margin:12px auto 0;max-width:310px}.sbpf-royal-result{display:none;margin:14px auto 0;padding:14px 12px;border:1px solid #e8c16b88;border-radius:14px;text-align:center;background:linear-gradient(135deg,#28203a,#10192a);box-shadow:0 8px 22px #0006}.sbpf-royal-result.show{display:block;animation:sbpf-pop .35s ease-out}.sbpf-royal-result strong{display:block;color:#ffe49a;font-size:20px;margin-top:5px}.sbpf-royal-result span{font-size:11px;color:#d7c9a8;letter-spacing:.12em;font-weight:900}@keyframes sbpf-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}'+
+       '@media(max-width:360px){.sbpf-royal{padding:14px 10px}.sbpf-royal-stage{width:min(78vw,290px)}.sbpf-royal-label{font-size:10px;padding-right:8px}.sbpf-royal-cta{min-height:52px;font-size:14px!important}}'+
+       '@media(prefers-reduced-motion:reduce){.sbpf-royal-result.show{animation:none}}'+
+       '</style><section class="sbpf-royal"><header class="sbpf-royal-head"><div class="sbpf-royal-kicker">SWARNIM BHARAT PARIWAR FOUNDATION</div><div class="sbpf-royal-title">✦ ROYAL LUCKY SPIN ✦</div><p class="sbpf-royal-sub">One complimentary spin every 24 hours.<br>No Coins or money will be deducted.</p></header><div class="sbpf-royal-stage"><div class="sbpf-royal-shadow"></div><div class="sbpf-royal-pointer"></div><div class="sbpf-royal-bezel"><div class="sbpf-royal-disc" id="sbpfWheelDisc"></div></div><div class="sbpf-royal-hub">SBPF</div></div><button type="button" class="primary sbpf-royal-cta" id="telegramSpinNow">✦ &nbsp; SPIN NOW · FREE &nbsp; ✦</button><p class="sbpf-royal-note">10 possible rewards · Secure result powered by SBPF</p><div class="sbpf-royal-result" id="telegramSpinResult" role="status" aria-live="polite"><span>YOUR SBPF REWARD</span><strong></strong></div></section>';
      const disc=$("sbpfWheelDisc");
      wheelStops.forEach((s,i)=>{
-       if(s.end-s.start<4)return;
-       const label=document.createElement("span");label.className="sbpf-wheel-label";label.textContent=s.value+"";
+       const label=document.createElement("span");label.className="sbpf-royal-label";label.textContent=s.value.toLocaleString("en-US")+" Coins";
        label.style.transform="translateY(-50%) rotate("+(s.center-90)+"deg)";
        disc.appendChild(label);
      });
@@ -594,29 +594,40 @@ document.addEventListener("DOMContentLoaded", async () => {
      if(spinButton)spinButton.addEventListener("click",async()=>{
        spinButton.disabled=true;spinButton.textContent="CONNECTING TO SBPF…";
        const result=$("telegramSpinResult");
+       const resultText=result.querySelector("strong");
+       let prize;
        try{
          const {data:{session}}=await supa.auth.getSession();
          if(!session)throw new Error("Please sign in to spin.");
          const {data,error}=await supa.rpc("sbpf_telegram_guest_spin");
          if(error)throw error;
-         const prize=Number(data.prize_coins);
-         const target=wheelStops.find(s=>s.value===prize);
-         if(!target)throw new Error("Unexpected prize returned by SBPF. Please refresh your wallet.");
-         const finalAngle=360*6+(18-target.center);
-         disc.style.transition="transform 5.8s cubic-bezier(.12,.72,.08,1)";
-         requestAnimationFrame(()=>{disc.style.transform="rotate("+finalAngle+"deg)";});
-         spinButton.textContent="THE WHEEL IS SPINNING…";
-         await new Promise(resolve=>setTimeout(resolve,6000));
-         result.textContent="🎉 CONGRATULATIONS! YOU WON "+prize.toLocaleString("en-US")+" COINS!";
-         if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
-         await loadDashboard();
-         spinButton.textContent="SPIN COMPLETED";
+         prize=Number(data.prize_coins);
+         if(!wheelPrizes.includes(prize))throw new Error("SBPF returned an unexpected prize. Contact support before retrying.");
        }catch(err){
          const msg=String(err?.message||"Spin failed");
-         result.textContent=msg.includes("SPIN_COOLDOWN_ACTIVE")?"Your free spin has already been used. Please return after 24 hours.":msg.includes("ACTIVE_WALLET_REQUIRED")?"Your wallet is not active. Please refresh or contact support.":msg;
+         result.classList.add("show");
+         resultText.textContent=msg.includes("SPIN_COOLDOWN_ACTIVE")?"Your free spin has already been used. Please return after 24 hours.":msg.includes("ACTIVE_WALLET_REQUIRED")?"Your wallet is not active. Please refresh or contact support.":msg;
          spinButton.disabled=msg.includes("SPIN_COOLDOWN_ACTIVE");
          spinButton.textContent=spinButton.disabled?"NEXT SPIN IN 24 HOURS":"TRY AGAIN";
+         return;
        }
+       // The server has now awarded the prize. Never retry the RPC because of an animation/UI error.
+       const targetIndex=wheelPrizes.indexOf(prize);
+       const target=wheelStops[targetIndex];
+       spinButton.textContent="THE WHEEL IS SPINNING…";
+       try{
+         const finalAngle=360*7+(18-target.center);
+         disc.style.transition="transform 6.2s cubic-bezier(.10,.78,.08,1)";
+         requestAnimationFrame(()=>{disc.style.transform="rotate("+finalAngle+"deg)";});
+         await new Promise(resolve=>setTimeout(resolve,6400));
+       }catch(animationError){
+         resultText.textContent="Your reward is secured. ";
+       }
+       result.classList.add("show");
+       resultText.textContent="🎉 "+prize.toLocaleString("en-US")+" COINS";
+       if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
+       spinButton.textContent="SPIN COMPLETED";
+       try{await loadDashboard();}catch(refreshError){console.warn("Wallet refresh after awarded spin failed",refreshError);}
      });
      return;
    }
