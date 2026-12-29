@@ -221,8 +221,8 @@ footer {display:none!important}
 .spin-wheel-card{min-width:0;padding:13px;border:1px solid #eadfc9;border-radius:16px;background:linear-gradient(155deg,#fff,#fff9ed);text-align:center;box-shadow:0 7px 20px #2515100c}
 .spin-wheel-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;color:#781626;font-size:13px}.spin-wheel-heading span{font-size:10px;color:#8a6a27}
 .spin-wheel-wrap{width:min(100%,240px);margin:14px auto 10px}
-.spin-wheel.twelve{border-width:6px;background:conic-gradient(#7d1020 0deg 108deg,#f1d98d 108deg 198deg,#145a38 198deg 270deg,#f7e9c2 270deg 306deg,#a52c39 306deg 331.2deg,#d7b34b 331.2deg 345.6deg,#225d43 345.6deg 352.8deg,#f6e7bd 352.8deg 356.4deg,#8b1930 356.4deg 358.2deg,#e8c56f 358.2deg 359.28deg,#17603c 359.28deg 359.82deg,#fff0c8 359.82deg 360deg)}
-.spin-wheel.twelve:after{inset:20%;border:3px solid #fff8}
+.spin-wheel.ten{border-width:6px;background:conic-gradient(#7d1020 0deg 108deg,#f1d98d 108deg 198deg,#145a38 198deg 270deg,#f7e9c2 270deg 306deg,#a52c39 306deg 331.2deg,#d7b34b 331.2deg 345.6deg,#225d43 345.6deg 352.8deg,#f6e7bd 352.8deg 356.4deg,#8b1930 356.4deg 358.2deg,#e8c56f 358.2deg 359.28deg,#17603c 359.28deg 359.82deg,#fff0c8 359.82deg 360deg)}
+.spin-wheel.ten:after{inset:20%;border:3px solid #fff8}
 .spin-wheel-labels{position:absolute;inset:0;pointer-events:none;color:#fff;font-size:clamp(8px,2vw,11px);font-weight:950;text-shadow:0 1px 3px #000a}
 .spin-wheel-labels span{position:absolute;left:50%;top:50%;width:44px;margin-left:-22px;margin-top:-7px;text-align:center;transform-origin:50% 50%;white-space:nowrap}
 .spin-wheel-wrap.zoomed{width:min(84vw,62vh,430px)!important}
@@ -310,10 +310,10 @@ footer {display:none!important}
 <div class="panel" id="memberSpinPanel">
  <p class="spin-info">एक ही SBPF Spin Wheel में 10 अलग-अलग Coin इनाम हैं। हर खंड में एक इनाम है। इनाम मिलने की संभावना नीचे स्पष्ट दी गई है।</p>
  <div class="spin-wheel-grid single-spin-wheel-grid">
-  <article class="spin-wheel-card single-spin-wheel-card"><div class="spin-wheel-heading"><b>🎡 SBPF Spin & Win</b><span>10 Coin खंड</span></div><div class="spin-wheel-wrap" id="memberSpinWrap1"><button class="spin-zoom-close" data-spin-close="1" type="button" aria-label="बंद करें">×</button><div class="spin-pointer"></div><div id="memberSpinWheel1" class="spin-wheel twelve wheel-theme-1"></div></div><button class="spin-action" type="button" data-spin-wheel="1">🎡 Spin करें</button><div class="spin-result" id="memberSpinResult1" aria-live="polite">Spin के लिए तैयार</div><div class="spin-prize-odds" id="memberSpinPrizeOdds"></div></article>
+  <article class="spin-wheel-card single-spin-wheel-card"><div class="spin-wheel-heading"><b>🎡 SBPF Spin & Win</b><span>10 Coin खंड</span></div><div class="spin-wheel-wrap" id="memberSpinWrap1"><button class="spin-zoom-close" data-spin-close="1" type="button" aria-label="बंद करें">×</button><div class="spin-pointer"></div><div id="memberSpinWheel1" class="spin-wheel ten wheel-theme-1"></div></div><button class="spin-action" type="button" data-spin-wheel="1">🎡 Spin करें</button><div class="spin-result" id="memberSpinResult1" aria-live="polite">Spin के लिए तैयार</div><div class="spin-prize-odds" id="memberSpinPrizeOdds"></div></article>
  </div>
  <div class="spin-timer-panel"><b>⏳ अगला Spin कब मिलेगा?</b><strong id="memberSpinCountdown">सदस्य सत्यापन के बाद समय दिखेगा</strong><span id="memberSpinCountLeft">आज के बाकी मौके: 8 / 8</span></div>
- <p class="spin-info" id="memberSpinStatus">हर सदस्य को 24 घंटे में अधिकतम 8 Spin मिलेंगे। सभी तीन Wheels के Spin एक ही सीमा में गिने जाएँगे।</p>
+ <p class="spin-info" id="memberSpinStatus">हर सदस्य को 24 घंटे में अधिकतम 8 Spin मिलेंगे। इस Wheel के सभी Spin एक ही 24 घंटे की सीमा में गिने जाएँगे।</p>
 </div>
 <div class="section-title"><h2>आज के उपलब्ध टास्क</h2><span class="tag">Admin-approved</span></div>
 <div id="tasks" class="grid"><div class="card">टास्क लोड हो रहे हैं…</div></div>
