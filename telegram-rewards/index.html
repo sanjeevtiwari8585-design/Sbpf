@@ -602,7 +602,7 @@ document.addEventListener("DOMContentLoaded", async () => {
          const prize=Number(data.prize_coins);
          const target=wheelStops.find(s=>s.value===prize);
          if(!target)throw new Error("Unexpected prize returned by SBPF. Please refresh your wallet.");
-         const finalAngle=360*6+(360-target.center);
+         const finalAngle=360*6+(18-target.center);
          disc.style.transition="transform 5.8s cubic-bezier(.12,.72,.08,1)";
          requestAnimationFrame(()=>{disc.style.transform="rotate("+finalAngle+"deg)";});
          spinButton.textContent="THE WHEEL IS SPINNING…";
