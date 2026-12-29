@@ -876,15 +876,24 @@ function setWalletStatus(value){const el=$("walletStatus");if(!el)return;el.text
        if(link.dataset.creditBusy==="1")return;
        link.dataset.creditBusy="1";
        const destination=link.href;
-       // Open the destination synchronously during the user gesture so Telegram
-       // WebView / popup blockers do not swallow the task link while the RPC runs.
+       // Start the authenticated credit request immediately inside the click
+       // gesture, before handing the user off to YouTube or another external app.
+       // This gives the WebView the earliest opportunity to send the request.
+       const creditRequest=supa.rpc("sbpf_telegram_guest_open_task",{p_task_id:link.dataset.taskId});
+       // Open the destination synchronously during the same user gesture.
+       // Telegram's openLink is preferred inside the Mini App; using window.open
+       // with noopener can return null and accidentally trigger a second open.
        let taskWindow=null;
-       try{taskWindow=window.open(destination,"_blank","noopener,noreferrer");}catch(_){}
-       if(!taskWindow&&tg?.openLink){try{tg.openLink(destination);}catch(_){}}
+       try{
+         if(tg?.openLink)tg.openLink(destination);
+         else taskWindow=window.open(destination,"_blank","noopener,noreferrer");
+       }catch(_){
+         if(!tg?.openLink){try{taskWindow=window.open(destination,"_blank");}catch(__){}}
+       }
        link.textContent="Confirming reward…";
        link.setAttribute("aria-disabled","true");
        try{
-         const {data,error}=await supa.rpc("sbpf_telegram_guest_open_task",{p_task_id:link.dataset.taskId});
+         const {data,error}=await creditRequest;
          if(error)throw error;
          if(!data?.credited)throw new Error(data?.message||"Task reward was not confirmed.");
          link.outerHTML='<span class="tg-task-done">✓ '+Number(data.points_awarded||0)+' Coins credited</span>';
