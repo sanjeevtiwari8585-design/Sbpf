@@ -582,42 +582,32 @@ document.addEventListener("DOMContentLoaded", async () => {
  // Load Supabase SDK sequentially with a timeout: some Telegram WebViews
  // stall CDN requests without firing onerror, which previously froze every app action.
  async function loadSupabaseSdk(){
-   if(window.supabase?.createClient)return true;
-   // First successful CDN wins. Do not wait for a slow backup after one source
-   // has already loaded, and bound each source independently for Telegram WebView.
+   // Use native ES-module imports instead of relying on a CDN UMD global.
+   // Telegram Android WebView supports dynamic import; each source is bounded.
    const sources=[
-     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0",
-     "https://unpkg.com/@supabase/supabase-js@2.88.0"
+     "https://esm.sh/@supabase/supabase-js@2.88.0",
+     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0/+esm"
    ];
-   const loadOne=src=>new Promise((resolve,reject)=>{
-     const script=document.createElement("script");
-     let settled=false;
-     const finish=ok=>{
-       if(settled)return;
-       settled=true;clearTimeout(timer);script.onload=script.onerror=null;
-       if(ok&&window.supabase?.createClient)resolve(true);
-       else reject(new Error("Supabase SDK source failed: "+src));
-     };
-     const timer=setTimeout(()=>{script.remove();finish(false);},8000);
-     script.async=true;script.src=src;
-     script.onload=()=>finish(true);
-     script.onerror=()=>finish(false);
-     document.head.appendChild(script);
-   });
-   try{await Promise.any(sources.map(loadOne));}catch{return false;}
-   return !!window.supabase?.createClient;
+   const loadOne=src=>Promise.race([
+     import(src).then(mod=>{
+       if(typeof mod.createClient!=="function")throw new Error("Supabase module has no createClient export");
+       return mod.createClient;
+     }),
+     new Promise((_,reject)=>setTimeout(()=>reject(new Error("Supabase module timeout: "+src)),12000))
+   ]);
+   try{return await Promise.any(sources.map(loadOne));}
+   catch(err){console.error("SBPF Supabase SDK module load failed",err);return null;}
  }
  const releasePendingLogin=(messageText)=>{
    window.__sbpfLoginPending=false;
    const message=$("loginError");if(message)message.textContent=messageText;
    const button=$("loginSubmit");if(button){button.disabled=false;button.textContent="Create Account / Login";}
  };
- const sdkReady=await loadSupabaseSdk();
- if(!sdkReady){failLoginInitialization("Secure login service could not load from either backup source. Check your connection, close the Mini App, and reopen it.");showBootError("Secure wallet service could not load. Please check the connection and retry.");hideLoader();return;}
- if(!window.supabase?.createClient){failLoginInitialization("Secure login service is unavailable. Please close and reopen the Mini App.");showBootError("Wallet service could not load in Telegram. Check your connection and reopen the Mini App.");hideLoader();return;}
+ const createSupabaseClient=await loadSupabaseSdk();
+ if(!createSupabaseClient){failLoginInitialization("Secure login SDK could not load. Check your internet connection and retry.");showBootError("Secure wallet service could not load. Please check the connection and retry.");hideLoader();return;}
  const tg=window.Telegram?.WebApp;
- try{supa=window.supabase.createClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
- catch(err){failLoginInitialization("Secure login could not initialize. Please close and reopen the Mini App.");showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
+ try{supa=createSupabaseClient(PROJECT_URL,ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});}
+ catch(err){console.error("SBPF Supabase client initialization failed",err);failLoginInitialization("Secure login could not initialize. Please close and reopen the Mini App.");showBootError("Wallet service could not initialize. Please reopen the Mini App.");hideLoader();return;}
  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor("#781626");tg.setBackgroundColor("#f7f4f3")}catch{}}
  const tgUser=tg?.initDataUnsafe?.user;
  const welcome=$("welcome");if(welcome&&tgUser?.first_name)welcome.textContent="Welcome, "+tgUser.first_name;
