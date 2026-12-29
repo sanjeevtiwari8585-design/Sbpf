@@ -574,27 +574,25 @@ document.addEventListener("DOMContentLoaded", async () => {
  // stall CDN requests without firing onerror, which previously froze every app action.
  async function loadSupabaseSdk(){
    if(window.supabase?.createClient)return true;
-   // Pin a known-good UMD build. Recent floating v2 releases changed their
-   // package build output; the old unversioned /dist/umd/supabase.js path can
-   // return a missing asset in Telegram WebViews.
+   // Load both pinned UMD copies concurrently: Telegram WebViews may silently
+   // stall one CDN. A hard overall bound prevents a queued login hanging.
    const sources=[
      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0/dist/umd/supabase.min.js",
-     "https://unpkg.com/@supabase/supabase-js@2.88.0/dist/umd/supabase.min.js",
-     "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.88.0",
-     "https://unpkg.com/@supabase/supabase-js@2.88.0"
+     "https://unpkg.com/@supabase/supabase-js@2.88.0/dist/umd/supabase.min.js"
    ];
-   for(const src of sources){
-     const loaded=await new Promise(resolve=>{
-       const script=document.createElement("script");
-       let settled=false;
-       const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;resolve(ok&&!!window.supabase?.createClient);};
-       const timer=setTimeout(()=>{script.remove();finish(false);},4500);
-       script.async=true;script.src=src;script.onload=()=>finish(true);script.onerror=()=>finish(false);
-       document.head.appendChild(script);
-     });
-     if(loaded)return true;
-   }
-   return false;
+   const loadOne=src=>new Promise(resolve=>{
+     const script=document.createElement("script");
+     let settled=false;
+     const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);script.onload=script.onerror=null;resolve(!!window.supabase?.createClient);};
+     const timer=setTimeout(()=>{script.remove();finish();},8000);
+     script.async=true;script.src=src;script.onload=finish;script.onerror=finish;
+     document.head.appendChild(script);
+   });
+   await Promise.race([
+     Promise.all(sources.map(loadOne)),
+     new Promise(resolve=>setTimeout(resolve,9000))
+   ]);
+   return !!window.supabase?.createClient;
  }
  const releasePendingLogin=(messageText)=>{
    window.__sbpfLoginPending=false;
