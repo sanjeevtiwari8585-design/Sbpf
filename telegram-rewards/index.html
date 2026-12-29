@@ -563,17 +563,51 @@ document.addEventListener("DOMContentLoaded", async () => {
    document.body.style.overflow="hidden";
    const box=$("telegramTasksList");
    if(card.dataset.reward==="spin-wheel"){
-     box.innerHTML='<div class="tg-task-empty"><strong>🎡 SBPF Lucky Spin</strong><p>One free spin every 24 hours. No Coins or money will be deducted.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0">'+[25,50,100,150,300,500,700,1000,1500,2000].map(n=>'<div style="padding:10px;border:1px solid #c69a4366;border-radius:10px;text-align:center;color:#ffe6ac;font-weight:800">'+n+' Coins</div>').join('')+'</div><button type="button" class="primary" id="telegramSpinNow" style="width:100%">SPIN NOW · FREE</button><p id="telegramSpinResult" aria-live="polite"></p></div>';
+     const wheelPrizes=[25,50,100,150,300,500,700,1000,1500,2000];
+     const wheelOdds=[12.5,12.5,12.5,12.5,12.25,12.25,12.25,12.25,.5,.5];
+     let wheelCursor=0;
+     const wheelStops=wheelOdds.map((p,i)=>{const start=wheelCursor;wheelCursor+=p*3.6;return {value:wheelPrizes[i],start,end:wheelCursor,center:start+p*1.8};});
+     const wheelColors=["#f5d47b","#8d2038","#f0b94e","#5b1630","#e8c36c","#a43c4d","#f3d991","#6e1a2b","#d7a84b","#42101d"];
+     const wheelGradient=wheelStops.map((s,i)=>wheelColors[i]+" "+s.start+"deg "+s.end+"deg").join(",");
+     box.innerHTML='<style>'+
+       '.sbpf-wheel-wrap{display:grid;justify-items:center;padding:12px 0 4px;color:#f9edcf}'+
+       '.sbpf-wheel-stage{position:relative;width:min(78vw,310px);aspect-ratio:1;margin:8px auto 18px;filter:drop-shadow(0 12px 18px #0008)}'+
+       '.sbpf-wheel-rim{position:absolute;inset:0;border-radius:50%;padding:9px;background:linear-gradient(135deg,#fff0a8,#9b6a20 24%,#f8df8b 48%,#6e471b 70%,#f5d47b);box-shadow:inset 0 0 0 2px #fff5,0 0 0 3px #d5a84d55}'+
+       '.sbpf-wheel-disc{position:relative;width:100%;height:100%;border-radius:50%;border:4px solid #4c2b18;background:conic-gradient(from -18deg,'+wheelGradient+');overflow:hidden;transform:rotate(0deg);will-change:transform;box-shadow:inset 0 0 20px #1b0a0b99}'+
+       '.sbpf-wheel-disc:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -18deg,#fff8 0deg 1deg,transparent 1deg 36deg);opacity:.6}'+
+       '.sbpf-wheel-label{position:absolute;left:50%;top:50%;width:47%;transform-origin:0 50%;font-size:clamp(9px,2.5vw,12px);font-weight:900;color:#fff8dc;text-shadow:0 2px 3px #32101a;white-space:nowrap;text-align:right;padding-right:13px;pointer-events:none}'+
+       '.sbpf-wheel-hub{position:absolute;z-index:3;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#fff2c1,#d2a44a 45%,#5a351a 80%);border:4px solid #f9e5a0;box-shadow:0 3px 12px #0009,inset 0 0 0 3px #8b5a23;color:#451323;font-weight:1000;font-size:12px;letter-spacing:.05em}'+
+       '.sbpf-wheel-pointer{position:absolute;z-index:5;top:-7px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:17px solid transparent;border-right:17px solid transparent;border-top:35px solid #fff0a5;filter:drop-shadow(0 3px 3px #0009)}'+
+       '.sbpf-spin-cta{width:100%;margin-top:6px;font-weight:900;letter-spacing:.04em}.sbpf-wheel-caption{font-size:11px;color:#cdbd9e;text-align:center;max-width:310px}'+
+       '@keyframes sbpf-wheel-glow{50%{box-shadow:0 0 24px #e7bd5b88,0 0 0 5px #e7bd5b18}}'+
+       '.sbpf-wheel-rim{animation:sbpf-wheel-glow 2.6s ease-in-out infinite}'+
+       '@media(prefers-reduced-motion:reduce){.sbpf-wheel-rim{animation:none}}'+
+       '</style><div class="sbpf-wheel-wrap"><strong style="color:#f5d88b;font-size:16px">🎡 SBPF LUCKY SPIN</strong><p class="sbpf-wheel-caption">One free spin every 24 hours. No Coins or money will be deducted.</p><div class="sbpf-wheel-stage"><div class="sbpf-wheel-pointer"></div><div class="sbpf-wheel-rim"><div class="sbpf-wheel-disc" id="sbpfWheelDisc"></div></div><div class="sbpf-wheel-hub">SBPF</div></div><button type="button" class="primary sbpf-spin-cta" id="telegramSpinNow">SPIN NOW · FREE</button><p id="telegramSpinResult" aria-live="polite" style="min-height:26px;margin:12px 0 0;font-weight:800;color:#ffe5a0"></p></div>';
+     const disc=$("sbpfWheelDisc");
+     wheelStops.forEach((s,i)=>{
+       if(s.end-s.start<4)return;
+       const label=document.createElement("span");label.className="sbpf-wheel-label";label.textContent=s.value+"";
+       label.style.transform="translateY(-50%) rotate("+(s.center-90)+"deg)";
+       disc.appendChild(label);
+     });
      const spinButton=$("telegramSpinNow");
      if(spinButton)spinButton.addEventListener("click",async()=>{
-       spinButton.disabled=true;spinButton.textContent="Spinning securely…";
+       spinButton.disabled=true;spinButton.textContent="CONNECTING TO SBPF…";
        const result=$("telegramSpinResult");
        try{
          const {data:{session}}=await supa.auth.getSession();
          if(!session)throw new Error("Please sign in to spin.");
          const {data,error}=await supa.rpc("sbpf_telegram_guest_spin");
          if(error)throw error;
-         result.textContent="🎉 Congratulations! You won "+Number(data.prize_coins).toLocaleString("en-US")+" Coins. Next free spin: "+new Date(data.next_spin_at).toLocaleString()+".";
+         const prize=Number(data.prize_coins);
+         const target=wheelStops.find(s=>s.value===prize);
+         if(!target)throw new Error("Unexpected prize returned by SBPF. Please refresh your wallet.");
+         const finalAngle=360*6+(18-target.center);
+         disc.style.transition="transform 5.8s cubic-bezier(.12,.72,.08,1)";
+         requestAnimationFrame(()=>{disc.style.transform="rotate("+finalAngle+"deg)";});
+         spinButton.textContent="THE WHEEL IS SPINNING…";
+         await new Promise(resolve=>setTimeout(resolve,6000));
+         result.textContent="🎉 CONGRATULATIONS! YOU WON "+prize.toLocaleString("en-US")+" COINS!";
          if(window.Telegram?.WebApp?.HapticFeedback)window.Telegram.WebApp.HapticFeedback.notificationOccurred("success");
          await loadDashboard();
          spinButton.textContent="SPIN COMPLETED";
